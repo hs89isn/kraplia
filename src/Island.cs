@@ -1,0 +1,895 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Globalization;
+using System.IO;
+using System.Media;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace Kraplia
+{
+    class Zone
+    {
+        public RectangleF R;
+        public string Id;
+        public Action Click;
+        public Action<float, float> Down, Drag;
+        public Action<int> Wheel;
+    }
+
+    class Clip { public string Text; public DateTime At; }
+
+    /// Головне вікно — «крапля» вгорі екрана. Малюється вручну через шар із прозорістю (UpdateLayeredWindow),
+    /// тому не потребує важких фреймворків і тримає мінімум пам'яті.
+    partial class Island : Form
+    {
+        readonly Settings S = Settings.Load();
+        Theme T;
+        readonly MediaService media = new MediaService();
+        readonly LyricsService lyrics = new LyricsService();
+        readonly WeatherService weather = new WeatherService();
+        readonly VolumeService vol = new VolumeService();
+        readonly SysInfo sys = new SysInfo();
+        static readonly CultureInfo Uk = new CultureInfo("uk-UA");
+
+        public const float PAD = 14, PILL_H = 34, EXP_W = 500, EXP_H = 310;
+        float TopGap { get { return S.Notch ? 0 : 7; } }
+        float scale = 1;
+
+        // геометрія (у логічних пікселях) і пружинна анімація
+        float cw = 160, ch = PILL_H, vw, vh;
+        bool expanded, pinned;
+        int tab;
+        DateTime lastTick = DateTime.Now, hoverStart = DateTime.MinValue, leaveStart = DateTime.MinValue;
+
+        // буфер малювання
+        IntPtr memDC, hBmp, oldBmp, bits;
+        Bitmap buf; Graphics bg; int bufW, bufH;
+        int winX, winY;
+        bool shownNow = true, hiddenFs, userHidden;
+
+        // взаємодія
+        readonly List<Zone> zones = new List<Zone>();
+        string hoverId;
+        Zone dragZone;
+
+        // «живі активності» у пілюлі
+        string actIcon, actText, actSub; float actBar = -1; Color actColor; Image actArt; DateTime actUntil;
+        bool ActActive { get { return DateTime.Now < actUntil; } }
+
+        // буфер обміну
+        readonly List<Clip> clips = new List<Clip>();
+        bool ignoreClip; int clipScroll;
+
+        // нотатки
+        string notes = "";
+        bool notesDirty; DateTime notesChanged;
+        string NotesPath { get { return Path.Combine(Settings.Dir, "notes.txt"); } }
+
+        // таймер / секундомір
+        bool tmRun, swMode, swRun, alarm;
+        double tmTotal = 300, tmLeft = 300, swAcc;
+        DateTime tmEnd, swStart, alarmStart; int alarmBeeps;
+
+        // опитування
+        DateTime lastFast, lastSlow, trimAt = DateTime.Now.AddSeconds(6), lastTopmost;
+        float lastVol = -1; bool lastMute; string lastLang; int lastCaps = -1; PowerLineStatus lastPower = PowerLineStatus.Unknown;
+        bool lowBatteryShown; DateTime volQuietUntil;
+        long ownMem; double diskFree, diskTotal; DateTime lastDisk;
+
+        // вікно введення тексту (нотатки, місто)
+        InputOverlay overlay;
+        bool editingCity, dialogOpen;
+        string cityStatus;
+
+        NotifyIcon tray;
+        System.Windows.Forms.Timer timer;
+        Graphics mg; Bitmap mgBmp;
+        readonly System.Random rnd = new System.Random();
+
+        public Island(int openTab = -1)
+        {
+            if (openTab >= 0 && openTab < 7) { tab = openTab; expanded = true; pinned = true; }
+            FormBorderStyle = FormBorderStyle.None;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.Manual;
+            Text = "Kraplia";
+            T = S.CurrentTheme;
+            mgBmp = new Bitmap(1, 1);
+            mg = Graphics.FromImage(mgBmp);
+            InitDraw();
+
+            try { if (File.Exists(NotesPath)) notes = File.ReadAllText(NotesPath); } catch { }
+
+            overlay = new InputOverlay();
+            overlay.Box.TextChanged += delegate { if (!editingCity) { notes = overlay.Box.Text; notesDirty = true; notesChanged = DateTime.Now; } };
+            overlay.Commit = CommitCity;
+            overlay.Cancel = delegate { editingCity = false; overlay.Hide(); };
+
+            media.TrackChanged += m => { try { BeginInvoke(new Action(() => OnTrack(m))); } catch { } };
+            media.Start();
+            weather.Refresh(S);
+            SetupTray();
+
+            timer = new System.Windows.Forms.Timer();
+            timer.Interval = 15;
+            timer.Tick += delegate { Tick(); };
+            timer.Start();
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
+                cp.ExStyle |= Native.WS_EX_LAYERED | Native.WS_EX_TOOLWINDOW | Native.WS_EX_TOPMOST | Native.WS_EX_NOACTIVATE;
+                return cp;
+            }
+        }
+
+        protected override bool ShowWithoutActivation { get { return true; } }
+        protected override void OnPaint(PaintEventArgs e) { }
+        protected override void OnPaintBackground(PaintEventArgs e) { }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            overlay.Owner = this;
+            UpdateScale();
+            Native.AddClipboardFormatListener(Handle);
+            const uint ALT = 1, CTRL = 2, NOREPEAT = 0x4000;
+            Native.RegisterHotKey(Handle, 1, CTRL | ALT | NOREPEAT, (uint)Keys.T);
+            Native.RegisterHotKey(Handle, 2, CTRL | ALT | NOREPEAT, (uint)Keys.I);
+            Native.RegisterHotKey(Handle, 3, CTRL | ALT | NOREPEAT, (uint)Keys.Space);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == Native.WM_MOUSEACTIVATE) { m.Result = (IntPtr)Native.MA_NOACTIVATE; return; }
+            if (m.Msg == Native.WM_CLIPBOARDUPDATE) { OnClipboard(); return; }
+            if (m.Msg == Native.WM_HOTKEY)
+            {
+                int id = m.WParam.ToInt32();
+                if (id == 1) CycleTheme();
+                else if (id == 2) ToggleHidden();
+                else if (id == 3) { if (expanded) Collapse(); else { Expand(); pinned = true; } }
+                return;
+            }
+            base.WndProc(ref m);
+        }
+
+        void UpdateScale()
+        {
+            IntPtr dc = Native.GetDC(IntPtr.Zero);
+            float dpi = Native.GetDeviceCaps(dc, 88) / 96f;
+            Native.ReleaseDC(IntPtr.Zero, dc);
+            if (dpi <= 0) dpi = 1;
+            scale = dpi * S.UserScale;
+            FreeBuffer();
+            glyphCache.Clear();
+        }
+
+        // ───────────────────────────── головний цикл ─────────────────────────────
+        void Tick()
+        {
+            var now = DateTime.Now;
+            float dt = (float)Math.Min(0.05, (now - lastTick).TotalSeconds);
+            lastTick = now;
+
+            if ((now - lastFast).TotalMilliseconds >= 200) { lastFast = now; PollFast(now); }
+            if ((now - lastSlow).TotalMilliseconds >= 1000) { lastSlow = now; PollSlow(now); }
+
+            bool hidden = userHidden || hiddenFs;
+            if (hidden != !shownNow)
+            {
+                shownNow = !hidden;
+                Native.ShowWindow(Handle, shownNow ? 4 : 0);
+                if (!shownNow) { Collapse(); }
+            }
+            if (!shownNow) { timer.Interval = 500; return; }
+
+            HoverLogic(now);
+
+            float tw = expanded ? EXP_W : PillTargetWidth();
+            float th = expanded ? EXP_H : PILL_H;
+            // «рідка» пружина: ширина й висота мають різну жорсткість
+            vw += (240 * (tw - cw) - 22 * vw) * dt; cw += vw * dt;
+            vh += (200 * (th - ch) - 23 * vh) * dt; ch += vh * dt;
+            bool anim = Math.Abs(tw - cw) > 0.3f || Math.Abs(vw) > 0.5f || Math.Abs(th - ch) > 0.3f || Math.Abs(vh) > 0.5f;
+            if (!anim) { cw = tw; ch = th; vw = vh = 0; }
+
+            UpdateOverlay();
+            Render();
+
+            var m = media.Info;
+            bool live = alarm || ActActive || (m.HasSession && m.Playing) || (S.Eyes && !expanded) || tmRun || swRun;
+            timer.Interval = anim || dragZone != null ? 15 : expanded ? 80 : live ? 70 : (S.Seconds ? 250 : 500);
+        }
+
+        void PollFast(DateTime now)
+        {
+            // гучність
+            float v = vol.Level; bool mute = vol.Muted;
+            if (lastVol >= 0 && (Math.Abs(v - lastVol) > 0.004f || mute != lastMute) && now > volQuietUntil && !expanded)
+                ShowVolume(v, mute);
+            lastVol = v; lastMute = mute;
+
+            // розкладка клавіатури
+            try
+            {
+                var fg = Native.GetForegroundWindow();
+                if (fg != overlay.Handle)
+                {
+                    int lid = Native.GetKeyboardLayout(Native.GetWindowThreadProcessId(fg, IntPtr.Zero)).ToInt32() & 0xFFFF;
+                    if (lid != 0)
+                    {
+                        var c = new CultureInfo(lid);
+                        string code = c.TwoLetterISOLanguageName.ToUpperInvariant();
+                        if (lastLang != null && code != lastLang)
+                        {
+                            string nat = c.NativeName; int br = nat.IndexOf(" (", StringComparison.Ordinal); if (br > 0) nat = nat.Substring(0, br);
+                            Activity("", code, WeatherService.Cap(nat), -1, T.Accent, 1300);
+                        }
+                        lastLang = code;
+                    }
+                }
+            }
+            catch { }
+
+            int caps = Native.GetKeyState(0x14) & 1;
+            if (lastCaps >= 0 && caps != lastCaps) Activity("", caps == 1 ? "Caps Lock увімкнено" : "Caps Lock вимкнено", null, -1, T.Accent, 1200);
+            lastCaps = caps;
+
+            // таймер
+            if (tmRun && (tmEnd - now).TotalSeconds <= 0)
+            {
+                tmRun = false; tmLeft = tmTotal; alarm = true; alarmStart = now; alarmBeeps = 0;
+                if (!pinned) Collapse();
+            }
+            if (alarm)
+            {
+                if ((now - alarmStart).TotalSeconds >= alarmBeeps * 2 && alarmBeeps < 6) { alarmBeeps++; SystemSounds.Exclamation.Play(); }
+                if ((now - alarmStart).TotalSeconds > 60) alarm = false;
+            }
+
+            if (notesDirty && (now - notesChanged).TotalSeconds > 1.2) SaveNotes();
+        }
+
+        void PollSlow(DateTime now)
+        {
+            sys.UpdateCpuRam();
+            media.Fast = expanded || media.Info.Playing;
+            if (expanded && tab == 5)
+            {
+                sys.UpdateNet();
+                try { using (var p = Process.GetCurrentProcess()) ownMem = p.WorkingSet64; } catch { }
+                if ((now - lastDisk).TotalSeconds > 10)
+                {
+                    lastDisk = now;
+                    try
+                    {
+                        var d = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory));
+                        diskFree = d.AvailableFreeSpace / 1073741824.0; diskTotal = d.TotalSize / 1073741824.0;
+                    }
+                    catch { }
+                }
+            }
+
+            // живлення
+            var ps = SystemInformation.PowerStatus;
+            if (ps.BatteryChargeStatus != BatteryChargeStatus.NoSystemBattery)
+            {
+                int pct = (int)Math.Round(ps.BatteryLifePercent * 100);
+                if (lastPower != PowerLineStatus.Unknown && ps.PowerLineStatus != lastPower)
+                    Activity(ps.PowerLineStatus == PowerLineStatus.Online ? "" : "",
+                        ps.PowerLineStatus == PowerLineStatus.Online ? "Заряджання" : "Від батареї", pct + "%", ps.BatteryLifePercent,
+                        ps.PowerLineStatus == PowerLineStatus.Online ? Theme.Hex("#30D158") : T.Accent, 2200);
+                if (pct <= 15 && ps.PowerLineStatus != PowerLineStatus.Online && !lowBatteryShown)
+                { lowBatteryShown = true; Activity("", "Низький заряд", pct + "%", ps.BatteryLifePercent, Theme.Hex("#FF453A"), 4000); }
+                if (pct > 20) lowBatteryShown = false;
+                lastPower = ps.PowerLineStatus;
+            }
+
+            // повноекранні програми (ігри, відео) — ховаємося
+            hiddenFs = S.HideFullscreen && IsFullscreenForeground();
+
+            // тримаємося поверх інших вікон
+            if ((now - lastTopmost).TotalSeconds > 3 && shownNow)
+            {
+                lastTopmost = now;
+                Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+            }
+
+            if ((now - weather.LastFetch).TotalMinutes > 20) weather.Refresh(S);
+
+            // звільняємо пам'ять, коли острів згорнуто
+            if (now > trimAt && !expanded) { trimAt = now.AddMinutes(10); Native.TrimMemory(); }
+        }
+
+        bool IsFullscreenForeground()
+        {
+            var fg = Native.GetForegroundWindow();
+            if (fg == IntPtr.Zero || fg == Handle || fg == overlay.Handle || fg == Native.GetShellWindow() || fg == Native.GetDesktopWindow()) return false;
+            string cls = Native.ClassOf(fg);
+            if (cls == "WorkerW" || cls == "Progman" || cls == "Shell_TrayWnd") return false;
+            Native.RECT r;
+            if (!Native.GetWindowRect(fg, out r)) return false;
+            var scr = Screen.PrimaryScreen.Bounds;
+            return r.Left <= scr.Left && r.Top <= scr.Top && r.Right >= scr.Right && r.Bottom >= scr.Bottom;
+        }
+
+        void HoverLogic(DateTime now)
+        {
+            var cp = Cursor.Position;
+            var shape = new RectangleF(winX + PAD * scale - 2, winY + TopGap * scale - 2, cw * scale + 4, ch * scale + 4);
+            if (S.Notch) shape.Y = winY;
+            bool inside = shape.Contains(cp.X, cp.Y);
+            if (!expanded)
+            {
+                if (inside && !S.ClickToOpen && !alarm)
+                {
+                    if (hoverStart == DateTime.MinValue) hoverStart = now;
+                    else if ((now - hoverStart).TotalMilliseconds > 160) Expand();
+                }
+                else hoverStart = DateTime.MinValue;
+            }
+            else if (!pinned)
+            {
+                bool keep = inside || (overlay.Visible && overlay.ContainsFocus) || dragZone != null || dialogOpen;
+                if (keep) leaveStart = DateTime.MinValue;
+                else if (leaveStart == DateTime.MinValue) leaveStart = now;
+                else if ((now - leaveStart).TotalMilliseconds > 450) Collapse();
+            }
+        }
+
+        void Expand()
+        {
+            if (expanded || alarm) return;
+            expanded = true; leaveStart = DateTime.MinValue; hoverStart = DateTime.MinValue;
+            media.Fast = true;
+            trimAt = DateTime.MaxValue;
+            if (tab == 5) { sys.UpdateNet(); }
+        }
+
+        void Collapse()
+        {
+            if (!expanded) return;
+            expanded = false; pinned = false; hoverId = null; dragZone = null;
+            editingCity = false;
+            if (overlay.Visible) overlay.Hide();
+            if (notesDirty) SaveNotes();
+            trimAt = DateTime.Now.AddSeconds(3);
+        }
+
+        void SetTab(int t)
+        {
+            if (editingCity) { editingCity = false; overlay.Hide(); }
+            tab = t; clipScroll = 0;
+            if (t == 5) { sys.UpdateNet(); lastDisk = DateTime.MinValue; lastSlow = DateTime.MinValue; }
+        }
+
+        void ToggleHidden() { userHidden = !userHidden; }
+
+        // ───────────────────────────── активності ─────────────────────────────
+        void Activity(string icon, string text, string sub, float bar, Color color, int ms)
+        {
+            actIcon = icon; actText = text; actSub = sub; actBar = bar; actColor = color; actArt = null;
+            actUntil = DateTime.Now.AddMilliseconds(ms);
+        }
+
+        void ShowVolume(float v, bool mute)
+        {
+            string ic = mute ? "" : v < 0.01 ? "" : v < 0.34 ? "" : v < 0.67 ? "" : "";
+            Activity(ic, "Гучність", mute ? "вимк." : ((int)Math.Round(v * 100)) + "%", mute ? 0 : v, T.Accent, 1400);
+        }
+
+        void OnTrack(MediaInfo m)
+        {
+            if (S.Lyrics) lyrics.Load(m);
+            if (!expanded && m.Playing)
+            {
+                Activity("", m.Title, m.Artist.Length > 0 ? m.Artist : null, -1, T.Accent, 3500);
+                actArt = m.Art;
+            }
+        }
+
+        // ───────────────────────────── буфер обміну ─────────────────────────────
+        void OnClipboard()
+        {
+            if (ignoreClip) { ignoreClip = false; return; }
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                try
+                {
+                    if (Clipboard.ContainsText())
+                    {
+                        string t = Clipboard.GetText();
+                        if (string.IsNullOrWhiteSpace(t)) return;
+                        if (t.Length > 4000) t = t.Substring(0, 4000);
+                        clips.RemoveAll(c => c.Text == t);
+                        clips.Insert(0, new Clip { Text = t, At = DateTime.Now });
+                        if (clips.Count > 30) clips.RemoveAt(clips.Count - 1);
+                        if (!expanded) Activity("", "Скопійовано", Short(t, 26), -1, T.Accent, 1300);
+                    }
+                    else if (Clipboard.ContainsImage() || Clipboard.ContainsData(DataFormats.Bitmap))
+                    {
+                        if (!expanded) Activity("", "Скопійовано зображення", null, -1, T.Accent, 1300);
+                    }
+                    else if (Clipboard.ContainsFileDropList())
+                    {
+                        int n = Clipboard.GetFileDropList().Count;
+                        if (!expanded) Activity("", "Скопійовано файлів: " + n, null, -1, T.Accent, 1300);
+                    }
+                    return;
+                }
+                catch { Thread.Sleep(40); }
+            }
+        }
+
+        void CopyBack(Clip c)
+        {
+            try { ignoreClip = true; Clipboard.SetText(c.Text); } catch { ignoreClip = false; }
+            clips.Remove(c); clips.Insert(0, c);
+            c.At = DateTime.Now;
+        }
+
+        static string Short(string s, int n)
+        {
+            s = s.Replace("\r", " ").Replace("\n", " ").Replace("\t", " ").Trim();
+            while (s.Contains("  ")) s = s.Replace("  ", " ");
+            return s.Length > n ? s.Substring(0, n - 1) + "…" : s;
+        }
+
+        void SaveNotes()
+        {
+            notesDirty = false;
+            try { File.WriteAllText(NotesPath, notes); } catch { }
+        }
+
+        // ───────────────────────────── таймер ─────────────────────────────
+        double TimerRemaining { get { return tmRun ? Math.Max(0, (tmEnd - DateTime.Now).TotalSeconds) : tmLeft; } }
+        double SwElapsed { get { return swAcc + (swRun ? (DateTime.Now - swStart).TotalSeconds : 0); } }
+
+        void TimerStartPause()
+        {
+            if (swMode)
+            {
+                if (swRun) { swAcc = SwElapsed; swRun = false; }
+                else { swStart = DateTime.Now; swRun = true; }
+                return;
+            }
+            if (tmRun) { tmLeft = TimerRemaining; tmRun = false; }
+            else { if (tmLeft <= 0) tmLeft = tmTotal; tmEnd = DateTime.Now.AddSeconds(tmLeft); tmRun = true; }
+        }
+
+        void TimerReset()
+        {
+            if (swMode) { swRun = false; swAcc = 0; return; }
+            tmRun = false; tmLeft = tmTotal;
+        }
+
+        void TimerPreset(int minutes)
+        {
+            tmTotal = minutes * 60; tmLeft = tmTotal;
+            tmEnd = DateTime.Now.AddSeconds(tmLeft); tmRun = true;
+        }
+
+        void TimerAdd(int sec)
+        {
+            if (tmRun) { tmEnd = tmEnd.AddSeconds(sec); tmTotal += sec; }
+            else { tmLeft += sec; tmTotal = Math.Max(tmTotal, tmLeft); }
+        }
+
+        static string Clock(double sec, bool hundredths = false)
+        {
+            if (sec < 0) sec = 0;
+            int s = (int)Math.Floor(sec);
+            string r = s >= 3600 ? (s / 3600) + ":" + ((s / 60) % 60).ToString("00") + ":" + (s % 60).ToString("00")
+                                 : (s / 60).ToString("00") + ":" + (s % 60).ToString("00");
+            if (hundredths && s < 3600) r += "," + ((int)((sec - s) * 100)).ToString("00");
+            return r;
+        }
+
+        // ───────────────────────────── введення тексту ─────────────────────────────
+        void UpdateOverlay()
+        {
+            float p = (ch - PILL_H) / (EXP_H - PILL_H);
+            bool want = expanded && p > 0.97f && Math.Abs(cw - EXP_W) < 1 && (tab == 3 || (tab == 6 && editingCity));
+            if (want)
+            {
+                RectangleF r = tab == 3 ? new RectangleF(26, 92, 448, 200) : new RectangleF(121, 271, 190, 24);
+                int x = (int)(winX + (PAD + r.X) * scale), y = (int)(winY + (TopGap + r.Y) * scale);
+                int w = (int)(r.Width * scale), h = (int)(r.Height * scale);
+                if (!overlay.Visible)
+                {
+                    var back = Theme.Mix(T.Bg1, T.Light ? Color.Black : Color.White, T.Light ? 0.05f : 0.09f);
+                    overlay.Setup(tab == 3, scale, back, T.Fg);
+                    overlay.Box.Text = tab == 3 ? notes : S.City;
+                    overlay.Bounds = new Rectangle(x, y, w, h);
+                    overlay.Show();
+                    if (tab == 6) { overlay.Activate(); overlay.Box.Focus(); overlay.Box.SelectAll(); }
+                    else { overlay.Box.SelectionStart = overlay.Box.TextLength; }
+                }
+                else if (overlay.Left != x || overlay.Top != y) overlay.Location = new Point(x, y);
+            }
+            else if (overlay.Visible) overlay.Hide();
+        }
+
+        void CommitCity(string name)
+        {
+            editingCity = false;
+            overlay.Hide();
+            name = (name ?? "").Trim();
+            if (name.Length == 0) return;
+            cityStatus = "Шукаю…";
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                bool ok = false;
+                try { ok = WeatherService.Geocode(name, S); } catch { }
+                try
+                {
+                    BeginInvoke(new Action(() =>
+                    {
+                        cityStatus = ok ? null : "Місто не знайдено";
+                        if (ok) { S.Save(); weather.Data = null; weather.Refresh(S); }
+                    }));
+                }
+                catch { }
+            });
+        }
+
+        // ───────────────────────────── миша ─────────────────────────────
+        PointF ToLogical(Point p) { return new PointF(p.X / scale - PAD, p.Y / scale - TopGap); }
+
+        Zone HitZone(PointF l)
+        {
+            for (int i = zones.Count - 1; i >= 0; i--) if (zones[i].R.Contains(l)) return zones[i];
+            return null;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            var l = ToLogical(e.Location);
+            if (dragZone != null) { dragZone.Drag(l.X, l.Y); return; }
+            var z = HitZone(l);
+            string id = z == null ? null : z.Id;
+            if (id != hoverId) { hoverId = id; Cursor = z != null ? Cursors.Hand : Cursors.Default; }
+        }
+
+        protected override void OnMouseLeave(EventArgs e) { hoverId = null; }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            var l = ToLogical(e.Location);
+            if (alarm) { alarm = false; return; }
+            if (!expanded)
+            {
+                if (e.Button == MouseButtons.Right) { ShowTrayMenu(); return; }
+                if (e.Button == MouseButtons.Middle) { media.Toggle(); return; }
+                Expand();
+                if (S.ClickToOpen) pinned = false;
+                return;
+            }
+            var z = HitZone(l);
+            if (z == null) return;
+            if (e.Button == MouseButtons.Right && z.Id != null && z.Id.StartsWith("clip"))
+            {
+                // правий клік — видалити запис
+                int idx;
+                if (int.TryParse(z.Id.Substring(4), out idx) && idx < clips.Count) clips.RemoveAt(idx);
+                return;
+            }
+            if (e.Button != MouseButtons.Left) return;
+            if (z.Down != null) z.Down(l.X, l.Y);
+            if (z.Drag != null) { dragZone = z; z.Drag(l.X, l.Y); }
+            if (z.Click != null) z.Click();
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e) { dragZone = null; }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            int d = Math.Sign(e.Delta);
+            if (expanded)
+            {
+                var z = HitZone(ToLogical(e.Location));
+                if (z != null && z.Wheel != null) { z.Wheel(d); return; }
+                if (tab == 2) { clipScroll = Math.Max(0, Math.Min(Math.Max(0, clips.Count - 5), clipScroll - d)); return; }
+            }
+            ChangeVolume(d * 0.02f);
+        }
+
+        void ChangeVolume(float delta)
+        {
+            float v = Math.Max(0, Math.Min(1, vol.Level + delta));
+            vol.Level = v;
+            if (vol.Muted && delta > 0) vol.Muted = false;
+            lastVol = v;
+            if (!expanded) ShowVolume(v, vol.Muted);
+        }
+
+        // ───────────────────────────── теми, трей ─────────────────────────────
+        void ApplyTheme()
+        {
+            T = S.CurrentTheme;
+            S.Save();
+            if (overlay.Visible) overlay.Hide();
+            BuildTrayMenu();
+        }
+
+        void CycleTheme()
+        {
+            S.Theme = (S.Theme + 1) % Theme.Presets.Length;
+            ApplyTheme();
+            Activity("", "Тема: " + T.Name, null, -1, T.Accent, 1300);
+        }
+
+        void PickColor(bool background)
+        {
+            dialogOpen = true;
+            try
+            {
+                using (var cd = new ColorDialog())
+                {
+                    cd.FullOpen = true;
+                    cd.Color = Color.FromArgb(background ? S.CustomBg : S.CustomAccent);
+                    if (cd.ShowDialog() == DialogResult.OK)
+                    {
+                        if (S.Theme >= 0)
+                        {
+                            // стартуємо «свою» тему від поточної
+                            S.CustomBg = T.Bg1.ToArgb(); S.CustomAccent = T.Accent.ToArgb();
+                        }
+                        if (background) S.CustomBg = cd.Color.ToArgb(); else S.CustomAccent = cd.Color.ToArgb();
+                        S.Theme = -1;
+                        ApplyTheme();
+                    }
+                }
+            }
+            finally { dialogOpen = false; leaveStart = DateTime.MinValue; }
+        }
+
+        void SetupTray()
+        {
+            tray = new NotifyIcon();
+            tray.Text = "Крапля — острів для Windows";
+            tray.Icon = MakeTrayIcon();
+            tray.Visible = true;
+            tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) { userHidden = false; Expand(); pinned = true; } };
+            BuildTrayMenu();
+        }
+
+        void BuildTrayMenu()
+        {
+            if (tray == null) return;
+            var old = tray.ContextMenu;
+            var menu = new ContextMenu();
+            menu.MenuItems.Add("Відкрити острів", delegate { userHidden = false; Expand(); pinned = true; });
+            menu.MenuItems.Add(userHidden ? "Показати острів" : "Сховати острів  (Ctrl+Alt+I)", delegate { ToggleHidden(); BuildTrayMenu(); });
+            var themes = new MenuItem("Тема  (Ctrl+Alt+T)");
+            for (int i = 0; i < Theme.Presets.Length; i++)
+            {
+                int k = i;
+                var mi = new MenuItem(Theme.Presets[i].Name, delegate { S.Theme = k; ApplyTheme(); });
+                mi.RadioCheck = true; mi.Checked = S.Theme == i;
+                themes.MenuItems.Add(mi);
+            }
+            menu.MenuItems.Add(themes);
+            var auto = new MenuItem("Запускати разом з Windows", delegate { Settings.Autostart = !Settings.Autostart; autoCache = Settings.Autostart; BuildTrayMenu(); });
+            auto.Checked = Settings.Autostart;
+            menu.MenuItems.Add(auto);
+            menu.MenuItems.Add("Папка з налаштуваннями", delegate { try { Process.Start(Settings.Dir); } catch { } });
+            menu.MenuItems.Add("-");
+            menu.MenuItems.Add("Вийти", delegate { ExitApp(); });
+            tray.ContextMenu = menu;
+            if (old != null) old.Dispose();
+        }
+
+        void ShowTrayMenu()
+        {
+            BuildTrayMenu();
+            var mi = typeof(NotifyIcon).GetMethod("ShowContextMenu", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (mi != null) mi.Invoke(tray, null);
+        }
+
+        Icon MakeTrayIcon()
+        {
+            using (var b = new Bitmap(32, 32, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(b))
+                {
+                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    using (var p = RR(new RectangleF(1, 9, 30, 14), 7))
+                    using (var br = new SolidBrush(Color.FromArgb(18, 18, 22))) g.FillPath(br, p);
+                    using (var p = RR(new RectangleF(1, 9, 30, 14), 7))
+                    using (var pn = new Pen(Color.FromArgb(200, 255, 255, 255), 1.4f)) g.DrawPath(pn, p);
+                    using (var br = new SolidBrush(Theme.Hex("#0A84FF"))) g.FillEllipse(br, 5, 13, 6, 6);
+                    using (var br = new SolidBrush(Color.White)) g.FillRectangle(br, 14, 15, 12, 2);
+                }
+                return Icon.FromHandle(b.GetHicon());
+            }
+        }
+
+        void ExitApp()
+        {
+            SaveNotes();
+            S.Save();
+            try { Native.RemoveClipboardFormatListener(Handle); for (int i = 1; i <= 3; i++) Native.UnregisterHotKey(Handle, i); } catch { }
+            tray.Visible = false;
+            tray.Dispose();
+            Application.Exit();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            SaveNotes();
+            if (tray != null) tray.Visible = false;
+            base.OnFormClosing(e);
+        }
+
+        // ───────────────────────────── буфер малювання ─────────────────────────────
+        void EnsureBuffer()
+        {
+            int w = (int)Math.Ceiling((EXP_W + PAD * 2) * scale) + 4;
+            int h = (int)Math.Ceiling((EXP_H + 8 + PAD) * scale) + 4;
+            if (buf != null && bufW == w && bufH == h) return;
+            FreeBuffer();
+            var bi = new Native.BITMAPINFOHEADER();
+            bi.biSize = Marshal.SizeOf(typeof(Native.BITMAPINFOHEADER));
+            bi.biWidth = w; bi.biHeight = -h; bi.biPlanes = 1; bi.biBitCount = 32;
+            IntPtr sdc = Native.GetDC(IntPtr.Zero);
+            memDC = Native.CreateCompatibleDC(sdc);
+            hBmp = Native.CreateDIBSection(sdc, ref bi, 0, out bits, IntPtr.Zero, 0);
+            Native.ReleaseDC(IntPtr.Zero, sdc);
+            oldBmp = Native.SelectObject(memDC, hBmp);
+            buf = new Bitmap(w, h, w * 4, PixelFormat.Format32bppPArgb, bits);
+            bg = Graphics.FromImage(buf);
+            bufW = w; bufH = h;
+        }
+
+        void FreeBuffer()
+        {
+            if (bg != null) { bg.Dispose(); bg = null; }
+            if (buf != null) { buf.Dispose(); buf = null; }
+            if (memDC != IntPtr.Zero) { Native.SelectObject(memDC, oldBmp); Native.DeleteDC(memDC); memDC = IntPtr.Zero; }
+            if (hBmp != IntPtr.Zero) { Native.DeleteObject(hBmp); hBmp = IntPtr.Zero; }
+        }
+
+        void Render()
+        {
+            EnsureBuffer();
+            int w = Math.Min(bufW, (int)Math.Ceiling((cw + PAD * 2) * scale));
+            int h = Math.Min(bufH, (int)Math.Ceiling((ch + TopGap + PAD) * scale));
+            if (w % 2 == 1) w++;
+            var g = bg;
+            g.ResetTransform();
+            g.ResetClip();
+            g.SetClip(new Rectangle(0, 0, w, h));
+            g.Clear(Color.Transparent);
+            g.ResetClip();
+            g.TranslateTransform(PAD * scale, TopGap * scale);
+            g.ScaleTransform(scale, scale);
+            zones.Clear();
+            DrawIsland(g);
+            g.Flush(System.Drawing.Drawing2D.FlushIntention.Sync);
+
+            var scr = Screen.PrimaryScreen.Bounds;
+            winX = scr.Left + (scr.Width - w) / 2;
+            winY = scr.Top;
+            var dst = new Native.POINT(winX, winY);
+            var sz = new Native.SIZE(w, h);
+            var src = new Native.POINT(0, 0);
+            var bl = new Native.BLENDFUNCTION { BlendOp = 0, BlendFlags = 0, SourceConstantAlpha = 255, AlphaFormat = 1 };
+            IntPtr sdc = Native.GetDC(IntPtr.Zero);
+            Native.UpdateLayeredWindow(Handle, sdc, ref dst, ref sz, memDC, ref src, 0, ref bl, Native.ULW_ALPHA);
+            Native.ReleaseDC(IntPtr.Zero, sdc);
+        }
+
+        /// Режим «--shots папка»: малює всі вкладки й теми у PNG без показу вікна (для README і перевірки).
+        public void Shots(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            scale = 1;
+            tray.Visible = false;
+            var until = DateTime.Now.AddSeconds(3);
+            while (DateTime.Now < until) { Thread.Sleep(100); sys.UpdateCpuRam(); }
+            if (media.Info.HasSession) lyrics.Load(media.Info);
+            Thread.Sleep(2500);
+            lastVol = vol.Level; lastMute = vol.Muted;
+            lastLang = "UK";
+            ownMem = 6 * 1048576; diskFree = 120; diskTotal = 476;
+            if (clips.Count == 0)
+            {
+                clips.Add(new Clip { Text = "https://github.com/", At = DateTime.Now.AddMinutes(-2) });
+                clips.Add(new Clip { Text = "Зустріч о 15:00 у кав'ярні на Подолі", At = DateTime.Now.AddMinutes(-14) });
+                clips.Add(new Clip { Text = "npm run build && npm run deploy", At = DateTime.Now.AddHours(-1) });
+            }
+            if (notes.Length == 0) notes = "Купити: молоко, хліб, каву\nПодзвонити мамі ☎\nДоробити презентацію до п'ятниці";
+            int saveTheme = S.Theme;
+            for (int t = 0; t < 7; t++) Shot(Path.Combine(dir, "tab" + t + ".png"), true, t);
+            Shot(Path.Combine(dir, "pill.png"), false, 0);
+            for (int i = 0; i < Theme.Presets.Length; i++)
+            {
+                S.Theme = i; T = S.CurrentTheme;
+                Shot(Path.Combine(dir, "theme" + i + ".png"), true, 0);
+            }
+            S.Theme = saveTheme; T = S.CurrentTheme;
+        }
+
+        void Shot(string path, bool exp, int t)
+        {
+            expanded = exp; tab = t;
+            cw = exp ? EXP_W : PillTargetWidth(); ch = exp ? EXP_H : PILL_H;
+            int w = (int)Math.Ceiling((cw + PAD * 2) * scale), h = (int)Math.Ceiling((ch + TopGap + PAD) * scale);
+            using (var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb))
+            using (var g = Graphics.FromImage(bmp))
+            {
+                using (var lg = new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0, 0, w, h), Color.FromArgb(255, 58, 96, 150), Color.FromArgb(255, 150, 110, 160), 20f))
+                    g.FillRectangle(lg, 0, 0, w, h);
+                g.TranslateTransform(PAD * scale, TopGap * scale);
+                g.ScaleTransform(scale, scale);
+                zones.Clear();
+                DrawIsland(g);
+                bmp.Save(path, ImageFormat.Png);
+            }
+        }
+
+        float Measure(string s, Font f)
+        {
+            if (string.IsNullOrEmpty(s)) return 0;
+            return mg.MeasureString(s, f, PointF.Empty, StringFormat.GenericTypographic).Width;
+        }
+    }
+
+    /// Маленьке вікно для введення тексту (нотатки, місто) поверх острова.
+    class InputOverlay : Form
+    {
+        public readonly TextBox Box = new TextBox();
+        public Action<string> Commit;
+        public Action Cancel;
+        bool single;
+
+        public InputOverlay()
+        {
+            FormBorderStyle = FormBorderStyle.None;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.Manual;
+            TopMost = true;
+            Box.BorderStyle = BorderStyle.None;
+            Box.Dock = DockStyle.Fill;
+            Controls.Add(Box);
+            Box.KeyDown += (s, e) =>
+            {
+                if (e.Control && e.KeyCode == Keys.A) { Box.SelectAll(); e.SuppressKeyPress = true; }
+                if (single && e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; if (Commit != null) Commit(Box.Text); }
+                if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; if (single && Cancel != null) Cancel(); }
+            };
+        }
+
+        public void Setup(bool multiline, float scale, Color back, Color fore)
+        {
+            single = !multiline;
+            Box.Multiline = multiline;
+            Box.AcceptsReturn = multiline;
+            Box.WordWrap = true;
+            Box.ScrollBars = ScrollBars.None;
+            var old = Box.Font;
+            Box.Font = new Font("Segoe UI", (multiline ? 14f : 13f) * scale, GraphicsUnit.Pixel);
+            if (old != null && old != Control.DefaultFont) old.Dispose();
+            BackColor = Box.BackColor = back;
+            Box.ForeColor = fore;
+            Padding = multiline ? new Padding(0) : new Padding((int)(6 * scale), (int)(5 * scale), (int)(6 * scale), 0);
+        }
+
+        protected override bool ShowWithoutActivation { get { return true; } }
+
+        protected override CreateParams CreateParams
+        {
+            get { var cp = base.CreateParams; cp.ExStyle |= Native.WS_EX_TOOLWINDOW; return cp; }
+        }
+    }
+}
