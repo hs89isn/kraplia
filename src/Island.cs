@@ -175,16 +175,53 @@ namespace Kraplia
             overlay.Owner = this;
             UpdateScale();
             Native.AddClipboardFormatListener(Handle);
+            if (!shotMode)
+            {
+                RegisterHotkeys();
+                // якщо Windows закриє Краплю для оновлення (Restart Manager), вона сама запустить її знову
+                try { Native.RegisterApplicationRestart("", 1 | 2 | 8); } catch { } // не після збою, зависання чи перезавантаження
+            }
+        }
+
+        bool quitKeyOk = true;
+
+        void RegisterHotkeys()
+        {
             const uint ALT = 1, CTRL = 2, NOREPEAT = 0x4000;
+            for (int i = 1; i <= 5; i++) Native.UnregisterHotKey(Handle, i);
             Native.RegisterHotKey(Handle, 1, CTRL | ALT | NOREPEAT, (uint)Keys.T);
             Native.RegisterHotKey(Handle, 2, CTRL | ALT | NOREPEAT, (uint)Keys.I);
             Native.RegisterHotKey(Handle, 3, CTRL | ALT | NOREPEAT, (uint)Keys.Space);
             Native.RegisterHotKey(Handle, 4, ALT | NOREPEAT, (uint)Keys.Space);
+            // клавіші, щоб закрити Краплю (обирають у майстрі або у «Вигляд → Ще»)
+            uint mods; Keys key;
+            quitKeyOk = true;
+            if (Hotkeys.Parse(S.QuitHotkey, out mods, out key))
+            {
+                quitKeyOk = Native.RegisterHotKey(Handle, 5, mods | NOREPEAT, (uint)key);
+                if (!quitKeyOk) Log.Write("quit hotkey " + S.QuitHotkey + " is taken by another app");
+            }
+        }
+
+        void ChangeQuitHotkey()
+        {
+            if (expanded) Collapse();
+            // поки вікно відкрите, наші гарячі клавіші не перехоплюють натискання
+            for (int i = 1; i <= 5; i++) Native.UnregisterHotKey(Handle, i);
+            try
+            {
+                using (var d = new HotkeyDialog(S.QuitHotkey))
+                    if (d.ShowDialog() == DialogResult.OK) { S.QuitHotkey = d.Result ?? ""; S.Save(); }
+            }
+            finally { RegisterHotkeys(); BuildTrayMenu(); }
         }
 
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == Native.WM_MOUSEACTIVATE) { m.Result = (IntPtr)Native.MA_NOACTIVATE; return; }
+            // Windows просить закритися (вихід із системи, вимкнення або оновлення програми) — записуємо, хто й чому
+            if (m.Msg == 0x0011) Log.Write("Windows asks to close (WM_QUERYENDSESSION, flags 0x" + m.LParam.ToInt64().ToString("X") + ")");
+            if (m.Msg == 0x0016 && m.WParam != IntPtr.Zero) Log.Write("session ending (WM_ENDSESSION, flags 0x" + m.LParam.ToInt64().ToString("X") + ")");
             if (m.Msg == Native.WM_CLIPBOARDUPDATE) { OnClipboard(); return; }
             if (m.Msg == Native.WM_HOTKEY)
             {
@@ -193,6 +230,7 @@ namespace Kraplia
                 else if (id == 2) ToggleHidden();
                 else if (id == 3) { if (expanded) Collapse(); else { Expand(); pinned = true; } }
                 else if (id == 4) { if (searchMode) CloseSearch(); else OpenSearch(); }
+                else if (id == 5) { Log.Write("quit by hotkey " + S.QuitHotkey); ExitApp(); }
                 return;
             }
             if (m.Msg == 0x004A) // WM_COPYDATA: сповіщення від Claude Code та інших програм
@@ -796,7 +834,8 @@ namespace Kraplia
             menu.MenuItems.Add(auto);
             menu.MenuItems.Add(L.T("Папка з налаштуваннями"), delegate { try { Process.Start(Settings.Dir); } catch { } });
             menu.MenuItems.Add("-");
-            menu.MenuItems.Add(L.T("Вийти"), delegate { Log.Write("quit from the tray menu"); ExitApp(); });
+            menu.MenuItems.Add(L.T("Клавіші, щоб закрити Краплю") + "…", delegate { ChangeQuitHotkey(); });
+            menu.MenuItems.Add(L.T("Вийти") + (S.QuitHotkey.Length > 0 ? "  (" + Hotkeys.Display(S.QuitHotkey) + ")" : ""), delegate { Log.Write("quit from the tray menu"); ExitApp(); });
             tray.ContextMenu = menu;
             if (old != null) old.Dispose();
         }
@@ -830,7 +869,7 @@ namespace Kraplia
         {
             SaveNotes();
             S.Save();
-            try { Native.RemoveClipboardFormatListener(Handle); for (int i = 1; i <= 4; i++) Native.UnregisterHotKey(Handle, i); } catch { }
+            try { Native.RemoveClipboardFormatListener(Handle); for (int i = 1; i <= 5; i++) Native.UnregisterHotKey(Handle, i); } catch { }
             try { fpsMon.Stop(); } catch { }
             if (wLoad != null) wLoad.Close();
             if (wClock != null) wClock.Close();

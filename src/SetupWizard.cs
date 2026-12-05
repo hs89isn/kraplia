@@ -21,6 +21,7 @@ namespace Kraplia
         Panel pageLang, pageInstall;
         TextBox path, city;
         CheckBox cbDesktop, cbStart, cbAuto;
+        HotkeyBox quitKey;
         ComboBox theme;
         Label status;
         bool onLangPage = true;
@@ -162,6 +163,12 @@ namespace Kraplia
             cbAuto = MakeCheck(L.T("Запускати разом з Windows"), 28, 126, true);
             pg.Controls.Add(cbDesktop); pg.Controls.Add(cbStart); pg.Controls.Add(cbAuto);
 
+            pg.Controls.Add(MakeLabel(L.T("Клавіші, щоб закрити Краплю"), 28, 156));
+            quitKey = new HotkeyBox();
+            StyleBox(quitKey); quitKey.Bounds = new Rectangle(P(28), P(178), P(240), P(28));
+            quitKey.SetValue(S.QuitHotkey);
+            pg.Controls.Add(quitKey);
+
             pg.Controls.Add(MakeLabel(L.T("Тема"), 300, 70));
             theme = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Card, ForeColor = Fg,
                                    DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = P(22) };
@@ -189,13 +196,14 @@ namespace Kraplia
             StyleBox(city); city.Bounds = new Rectangle(P(300), P(154), P(232), P(28));
             pg.Controls.Add(city);
 
-            var hint = MakeLabel(L.T("Усе це можна змінити потім на вкладці «Вигляд»."), 28, 196);
+            var hint = MakeLabel(L.T("Усе це можна змінити потім на вкладці «Вигляд»."), 28, 214);
             hint.ForeColor = Sub; hint.Font = new Font("Segoe UI", 9f);
             pg.Controls.Add(hint);
 
-            status = MakeLabel("", 28, 222);
+            status = MakeLabel("", 28, 236);
             status.ForeColor = Theme.Hex("#FF6961"); status.Size = new Size(P(504), P(22));
             pg.Controls.Add(status);
+            quitKey.Message = status;
 
             var back = MakeButton(L.T("Назад"), false);
             back.Bounds = new Rectangle(P(28), P(262), P(100), P(42));
@@ -226,6 +234,7 @@ namespace Kraplia
             Cursor = Cursors.WaitCursor;
             S.Lang = L.Code;
             S.Theme = theme.SelectedIndex;
+            S.QuitHotkey = quitKey.Value;
             string c = city.Text.Trim();
             if (c.Length > 0 && c != S.City) { try { WeatherService.Geocode(c, S); } catch { } }
 

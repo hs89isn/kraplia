@@ -243,7 +243,14 @@ namespace Kraplia
             Txt(g, L.T("Сповіщення Claude Code на острові"), fS, T.Fg, new RectangleF(cr.X + 38, cr.Y, 280, cr.Height), 0);
             Chip(g, new RectangleF(cr.Right - 150, cr.Y + 7, 142, 26), L.T("Підключити"), "claude", ConnectClaude);
 
-            Txt(g, "Alt+Space — " + L.T("пошук") + "    ·    Ctrl+Alt+T — " + L.T("тема") + "    ·    Ctrl+Alt+I — " + L.T("сховати"), fXS, T.Sub, new RectangleF(16, 252, 468, 40), 1);
+            // клавіші, щоб закрити Краплю
+            var qr = new RectangleF(16, 246, 468, 40);
+            Fill(g, T.Card, qr, 14);
+            Glyph(g, "\uE765", 15, T.Accent, qr.X + 20, qr.Y + 20);
+            string hk = S.QuitHotkey.Length > 0 ? Hotkeys.Display(S.QuitHotkey) : L.T("вимкнено");
+            if (S.QuitHotkey.Length > 0 && !quitKeyOk) hk += "  ·  " + L.T("зайнято іншою програмою");
+            Txt(g, L.T("Закрити Краплю") + ":  " + hk, fS, quitKeyOk ? T.Fg : Red, new RectangleF(qr.X + 38, qr.Y, 270, qr.Height), 0);
+            Chip(g, new RectangleF(qr.Right - 150, qr.Y + 7, 142, 26), L.T("Змінити"), "quitkey", () => BeginInvoke(new Action(ChangeQuitHotkey)));
         }
 
         // ───────────── вкладка «ШІ»: Claude і Gemini ─────────────

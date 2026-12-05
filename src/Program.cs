@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Kraplia")]
 [assembly: AssemblyDescription("Kraplia — Dynamic Island-style widget for Windows")]
 [assembly: AssemblyProduct("Kraplia")]
-[assembly: AssemblyVersion("1.3.1.0")]
-[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 namespace Kraplia
 {
@@ -65,7 +65,17 @@ namespace Kraplia
                 {
                     try { first = mutex.WaitOne(20000); } catch (AbandonedMutexException) { first = true; }
                 }
-                if (!first) { if (waitPid) Log.Write("start skipped: the old copy did not close in time"); return; } // уже запущено
+                if (!first)
+                {
+                    // уже запущено: не виходимо мовчки, а показуємо на острові, що Крапля працює
+                    if (waitPid) Log.Write("start skipped: the old copy did not close in time");
+                    else
+                    {
+                        try { var s0 = Settings.Load(); if (s0.Lang.Length > 0) L.Set(s0.Lang); } catch { }
+                        Ipc.Send("Kraplia", L.T("Крапля вже працює"), "", "");
+                    }
+                    return;
+                }
                 Log.Write("start " + Assembly.GetExecutingAssembly().GetName().Version + (FpsMonitor.IsAdmin ? " (administrator)" : "") + (waitPid ? ", after restart" : ""));
                 // помилка в інтерфейсі не закриває програму: записуємо її в журнал і працюємо далі
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);

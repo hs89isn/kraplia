@@ -263,6 +263,14 @@
 "Salir",
 "Zakończ"
 ],
+"Вимкнути": [
+"Turn off",
+"Выключить",
+"Désactiver",
+"Ausschalten",
+"Desactivar",
+"Wyłącz"
+],
 "Вологість": [
 "Humidity",
 "Влажность",
@@ -495,6 +503,14 @@
 "Cerrar",
 "Zamknij"
 ],
+"Закрити Краплю": [
+"Quit Kraplia",
+"Закрыть Краплю",
+"Quitter Kraplia",
+"Kraplia beenden",
+"Cerrar Kraplia",
+"Zamknij Kraplię"
+],
 "Запис екрана": [
 "Record screen",
 "Запись экрана",
@@ -575,6 +591,14 @@
 "Atardecer",
 "Zachód"
 ],
+"Зберегти": [
+"Save",
+"Сохранить",
+"Enregistrer",
+"Speichern",
+"Guardar",
+"Zapisz"
+],
 "Зберігаються автоматично": [
 "Saved automatically",
 "Сохраняются автоматически",
@@ -590,6 +614,14 @@
 "Schauer",
 "Chubascos",
 "Ulewa"
+],
+"Змінити": [
+"Change",
+"Изменить",
+"Modifier",
+"Ändern",
+"Cambiar",
+"Zmień"
 ],
 "Змінити…": [
 "Browse…",
@@ -631,6 +663,14 @@
 "Calculadora",
 "Kalkulator"
 ],
+"Клавіші, щоб закрити Краплю": [
+"Keys to quit Kraplia",
+"Клавиши, чтобы закрыть Краплю",
+"Touches pour quitter Kraplia",
+"Tasten zum Beenden von Kraplia",
+"Teclas para cerrar Kraplia",
+"Klawisze do zamknięcia Kraplii"
+],
 "Класика": [
 "Classic",
 "Классика",
@@ -654,6 +694,14 @@
 "Kopieren",
 "Copiar",
 "Kopiuj"
+],
+"Крапля вже працює": [
+"Kraplia is already running",
+"Крапля уже работает",
+"Kraplia est déjà lancé",
+"Kraplia läuft bereits",
+"Kraplia ya está abierta",
+"Kraplia już działa"
 ],
 "Крапля — острів для Linux": [
 "Kraplia — island for Linux",
@@ -822,6 +870,14 @@
 "Schreiben Sie hier etwas…",
 "Escribe lo que quieras…",
 "Napisz tu cokolwiek…"
+],
+"Натисніть нову комбінацію клавіш": [
+"Press the new key combination",
+"Нажмите новое сочетание клавиш",
+"Appuyez sur la nouvelle combinaison",
+"Drücken Sie die neue Tastenkombination",
+"Pulsa la nueva combinación de teclas",
+"Naciśnij nową kombinację klawiszy"
 ],
 "Не вдалося встановити: ": [
 "Installation failed: ",
@@ -1087,6 +1143,14 @@
 "Vacío",
 "Pusto"
 ],
+"Потрібна клавіша Ctrl, Alt або Win": [
+"Use Ctrl, Alt or Win with a key",
+"Нужна клавиша Ctrl, Alt или Win",
+"Utilisez Ctrl, Alt ou Win avec une touche",
+"Mit Strg, Alt oder Win kombinieren",
+"Usa Ctrl, Alt o Win con una tecla",
+"Użyj Ctrl, Alt lub Win z klawiszem"
+],
 "Пошук": [
 "Search",
 "Поиск",
@@ -1230,6 +1294,14 @@
 "System",
 "Sistema",
 "System"
+],
+"Скасувати": [
+"Cancel",
+"Отмена",
+"Annuler",
+"Abbrechen",
+"Cancelar",
+"Anuluj"
 ],
 "Скинути": [
 "Reset",
@@ -1551,6 +1623,14 @@
 "CPU",
 "CPU"
 ],
+"Ця комбінація вже є в Краплі": [
+"Kraplia already uses this combination",
+"Эта комбинация уже есть в Крапле",
+"Kraplia utilise déjà cette combinaison",
+"Kraplia nutzt diese Kombination bereits",
+"Kraplia ya usa esta combinación",
+"Kraplia już używa tej kombinacji"
+],
 "Час вийшов!": [
 "Time's up!",
 "Время вышло!",
@@ -1663,6 +1743,14 @@
 "silencio",
 "wył."
 ],
+"вимкнено": [
+"off",
+"выключено",
+"désactivé",
+"aus",
+"desactivado",
+"wyłączone"
+],
 "волого": [
 "humid",
 "влажно",
@@ -1678,6 +1766,14 @@
 "verbleibend",
 "restante",
 "pozostało"
+],
+"зайнято іншою програмою": [
+"taken by another app",
+"занято другой программой",
+"déjà utilisé par une autre app",
+"von einer anderen App belegt",
+"usado por otra app",
+"zajęte przez inną aplikację"
 ],
 "закрити": [
 "close",

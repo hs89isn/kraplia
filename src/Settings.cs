@@ -89,6 +89,7 @@ namespace Kraplia
         public bool Widgets = false;       // віджети на робочому столі
         public int WLoadX = -1, WLoadY = -1, WClockX = -1, WClockY = -1;
         public bool StretchToCursor = true; // «живий» острів тягнеться до курсора
+        public string QuitHotkey = "Ctrl+Alt+Q"; // закрити Краплю; порожньо — вимкнено
         public string City = "Київ";
         public double Lat = 50.4501, Lon = 30.5234;
 

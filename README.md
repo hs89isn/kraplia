@@ -82,7 +82,7 @@ Turn them on in **Appearance → More** or in the tray menu. There are two: a **
 
 ## Setup
 
-On first launch a short wizard asks for the language, then where to install the app, which shortcuts to create, whether to start with Windows, the theme and your weather city. You can change all of it later in the **Appearance** tab or in the tray menu.
+On first launch a short wizard asks for the language, then where to install the app, which shortcuts to create, whether to start with Windows, the keys that quit Kraplia, the theme and your weather city. You can change all of it later in the **Appearance** tab or in the tray menu.
 
 | 1. Language | 2. Install |
 |---|---|
@@ -105,6 +105,7 @@ Works on Windows 10 and 11 (needs .NET Framework 4.8, which is already part of W
 | `Ctrl + Alt + I` | hide or show the island |
 | `Ctrl + Alt + Space` | open or close the panel |
 | `Alt + Space` | search |
+| `Ctrl + Alt + Q` | quit Kraplia. You choose these keys in the setup wizard and can change or turn them off in **Appearance → More** or the tray menu |
 
 The tray icon (next to the Windows clock) has a menu with search, Claude, Gemini, themes, widgets, interface language, autostart, Claude Code, FPS, the settings folder and Quit.
 
