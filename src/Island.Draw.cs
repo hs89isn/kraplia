@@ -23,9 +23,9 @@ namespace Kraplia
         bool interactive;
         DateTime nextBlink = DateTime.Now.AddSeconds(3);
 
-        static readonly string[] TabNames = { "Головна", "Погода", "Буфер обміну", "Нотатки", "Таймер", "Система", "Вигляд", "Музика" };
-        static readonly string[] TabIcons = { "", null, "", "", "", "", "", "" };
-        static readonly int[] TabOrder = { 0, 7, 1, 2, 3, 4, 5, 6 };   // «Музика» одразу після «Головної»
+        static readonly string[] TabNames = { "Головна", "Погода", "Буфер обміну", "Нотатки", "Таймер", "Система", "Вигляд", "Музика", "ШІ" };
+        static readonly string[] TabIcons = { "", null, "", "", "", "", "", "" , null };
+        static readonly int[] TabOrder = { 0, 7, 8, 1, 2, 3, 4, 5, 6 };   // «Музика» і «ШІ» одразу після «Головної»
 
         void InitDraw()
         {
@@ -399,16 +399,17 @@ namespace Kraplia
             for (int j = 0; j < TabOrder.Length; j++)
             {
                 int i = TabOrder[j], k = i;
-                var r = new RectangleF(12 + j * 38, 10, 34, 32);
+                var r = new RectangleF(12 + j * 36, 10, 32, 32);
                 bool sel = tab == i, hot = Hot("tab" + i);
                 if (sel) Fill(g, A(T.Accent, T.Light ? 45 : 60), r, 11);
                 else if (hot) Fill(g, T.Card, r, 11);
                 Color ic = sel ? (T.Light ? T.Accent : Color.White) : hot ? T.Fg : T.Sub;
-                if (i == 1) DrawWx(g, 2, true, r.X + 8, r.Y + 6, 20, true, ic);
-                else Glyph(g, TabIcons[i], 16, ic, r.X + 17, r.Y + 16);
+                if (i == 1) DrawWx(g, 2, true, r.X + 7, r.Y + 6, 20, true, ic);
+                else if (i == 8) Sparkle(g, r.X + 16, r.Y + 16, 8, ic, false);
+                else Glyph(g, TabIcons[i], 16, ic, r.X + 16, r.Y + 16);
                 Z(r, "tab" + i, () => SetTab(k));
             }
-            Txt(g, L.T(TabNames[tab]), fB, T.Fg, new RectangleF(320, 10, 128, 32), 0);
+            Txt(g, L.T(TabNames[tab]), fB, T.Fg, new RectangleF(344, 10, 104, 32), 0);
             var pr = new RectangleF(EXP_W - 50, 10, 36, 32);
             if (pinned || Hot("pin")) Fill(g, pinned ? A(T.Accent, 60) : T.Card, pr, 11);
             Glyph(g, pinned ? "" : "", 15, pinned ? T.Accent : T.Sub, pr.X + 18, pr.Y + 16);
@@ -424,6 +425,7 @@ namespace Kraplia
                 case 5: DrawSystem(g); break;
                 case 6: if (lookPage == 1) DrawLook2(g); else DrawLook(g); break;
                 case 7: DrawMusic(g); break;
+                case 8: DrawAi(g); break;
             }
         }
 

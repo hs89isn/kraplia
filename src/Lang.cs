@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Globalization;
 
 namespace Kraplia
@@ -282,6 +282,16 @@ namespace Kraplia
             A("Сніг: вимкнено", "Snow: off", "Снег: выключен", "Neige : désactivée", "Schnee: aus", "Nieve: desactivada", "Śnieg: wyłączony");
             A("FPS у пілюлі працює", "FPS in the pill is on", "FPS в пилюле работает", "Les FPS s'affichent dans la pilule", "FPS in der Pille aktiv", "FPS en la píldora activado", "FPS w pigułce działa");
             A("FPS: не вдалося запустити лічильник", "FPS: couldn't start the counter", "FPS: не удалось запустить счётчик", "FPS : impossible de lancer le compteur", "FPS: Zähler konnte nicht starten", "FPS: no se pudo iniciar el contador", "FPS: nie udało się uruchomić licznika");
+            A("ШІ", "AI", "ИИ", "IA", "KI", "IA", "AI");
+            A("Відкрити", "Open", "Открыть", "Ouvrir", "Öffnen", "Abrir", "Otwórz");
+            A("Закрити", "Close", "Закрыть", "Fermer", "Schließen", "Cerrar", "Zamknij");
+            A("Показати", "Show", "Показать", "Afficher", "Zeigen", "Mostrar", "Pokaż");
+            A("Відкривається…", "Opening…", "Открывается…", "Ouverture…", "Wird geöffnet…", "Abriendo…", "Otwieranie…");
+            A("Відкрито під островом", "Open under the island", "Открыто под островом", "Ouvert sous l'île", "Unter der Insel geöffnet", "Abierto bajo la isla", "Otwarte pod wyspą");
+            A("Чат із ШІ від Anthropic", "AI chat by Anthropic", "Чат с ИИ от Anthropic", "Chat IA d'Anthropic", "KI-Chat von Anthropic", "Chat de IA de Anthropic", "Czat AI od Anthropic");
+            A("Чат із ШІ від Google", "AI chat by Google", "Чат с ИИ от Google", "Chat IA de Google", "KI-Chat von Google", "Chat de IA de Google", "Czat AI od Google");
+            A("Увійдіть в акаунт прямо на сайті. Крапля не бачить ваших паролів.", "Sign in right on the website. Kraplia never sees your passwords.", "Войдите в аккаунт прямо на сайте. Крапля не видит ваших паролей.", "Connectez-vous directement sur le site. Kraplia ne voit pas vos mots de passe.", "Melden Sie sich direkt auf der Website an. Kraplia sieht Ihre Passwörter nicht.", "Inicia sesión directamente en el sitio. Kraplia no ve tus contraseñas.", "Zaloguj się bezpośrednio na stronie. Kraplia nie widzi Twoich haseł.");
+            A("Вікно відкривається під островом, а вхід зберігається.", "The window opens under the island, and you stay signed in.", "Окно открывается под островом, а вход сохраняется.", "La fenêtre s'ouvre sous l'île et vous restez connecté.", "Das Fenster öffnet sich unter der Insel, und Sie bleiben angemeldet.", "La ventana se abre bajo la isla y la sesión se mantiene.", "Okno otwiera się pod wyspą, a logowanie zostaje zapamiętane.");
             A("FPS потребує прав адміністратора", "FPS needs administrator rights", "FPS нужны права администратора", "Les FPS exigent les droits admin", "FPS braucht Administratorrechte", "FPS requiere permisos de administrador", "FPS wymaga uprawnień administratora");
             A("Перезапустити", "Restart", "Перезапустить", "Redémarrer", "Neu starten", "Reiniciar", "Uruchom ponownie");
             A("Увімкнути FPS (перезапуск від адміністратора)", "Turn on FPS (restart as administrator)", "Включить FPS (перезапуск от администратора)", "Activer les FPS (redémarrer en admin)", "FPS einschalten (als Administrator neu starten)", "Activar FPS (reiniciar como administrador)", "Włącz FPS (uruchom ponownie jako administrator)");

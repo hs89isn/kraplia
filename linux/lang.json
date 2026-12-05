@@ -319,6 +319,22 @@
 "Abrir con clic",
 "Otwieraj kliknięciem"
 ],
+"Відкривається…": [
+"Opening…",
+"Открывается…",
+"Ouverture…",
+"Wird geöffnet…",
+"Abriendo…",
+"Otwieranie…"
+],
+"Відкрити": [
+"Open",
+"Открыть",
+"Ouvrir",
+"Öffnen",
+"Abrir",
+"Otwórz"
+],
 "Відкрити острів": [
 "Open island",
 "Открыть остров",
@@ -327,6 +343,14 @@
 "Abrir la isla",
 "Otwórz wyspę"
 ],
+"Відкрито під островом": [
+"Open under the island",
+"Открыто под островом",
+"Ouvert sous l'île",
+"Unter der Insel geöffnet",
+"Abierto bajo la isla",
+"Otwarte pod wyspą"
+],
 "Відчувається як ": [
 "Feels like ",
 "Ощущается как ",
@@ -334,6 +358,14 @@
 "Gefühlt ",
 "Sensación ",
 "Odczuwalna "
+],
+"Вікно відкривається під островом, а вхід зберігається.": [
+"The window opens under the island, and you stay signed in.",
+"Окно открывается под островом, а вход сохраняется.",
+"La fenêtre s'ouvre sous l'île et vous restez connecté.",
+"Das Fenster öffnet sich unter der Insel, und Sie bleiben angemeldet.",
+"La ventana se abre bajo la isla y la sesión se mantiene.",
+"Okno otwiera się pod wyspą, a logowanie zostaje zapamiętane."
 ],
 "Вітер": [
 "Wind",
@@ -454,6 +486,14 @@
 "Morgen",
 "Mañana",
 "Jutro"
+],
+"Закрити": [
+"Close",
+"Закрыть",
+"Fermer",
+"Schließen",
+"Cerrar",
+"Zamknij"
 ],
 "Запис екрана": [
 "Record screen",
@@ -1023,6 +1063,14 @@
 "Tiempo…",
 "Pogoda…"
 ],
+"Показати": [
+"Show",
+"Показать",
+"Afficher",
+"Zeigen",
+"Mostrar",
+"Pokaż"
+],
 "Показати острів": [
 "Show island",
 "Показать остров",
@@ -1439,6 +1487,14 @@
 "Sigue al cursor",
 "Sięga do kursora"
 ],
+"Увійдіть в акаунт прямо на сайті. Крапля не бачить ваших паролів.": [
+"Sign in right on the website. Kraplia never sees your passwords.",
+"Войдите в аккаунт прямо на сайте. Крапля не видит ваших паролей.",
+"Connectez-vous directement sur le site. Kraplia ne voit pas vos mots de passe.",
+"Melden Sie sich direkt auf der Website an. Kraplia sieht Ihre Passwörter nicht.",
+"Inicia sesión directamente en el sitio. Kraplia no ve tus contraseñas.",
+"Zaloguj się bezpośrednio na stronie. Kraplia nie widzi Twoich haseł."
+],
 "Увімкнути FPS (перезапуск від адміністратора)": [
 "Turn on FPS (restart as administrator)",
 "Включить FPS (перезапуск от администратора)",
@@ -1502,6 +1558,30 @@
 "Zeit ist um!",
 "¡Se acabó el tiempo!",
 "Czas minął!"
+],
+"Чат із ШІ від Anthropic": [
+"AI chat by Anthropic",
+"Чат с ИИ от Anthropic",
+"Chat IA d'Anthropic",
+"KI-Chat von Anthropic",
+"Chat de IA de Anthropic",
+"Czat AI od Anthropic"
+],
+"Чат із ШІ від Google": [
+"AI chat by Google",
+"Чат с ИИ от Google",
+"Chat IA de Google",
+"KI-Chat von Google",
+"Chat de IA de Google",
+"Czat AI od Google"
+],
+"ШІ": [
+"AI",
+"ИИ",
+"IA",
+"KI",
+"IA",
+"AI"
 ],
 "Шукаю текст…": [
 "Looking for lyrics…",

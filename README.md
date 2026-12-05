@@ -19,7 +19,7 @@ The interface is available in **7 languages**: English, Українська, Р
 - the timer and stopwatch tick right in the pill, with a sound when time is up;
 - scroll over the pill to change the volume; middle-click pauses the music;
 - the **icon of the app that is playing** (Spotify, a browser, a media player…) next to the cover art;
-- **game mode**: in a game from **Steam**, **Roblox** or **Minecraft** (Java or Bedrock) the pill shows **FPS · CPU · GPU**. Other apps, such as Zoom or a browser in fullscreen, never turn it on (FPS needs administrator rights, see below);
+- **game mode**: in a game from **Steam**, **Epic Games** (Fortnite and others), **Xbox / PC Game Pass**, **Roblox** or **Minecraft** (Java or Bedrock) the pill shows **FPS · CPU · GPU**. Other apps, such as Zoom or a browser in fullscreen, never turn it on (FPS needs administrator rights, see below);
 - **calls**: when an app uses the microphone (Telegram, Discord, Teams, Zoom…), a green bubble with a call timer appears next to the pill; click it to mute or unmute the microphone;
 - **Claude Code alerts**: when Claude Code needs your attention or finishes a task, the island tells you;
 - the island **reaches toward your cursor** when you move close, like a drop of liquid;
@@ -35,6 +35,7 @@ The interface is available in **7 languages**: English, Українська, Р
 |---|---|
 | **Home**: music from any player (Spotify, YouTube in a browser, AIMP, Apple Music…) with cover art, seeking and lyrics; clock, weather, volume, CPU/RAM/battery | ![](docs/en/home.png) |
 | **Music**: the player and the **full lyrics**, scrolling with the song; the current line is highlighted | ![](docs/en/music.png) |
+| **AI**: **Claude** and **Gemini** in a compact window under the island. Sign in once on the website and you stay signed in | ![](docs/en/ai.png) |
 | **Weather** tiles: wind with a compass, humidity, pressure, sunrise and sunset, hourly and daily forecast | ![](docs/en/weather.png) |
 | **Clipboard**: history of the last 30 texts; click to copy again, right-click to delete | ![](docs/en/clipboard.png) |
 | **Notes**: saved automatically | ![](docs/en/notes.png) |
@@ -42,6 +43,14 @@ The interface is available in **7 languages**: English, Українська, Р
 | **System**: CPU, memory, disk, network speed; **real toggles** for Wi‑Fi, Bluetooth, dark mode and the microphone; screenshot, screen recording, calculator, lock | ![](docs/en/system.png) |
 | **Appearance**: 10 themes (including **Liquid glass**) plus your own (any background and accent color), transparency, scale, a MacBook-style notch shape, weather city, interface language | ![](docs/en/look.png) |
 | **Appearance → More**: game mode, desktop widgets, reach-for-cursor, snow, FPS and Claude Code | ![](docs/en/more.png) |
+
+### Claude and Gemini (AI tab)
+
+Open the **AI** tab (the sparkle icon) and press **Open** under Claude or Gemini. The tray menu has them too. The site opens in a compact Microsoft Edge window with no address bar or tabs, right under the island.
+
+- You sign in on claude.ai or gemini.google.com itself. Kraplia never sees your password.
+- The window uses its own Edge profile in `%APPDATA%\Kraplia\ai`, so you stay signed in after the first time. Delete that folder to sign out everywhere.
+- If Edge is not installed, Kraplia uses Chrome, and if neither is found, your default browser.
 
 ### Search (Alt+Space)
 
@@ -97,7 +106,7 @@ Works on Windows 10 and 11 (needs .NET Framework 4.8, which is already part of W
 | `Ctrl + Alt + Space` | open or close the panel |
 | `Alt + Space` | search |
 
-The tray icon (next to the Windows clock) has a menu with search, themes, widgets, interface language, autostart, Claude Code, FPS, the settings folder and Quit.
+The tray icon (next to the Windows clock) has a menu with search, Claude, Gemini, themes, widgets, interface language, autostart, Claude Code, FPS, the settings folder and Quit.
 
 ### FPS in games
 

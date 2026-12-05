@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -244,6 +244,71 @@ namespace Kraplia
             Chip(g, new RectangleF(cr.Right - 150, cr.Y + 7, 142, 26), L.T("Підключити"), "claude", ConnectClaude);
 
             Txt(g, "Alt+Space — " + L.T("пошук") + "    ·    Ctrl+Alt+T — " + L.T("тема") + "    ·    Ctrl+Alt+I — " + L.T("сховати"), fXS, T.Sub, new RectangleF(16, 252, 468, 40), 1);
+        }
+
+        // ───────────── вкладка «ШІ»: Claude і Gemini ─────────────
+        /// Чотирипроменева «іскра» (значок вкладки ШІ і Gemini-картки).
+        void Sparkle(Graphics g, float cx, float cy, float r, Color c, bool gradient)
+        {
+            using (var p = new GraphicsPath())
+            {
+                float k = r * 0.12f;
+                var top = new PointF(cx, cy - r); var right = new PointF(cx + r, cy); var bottom = new PointF(cx, cy + r); var left = new PointF(cx - r, cy);
+                p.AddBezier(top, new PointF(cx + k, cy - k), new PointF(cx + k, cy - k), right);
+                p.AddBezier(right, new PointF(cx + k, cy + k), new PointF(cx + k, cy + k), bottom);
+                p.AddBezier(bottom, new PointF(cx - k, cy + k), new PointF(cx - k, cy + k), left);
+                p.AddBezier(left, new PointF(cx - k, cy - k), new PointF(cx - k, cy - k), top);
+                p.CloseFigure();
+                if (gradient)
+                    using (var lg = new LinearGradientBrush(new RectangleF(cx - r, cy - r, r * 2, r * 2), F(Theme.Hex("#4C8DFF")), F(Theme.Hex("#B36BFF")), 45f))
+                        g.FillPath(lg, p);
+                else { br.Color = F(c); g.FillPath(br, p); }
+            }
+        }
+
+        void OpenAi(int k)
+        {
+            var scr = Screen.FromHandle(Handle).WorkingArea;
+            int w = (int)(460 * scale);
+            int top = winY + (int)((TopGap + PILL_H + 12) * scale);
+            int h = Math.Min((int)(720 * scale), scr.Bottom - top - 12);
+            int x = winX + Width / 2 - w / 2;
+            x = Math.Max(scr.Left + 8, Math.Min(scr.Right - w - 8, x));
+            if (expanded) Collapse();
+            AiWindows.Open(k, new Rectangle(x, top, w, Math.Max(300, h)));
+        }
+
+        void DrawAi(Graphics g)
+        {
+            string[] about = { L.T("Чат із ШІ від Anthropic"), L.T("Чат із ШІ від Google") };
+            for (int k = 0; k < 2; k++)
+            {
+                int kk = k;
+                var r = new RectangleF(16 + k * 240, 52, 228, 178);
+                Fill(g, T.Card, r, 20);
+                float icx = r.X + 34, icy = r.Y + 36;
+                if (k == 0) { Fill(g, A(ClaudeOrange, 45), new RectangleF(icx - 18, icy - 18, 36, 36), 12); ClaudeMark(g, icx, icy, 10, ClaudeOrange); }
+                else { Fill(g, A(Theme.Hex("#6C7CFF"), 40), new RectangleF(icx - 18, icy - 18, 36, 36), 12); Sparkle(g, icx, icy, 12, Color.White, true); }
+                Txt(g, AiWindows.Names[k], fH, T.Fg, new RectangleF(r.X + 62, r.Y + 16, 150, 24), 0);
+                Txt(g, AiWindows.Hosts[k], fXS, T.Sub, new RectangleF(r.X + 62, r.Y + 38, 150, 18), 0);
+
+                bool open = AiWindows.IsOpen(k), wait = AiWindows.IsWaiting(k);
+                string st = wait ? L.T("Відкривається…") : open ? L.T("Відкрито під островом") : about[k];
+                Txt(g, st, fS, open || wait ? T.Accent : T.Sub, new RectangleF(r.X + 18, r.Y + 70, 196, 40), 0);
+
+                if (open)
+                {
+                    Chip(g, new RectangleF(r.X + 16, r.Y + 126, 112, 34), L.T("Показати"), "ai" + k, () => OpenAi(kk), true);
+                    Chip(g, new RectangleF(r.X + 134, r.Y + 126, 78, 34), L.T("Закрити"), "aic" + k, () => AiWindows.Close(kk));
+                }
+                else Chip(g, new RectangleF(r.X + 16, r.Y + 126, 196, 34), L.T("Відкрити"), "ai" + k, () => OpenAi(kk), true);
+            }
+
+            var ir = new RectangleF(16, 240, 468, 52);
+            Fill(g, T.Card, ir, 16);
+            Glyph(g, "\uE72E", 15, T.Accent, ir.X + 24, ir.Y + 26);
+            Txt(g, L.T("Увійдіть в акаунт прямо на сайті. Крапля не бачить ваших паролів."), fXS, T.Fg, new RectangleF(ir.X + 46, ir.Y + 7, 410, 20), 0);
+            Txt(g, L.T("Вікно відкривається під островом, а вхід зберігається."), fXS, T.Sub, new RectangleF(ir.X + 46, ir.Y + 26, 410, 20), 0);
         }
     }
 }

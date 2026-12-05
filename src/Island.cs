@@ -787,6 +787,8 @@ namespace Kraplia
             var wi = new MenuItem(L.T("Віджети на робочому столі"), delegate { S.Widgets = !S.Widgets; S.Save(); UpdateWidgets(); BuildTrayMenu(); });
             wi.Checked = S.Widgets;
             menu.MenuItems.Add(wi);
+            menu.MenuItems.Add("Claude", delegate { OpenAi(AiWindows.Claude); });
+            menu.MenuItems.Add("Gemini", delegate { OpenAi(AiWindows.Gemini); });
             menu.MenuItems.Add(L.T("Підключити Claude Code"), delegate { ConnectClaude(); });
             if (!FpsMonitor.IsAdmin) menu.MenuItems.Add(L.T("Увімкнути FPS (перезапуск від адміністратора)"), delegate { RestartAsAdmin(); });
             var auto = new MenuItem(L.T("Запускати разом з Windows"), delegate { Settings.Autostart = !Settings.Autostart; autoCache = Settings.Autostart; BuildTrayMenu(); });
@@ -936,8 +938,8 @@ namespace Kraplia
             if (notes.Length == 0) notes = L.Cur == 0 ? "Купити: молоко, хліб, каву\nПодзвонити мамі ☎\nДоробити презентацію до п'ятниці"
                                                       : "Buy: milk, bread, coffee\nCall mom ☎\nFinish the slides by Friday";
             if (L.Cur != 0 && S.City == "Київ") S.City = "Kyiv";  // лише для знімків, не зберігається
-            int saveTheme = S.Theme;
-            for (int t = 0; t < 8; t++) Shot(Path.Combine(dir, "tab" + t + ".png"), true, t);
+            int saveTheme = S.Theme; S.Theme = 3; T = S.CurrentTheme;  // знімки завжди в темі «Океан», як у README
+            for (int t = 0; t < 9; t++) Shot(Path.Combine(dir, "tab" + t + ".png"), true, t);
             Shot(Path.Combine(dir, "pill.png"), false, 0);
             ShotsExtra(dir);
             for (int i = 0; i < Theme.Presets.Length; i++)

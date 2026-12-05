@@ -71,7 +71,44 @@ namespace Kraplia
             // Minecraft: Bedrock / Education і Java (javaw з вікном «Minecraft…»)
             if (exe == "minecraft.windows" || exe == "minecraft.education") return true;
             if ((exe == "javaw" || exe == "java") && title != null && title.StartsWith("Minecraft", StringComparison.OrdinalIgnoreCase)) return true;
+            // Службові програми ігор (краш-репортери, деінсталятори, лаунчери) — не ігри
+            if (exe.StartsWith("crashreport") || exe.StartsWith("uninstall") || exe.StartsWith("unrealcefsubprocess") ||
+                exe == "epicwebhelper" || exe == "gamelaunchhelper" || exe == "epicgameslauncher") return false;
+            // Epic Games: стандартна папка, список ігор лаунчера і ігри на Unreal Engine (Fortnite тощо)
+            if (p.Contains(@"\epic games\") && !p.Contains(@"\epic games\launcher\") && !p.Contains("epic online services")) return true;
+            if (exe.EndsWith("-win64-shipping") || exe.EndsWith("-wingdk-shipping")) return true;
+            foreach (var dir in EpicDirs()) if (p.StartsWith(dir)) return true;
+            // Xbox / PC Game Pass: ігри ставляться в папку XboxGames
+            if (p.Contains(@"\xboxgames\") || p.Contains(@"\modifiablewindowsapps\")) return true;
             return false;
+        }
+
+        // Папки ігор із лаунчера Epic (C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests\*.item), оновлюються раз на 5 хв
+        static List<string> epicDirs = new List<string>();
+        static DateTime epicRead = DateTime.MinValue;
+
+        static List<string> EpicDirs()
+        {
+            if ((DateTime.Now - epicRead).TotalMinutes < 5) return epicDirs;
+            epicRead = DateTime.Now;
+            var list = new List<string>();
+            try
+            {
+                string md = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests");
+                if (Directory.Exists(md))
+                    foreach (var f in Directory.GetFiles(md, "*.item"))
+                    {
+                        try
+                        {
+                            string loc = Json.Text(Json.Get(Json.Parse(File.ReadAllText(f)), "InstallLocation"));
+                            if (loc.Length > 3) list.Add(loc.Replace('/', '\\').TrimEnd('\\').ToLowerInvariant() + "\\");
+                        }
+                        catch { }
+                    }
+            }
+            catch { }
+            epicDirs = list;
+            return list;
         }
 
         void RestartAsAdmin()
