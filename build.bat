@@ -8,7 +8,7 @@ if not exist "%FW%\csc.exe" set FW=%WINDIR%\Microsoft.NET\Framework\v4.0.30319
 set WM=%WINDIR%\System32\WinMetadata
 if not exist bin mkdir bin
 
-"%FW%\csc.exe" /nologo /target:winexe /optimize+ /platform:anycpu32bitpreferred /utf8output ^
+"%FW%\csc.exe" /nologo /target:winexe /optimize+ /platform:anycpu /utf8output ^
   /out:bin\Kraplia.exe /win32icon:assets\kraplia.ico ^
   /r:"%FW%\System.Runtime.dll" /r:"%WM%\Windows.Foundation.winmd" /r:"%WM%\Windows.Media.winmd" /r:"%WM%\Windows.Storage.winmd" /r:"%WM%\Windows.Devices.winmd" ^
   /r:System.Windows.Forms.dll /r:System.Drawing.dll ^

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -177,7 +177,7 @@ namespace Kraplia
                     Marshal.FreeHGlobal(props); props = MakeProps();
                     r = StartTrace(out session, Session, props);
                 }
-                if (r != 0) { Error = "start " + r; return; }
+                if (r != 0) { Error = "start " + r; Log.Write("FPS: StartTrace failed, code " + r); return; }
                 var g1 = Dxgi; var g2 = D3D9;
                 EnableTraceEx2(session, ref g1, 1, 4, 0, 0, 0, IntPtr.Zero);
                 EnableTraceEx2(session, ref g2, 1, 4, 0, 0, 0, IntPtr.Zero);
@@ -189,11 +189,11 @@ namespace Kraplia
                 log.EventCallback = cb;
                 log.LogfileHeader.TimeZone = new byte[172];
                 trace = OpenTrace(ref log);
-                if (trace == ulong.MaxValue || trace == 0xFFFFFFFFUL) { Error = "open"; Stop(); return; }
+                if (trace == ulong.MaxValue || trace == 0xFFFFFFFFUL) { Error = "open"; Log.Write("FPS: OpenTrace failed"); Stop(); return; }
                 Running = true;
                 ProcessTrace(new[] { trace }, 1, IntPtr.Zero, IntPtr.Zero); // блокує, доки сесію не зупинять
             }
-            catch (Exception e) { Error = e.Message; }
+            catch (Exception e) { Error = e.Message; Log.Write("FPS: " + e); }
             finally { Running = false; Marshal.FreeHGlobal(props); }
         }
 
@@ -742,6 +742,32 @@ namespace Kraplia
                 }
             }
             sb.Append('"');
+        }
+    }
+
+    // ───────────────────────────── Журнал (%APPDATA%\Kraplia\kraplia.log) ─────────────────────────────
+    /// Короткий журнал запусків, виходів і помилок, щоб було видно, чому програма закрилася.
+    static class Log
+    {
+        static readonly object gate = new object();
+
+        public static void Write(string s)
+        {
+            try
+            {
+                lock (gate)
+                {
+                    string f = Path.Combine(Settings.Dir, "kraplia.log");
+                    var fi = new FileInfo(f);
+                    if (fi.Exists && fi.Length > 200000)
+                    {
+                        if (File.Exists(f + ".old")) File.Delete(f + ".old");
+                        File.Move(f, f + ".old");
+                    }
+                    File.AppendAllText(f, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + s + Environment.NewLine);
+                }
+            }
+            catch { }
         }
     }
 }

@@ -202,6 +202,7 @@ python tools/gen_lang.py
 ## Data and privacy
 
 - Settings and notes are stored locally: `%APPDATA%\Kraplia` on Windows, `~/.config/kraplia` on Linux.
+- Kraplia keeps a short log of starts, exits and errors in `%APPDATA%\Kraplia\kraplia.log`. If the island closes by itself, that file shows why.
 - Clipboard history is kept in memory only and disappears when you quit.
 - Search, FPS, call detection and widgets work entirely on your computer. “Search the web” opens your browser.
 - Kraplia changes `~/.claude/settings.json` only when you press **Connect**, and makes a backup first.

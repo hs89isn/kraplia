@@ -796,7 +796,7 @@ namespace Kraplia
             menu.MenuItems.Add(auto);
             menu.MenuItems.Add(L.T("Папка з налаштуваннями"), delegate { try { Process.Start(Settings.Dir); } catch { } });
             menu.MenuItems.Add("-");
-            menu.MenuItems.Add(L.T("Вийти"), delegate { ExitApp(); });
+            menu.MenuItems.Add(L.T("Вийти"), delegate { Log.Write("quit from the tray menu"); ExitApp(); });
             tray.ContextMenu = menu;
             if (old != null) old.Dispose();
         }
@@ -841,6 +841,7 @@ namespace Kraplia
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            Log.Write("closing: " + e.CloseReason);
             SaveNotes();
             try { fpsMon.Stop(); } catch { }
             if (tray != null) tray.Visible = false;

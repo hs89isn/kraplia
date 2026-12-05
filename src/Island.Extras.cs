@@ -119,6 +119,7 @@ namespace Kraplia
                 psi.Verb = "runas";
                 psi.UseShellExecute = true;
                 Process.Start(psi);
+                Log.Write("restarting as administrator");
                 ExitApp();
             }
             catch (Win32Exception) { } // користувач скасував запит UAC

@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Kraplia")]
 [assembly: AssemblyDescription("Kraplia — Dynamic Island-style widget for Windows")]
 [assembly: AssemblyProduct("Kraplia")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 
 namespace Kraplia
 {
@@ -23,7 +23,7 @@ namespace Kraplia
         [STAThread]
         static void Main(string[] args)
         {
-            int open = -1; string shots = null, lang = null, wizShots = null; bool setup = false;
+            int open = -1; string shots = null, lang = null, wizShots = null; bool setup = false, waitPid = false;
             for (int i = 0; i < args.Length; i++)
             {
                 string next = i + 1 < args.Length ? args[i + 1] : null;
@@ -38,6 +38,7 @@ namespace Kraplia
                 // перезапуск від адміністратора: чекаємо, доки стара копія закриється
                 if (args[i] == "--wait-pid" && next != null)
                 {
+                    waitPid = true;
                     int pid;
                     if (int.TryParse(next, out pid)) { try { using (var p = Process.GetProcessById(pid)) p.WaitForExit(8000); } catch { } }
                 }
@@ -59,7 +60,17 @@ namespace Kraplia
             bool first;
             using (var mutex = new Mutex(true, "Kraplia.Island.SingleInstance", out first))
             {
-                if (!first) return; // уже запущено
+                // після перезапуску від адміністратора стара копія може закриватися довше — чекаємо її, а не виходимо мовчки
+                if (!first && waitPid)
+                {
+                    try { first = mutex.WaitOne(20000); } catch (AbandonedMutexException) { first = true; }
+                }
+                if (!first) { if (waitPid) Log.Write("start skipped: the old copy did not close in time"); return; } // уже запущено
+                Log.Write("start " + Assembly.GetExecutingAssembly().GetName().Version + (FpsMonitor.IsAdmin ? " (administrator)" : "") + (waitPid ? ", after restart" : ""));
+                // помилка в інтерфейсі не закриває програму: записуємо її в журнал і працюємо далі
+                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+                Application.ThreadException += (sender, e) => Log.Write("error: " + e.Exception);
+                AppDomain.CurrentDomain.UnhandledException += (sender, e) => Log.Write("FATAL: " + e.ExceptionObject);
                 try { Native.SetProcessDPIAware(); } catch { }
                 try { ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)12288; }
                 catch { ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; }
@@ -76,7 +87,7 @@ namespace Kraplia
                     if (!w.Done) return;
                     relaunch = w.LaunchPath;
                 }
-                if (relaunch == null) Application.Run(new Island(open));
+                if (relaunch == null) { Application.Run(new Island(open)); Log.Write("exit"); }
             }
             // встановили в іншу папку — запускаємо вже звідти (після звільнення м'ютекса)
             if (relaunch != null) { try { Process.Start(relaunch); } catch { } }
