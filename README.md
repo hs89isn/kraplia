@@ -19,7 +19,7 @@ The interface is available in **7 languages**: English, Українська, Р
 - the timer and stopwatch tick right in the pill, with a sound when time is up;
 - scroll over the pill to change the volume; middle-click pauses the music;
 - the **icon of the app that is playing** (Spotify, a browser, a media player…) next to the cover art;
-- **game mode**: in a fullscreen game the pill shows **FPS · CPU · GPU** (FPS needs administrator rights, see below);
+- **game mode**: in a game from **Steam**, **Roblox** or **Minecraft** (Java or Bedrock) the pill shows **FPS · CPU · GPU**. Other apps, such as Zoom or a browser in fullscreen, never turn it on (FPS needs administrator rights, see below);
 - **calls**: when an app uses the microphone (Telegram, Discord, Teams, Zoom…), a green bubble with a call timer appears next to the pill; click it to mute or unmute the microphone;
 - **Claude Code alerts**: when Claude Code needs your attention or finishes a task, the island tells you;
 - the island **reaches toward your cursor** when you move close, like a drop of liquid;
@@ -128,7 +128,7 @@ Kraplia.exe --notify "Build" "Done in 42 s"
 
 - No Electron, browser or heavy frameworks: the island is drawn by hand on a transparent layered window.
 - It usually uses **~20 MB of RAM** and **~0.3% of one CPU core** when idle. When collapsed it hands unused memory back to the system.
-- It hides itself in fullscreen movies. In games it shrinks to the FPS pill, or hides if game mode is off.
+- It hides itself in fullscreen apps and movies, but stays visible during a call. In games it shrinks to the FPS pill.
 
 ### If your antivirus blocks the download
 

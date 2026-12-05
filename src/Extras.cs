@@ -409,7 +409,7 @@ namespace Kraplia
                 string name = Path.GetFileNameWithoutExtension(aumid);
                 foreach (var p in Process.GetProcessesByName(name))
                 {
-                    try { string f = p.MainModule.FileName; if (File.Exists(f)) return Load(f); }
+                    try { string f = Native.ProcessPath((uint)p.Id); if (f.Length > 0 && File.Exists(f)) return Load(f); }
                     catch { }
                     finally { p.Dispose(); }
                 }

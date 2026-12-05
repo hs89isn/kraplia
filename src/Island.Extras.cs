@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -36,9 +36,9 @@ namespace Kraplia
         }
 
         // ───────────── ігровий режим ─────────────
-        static readonly string[] NotGames = { "chrome", "msedge", "firefox", "opera", "opera_gx", "brave", "vivaldi", "yandex", "browser",
-            "vlc", "mpc-hc64", "mpc-hc", "mpc-be64", "potplayermini64", "potplayer", "wmplayer", "video.ui", "microsoft.media.player", "mpv",
-            "powerpnt", "explorer", "applicationframehost", "telegram", "discord", "obs64", "kraplia" };
+        // Ігровий режим вмикається лише для справжніх ігор: зі Steam, Roblox і Minecraft.
+        // Zoom, браузери, плеєри та інші повноекранні програми — не ігри.
+        uint lastFgPid; bool lastFgGame; DateTime lastFgCheck;
 
         bool IsGameWindow()
         {
@@ -48,15 +48,30 @@ namespace Kraplia
                 uint pid;
                 Native.GetWindowThreadProcessId(fg, out pid);
                 if (pid == 0) return false;
+                // той самий процес — беремо збережену відповідь (для Java перевіряємо заголовок раз на 3 с)
+                if (pid == lastFgPid && (DateTime.Now - lastFgCheck).TotalSeconds < 3) { gamePid = (int)pid; return lastFgGame; }
+                lastFgPid = pid; lastFgCheck = DateTime.Now;
+                lastFgGame = IsGame(Native.ProcessPath(pid), Native.WindowTitle(fg));
                 gamePid = (int)pid;
-                using (var p = Process.GetProcessById((int)pid))
-                {
-                    string n = p.ProcessName.ToLowerInvariant();
-                    foreach (var x in NotGames) if (n == x) return false;
-                }
-                return true;
+                return lastFgGame;
             }
             catch { return false; }
+        }
+
+        internal static bool IsGame(string path, string title)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            string p = path.Replace('/', '\\').ToLowerInvariant();
+            string exe = System.IO.Path.GetFileNameWithoutExtension(p);
+            // Steam: усі ігри лежать у папці steamapps\common
+            if (p.Contains(@"\steamapps\common\")) return true;
+            // Roblox (звичайний і з Microsoft Store), але не інсталятор і не Roblox Studio
+            if (exe == "robloxplayerbeta") return true;
+            if (p.Contains("robloxcorporation.roblox") && exe != "robloxplayerinstaller") return true;
+            // Minecraft: Bedrock / Education і Java (javaw з вікном «Minecraft…»)
+            if (exe == "minecraft.windows" || exe == "minecraft.education") return true;
+            if ((exe == "javaw" || exe == "java") && title != null && title.StartsWith("Minecraft", StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
         }
 
         void RestartAsAdmin()

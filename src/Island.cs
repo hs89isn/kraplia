@@ -367,14 +367,14 @@ namespace Kraplia
 
             // повноекранні програми: у грі — FPS · ЦП · ГП, у фільмі — ховаємося
             bool fs = IsFullscreenForeground();
-            gameMode = fs && S.GameMode && IsGameWindow();
+            gameMode = S.GameMode && IsGameWindow();  // гра — навіть у вікні; інші програми — ніколи
             if (gameMode)
             {
                 fpsMon.Sample();
                 gameFps = fpsMon.Running ? fpsMon.FpsOf(gamePid) : -1;
                 if (expanded) Collapse();
             }
-            hiddenFs = fs && S.HideFullscreen && !gameMode;
+            hiddenFs = fs && S.HideFullscreen && !gameMode && micApp == null;  // під час дзвінка не ховаємося
 
             // тримаємося поверх інших вікон
             if ((now - lastTopmost).TotalSeconds > 3 && shownNow)
