@@ -173,9 +173,28 @@ sh install.sh
 
 ```sh
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0
-# optional: global hotkeys and a tray icon
-sudo apt install gir1.2-keybinder-3.0 gir1.2-ayatanaappindicator3-0.1
+# for Wayland (KDE Plasma, Hyprland, Sway…): layer-shell and clipboard history
+sudo apt install gir1.2-gtklayershell-0.1 wl-clipboard
+# optional: a tray icon, and hotkeys on X11
+sudo apt install gir1.2-ayatanaappindicator3-0.1 gir1.2-keybinder-3.0
 ```
+
+### Wayland
+
+Kraplia runs **natively on Wayland** where the compositor supports the layer-shell protocol: KDE Plasma, Hyprland, Sway, river, Wayfire, COSMIC and others. There the island is a layer surface like panels and docks. It sits at the top centre of the screen, stays above windows, lets clicks through outside the island, and fullscreen apps cover it. It needs the `gtk-layer-shell` package (`gir1.2-gtklayershell-0.1` on Debian/Ubuntu, `gtk-layer-shell` on Fedora and Arch). For clipboard history, also install `wl-clipboard`.
+
+**GNOME** does not support layer-shell, so there Kraplia runs through XWayland automatically. To force one way, set `KRAPLIA_BACKEND=wayland` or `KRAPLIA_BACKEND=x11`.
+
+Wayland does not let apps grab global hotkeys, so bind these commands to keys in your desktop's keyboard settings:
+
+| Command | Action |
+|---|---|
+| `python3 ~/.local/share/kraplia/kraplia.py --toggle` | open or close the panel |
+| `python3 ~/.local/share/kraplia/kraplia.py --hide` | hide or show the island |
+| `python3 ~/.local/share/kraplia/kraplia.py --next-theme` | next theme |
+| `python3 ~/.local/share/kraplia/kraplia.py --quit` | quit Kraplia |
+
+For example, in Hyprland: `bind = CTRL ALT, Q, exec, python3 ~/.local/share/kraplia/kraplia.py --quit`; in Sway: `bindsym Ctrl+Alt+q exec python3 ~/.local/share/kraplia/kraplia.py --quit`; in KDE: *System Settings → Keyboard → Shortcuts → Add New → Command or Script*.
 
 Then the wizard opens. It copies the app to `~/.local/share/kraplia` by default, adds it to the app menu and to autostart (`~/.config/autostart`).
 
@@ -187,8 +206,8 @@ How the Linux version works:
 - right-click the island for the menu (themes, language, autostart, setup, quit).
 
 Limitations:
-- It runs on X11. On Wayland it runs through XWayland, which GNOME, KDE and others include.
-- Global hotkeys need Keybinder, and the tray icon needs AppIndicator. Without them, use the right-click menu.
+- On X11, global hotkeys need Keybinder. On Wayland, use the commands above. The tray icon needs AppIndicator. Without it, use the right-click menu.
+- On Wayland the eyes follow the cursor only while it is over the island, because Wayland does not tell apps where the cursor is elsewhere.
 - No keyboard-layout indicator, custom colors or transparency slider yet.
 - **The Linux version is new and has not been tested on a real Linux desktop yet.** Please open an issue if something doesn't work.
 

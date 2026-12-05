@@ -211,7 +211,7 @@ namespace Kraplia
             try
             {
                 using (var d = new HotkeyDialog(S.QuitHotkey))
-                    if (d.ShowDialog() == DialogResult.OK) { S.QuitHotkey = d.Result ?? ""; S.Save(); }
+                    if (FrontDialog.Show(d) == DialogResult.OK) { S.QuitHotkey = d.Result ?? ""; S.Save(); }
             }
             finally { RegisterHotkeys(); BuildTrayMenu(); }
         }
@@ -359,6 +359,7 @@ namespace Kraplia
 
         void PollSlow(DateTime now)
         {
+            if (!shotMode) Rescue.Check(Handle, Bounds.Contains(Cursor.Position));
             sys.UpdateCpuRam();
             bool needGpu = gameMode || wLoad != null || (expanded && tab == 5);
             if (needGpu) gpu.Update();
@@ -770,7 +771,7 @@ namespace Kraplia
                 {
                     cd.FullOpen = true;
                     cd.Color = Color.FromArgb(background ? S.CustomBg : S.CustomAccent);
-                    if (cd.ShowDialog() == DialogResult.OK)
+                    if (FrontDialog.Show(cd) == DialogResult.OK)
                     {
                         if (S.Theme >= 0)
                         {

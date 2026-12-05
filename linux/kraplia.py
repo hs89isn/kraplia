@@ -2,19 +2,51 @@
 # -*- coding: utf-8 -*-
 """Kraplia (Крапля) for Linux — a "Dynamic Island" at the top of the screen.
 
-Python 3 + GTK 3 + cairo. Works on X11 and (through XWayland) on Wayland desktops.
+Python 3 + GTK 3 + cairo. Runs natively on Wayland desktops with the layer-shell protocol
+(KDE Plasma, Hyprland, Sway, river, Wayfire, COSMIC…), on GNOME through XWayland, and on X11.
 Music via MPRIS, weather via open-meteo.com, lyrics via lrclib.net.
 
     python3 kraplia.py            run (first launch shows the setup wizard)
     python3 kraplia.py --setup    show the setup wizard again
     python3 kraplia.py --lang fr  run once in another language
+
+Commands for the running island (bind them to keys in your desktop's settings):
+    python3 kraplia.py --toggle       open or close the panel
+    python3 kraplia.py --hide         hide or show the island
+    python3 kraplia.py --next-theme   next theme
+    python3 kraplia.py --quit         quit Kraplia
 """
 import os
 import sys
 
-# A positioned, always-on-top, click-through-outside-the-island window needs X11.
-# On Wayland sessions GTK then runs through XWayland, which every major desktop ships.
-os.environ.setdefault("GDK_BACKEND", "x11")
+
+
+def _pick_backend():
+    """Where the island runs:
+    * X11 session: an ordinary X11 window;
+    * Wayland with layer-shell (KDE Plasma, Hyprland, Sway, river, Wayfire, COSMIC…): natively, as a
+      layer surface like panels and docks (needs the gtk-layer-shell package);
+    * Wayland without layer-shell (GNOME) or without gtk-layer-shell: through XWayland.
+    KRAPLIA_BACKEND=x11 or KRAPLIA_BACKEND=wayland forces the choice."""
+    if os.environ.get("GDK_BACKEND"):
+        return
+    want = os.environ.get("KRAPLIA_BACKEND", "").lower()
+    if want == "x11" or not os.environ.get("WAYLAND_DISPLAY"):
+        if want == "x11" or os.environ.get("DISPLAY"):
+            os.environ["GDK_BACKEND"] = "x11"
+        return
+    desktop = (os.environ.get("XDG_CURRENT_DESKTOP", "") + ":" + os.environ.get("XDG_SESSION_DESKTOP", "")).lower()
+    if want != "wayland" and "gnome" in desktop:  # Mutter has no layer-shell
+        os.environ["GDK_BACKEND"] = "x11"
+        return
+    import gi as _gi
+    try:
+        _gi.require_version("GtkLayerShell", "0.1")
+    except ValueError:  # gtk-layer-shell is not installed
+        os.environ["GDK_BACKEND"] = "x11"
+
+
+_pick_backend()
 
 import json
 import math
@@ -36,7 +68,32 @@ gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, PangoCairo  # noqa: E402
 import cairo  # noqa: E402
 
-try:  # optional: global hotkeys (package gir1.2-keybinder-3.0)
+GtkLayerShell = None  # native Wayland: the island is a layer surface (package gtk-layer-shell)
+if os.environ.get("GDK_BACKEND") != "x11" and os.environ.get("WAYLAND_DISPLAY"):
+    try:
+        gi.require_version("GtkLayerShell", "0.1")
+        from gi.repository import GtkLayerShell
+    except (ValueError, ImportError):
+        GtkLayerShell = None
+
+
+def on_wayland():
+    """True when GTK talks to a Wayland compositor directly (not through XWayland)."""
+    d = Gdk.Display.get_default()
+    return d is not None and not (d.get_name() or "").startswith(":")
+
+
+def layer_mode():
+    """True when the island runs as a native Wayland layer surface."""
+    if GtkLayerShell is None or not on_wayland():
+        return False
+    try:
+        return bool(GtkLayerShell.is_supported())
+    except AttributeError:  # gtk-layer-shell older than 0.6
+        return True
+
+
+try:  # optional: global hotkeys on X11 (package gir1.2-keybinder-3.0)
     gi.require_version("Keybinder", "3.0")
     from gi.repository import Keybinder
 except (ValueError, ImportError):
@@ -51,7 +108,7 @@ for _name in ("AyatanaAppIndicator3", "AppIndicator3"):
     except (ValueError, ImportError, AttributeError):
         pass
 
-VERSION = "1.1.0"
+VERSION = "1.4.1"
 APP_ID = "io.github.hs89isn.Kraplia"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "kraplia")
@@ -905,6 +962,28 @@ class Island(Gtk.ApplicationWindow):
         vis = self.get_screen().get_rgba_visual()
         if vis is not None:
             self.set_visual(vis)
+        # Wayland: a layer surface anchored to the top edge, like panels and docks
+        self.layer = layer_mode()
+        self.layer_now = None
+        self.kb_on = False
+        self.pointer_in = False
+        self.wl_paste = None
+        self.wl_first = True
+        if self.layer:
+            GtkLayerShell.init_for_window(self)
+            try:
+                GtkLayerShell.set_namespace(self, "kraplia")
+            except AttributeError:
+                pass
+            GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
+            GtkLayerShell.set_margin(self, GtkLayerShell.Edge.TOP, 0)
+            GtkLayerShell.set_exclusive_zone(self, 0)
+            if hasattr(GtkLayerShell, "set_keyboard_mode"):
+                # the keyboard goes to the island only when you click into notes or the city field
+                GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.ON_DEMAND)
+            else:
+                GtkLayerShell.set_keyboard_interactivity(self, False)
+            self.apply_layer()
 
         # state
         self.cw, self.ch, self.vw, self.vh = 160.0, float(PILL_H), 0.0, 0.0
@@ -961,7 +1040,8 @@ class Island(Gtk.ApplicationWindow):
         self.area.connect("button-release-event", self.on_release)
         self.area.connect("motion-notify-event", self.on_motion)
         self.area.connect("scroll-event", self.on_scroll)
-        self.area.connect("enter-notify-event", lambda *a: self.start_hover_poll())
+        self.area.connect("enter-notify-event", self.on_enter)
+        self.area.connect("leave-notify-event", self.on_leave)
         self.fixed.put(self.area, 0, 0)
 
         self.notes = Gtk.TextView()
@@ -990,6 +1070,9 @@ class Island(Gtk.ApplicationWindow):
 
         clip = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
         clip.connect("owner-change", self.on_clipboard)
+        if self.layer:
+            # on Wayland only the focused app hears about clipboard changes; wl-paste can watch them for us
+            self.start_wl_clipboard()
         try:
             km = Gdk.Keymap.get_for_display(Gdk.Display.get_default())
             self.caps = km.get_caps_lock_state()
@@ -1018,7 +1101,8 @@ class Island(Gtk.ApplicationWindow):
         disp = Gdk.Display.get_default()
         mon = disp.get_primary_monitor() or disp.get_monitor(0)
         g = mon.get_geometry()
-        self.move(g.x + (g.width - w) // 2, g.y)
+        if not self.layer:  # on Wayland the compositor centres the layer surface for us
+            self.move(g.x + (g.width - w) // 2, g.y)
         self.region = None
         self.update_region()
 
@@ -1101,10 +1185,77 @@ class Island(Gtk.ApplicationWindow):
             self.fixed.move(self.city, int((x0 + 41) * s), int((y0 + 271) * s))
             self.city.set_size_request(int(138 * s), int(24 * s))
             self.city.show()
+            self.want_keyboard(True)
             self.present()
             self.city.grab_focus()
         else:
             self.city.hide()
+        self.want_keyboard(ready and (self.tab == 3 or (self.tab == 6 and self.editing_city)))
+
+    # ── Wayland helpers ──
+    def apply_layer(self):
+        """Top layer: fullscreen windows cover the island. Overlay: it stays above them."""
+        if not self.layer:
+            return
+        want = GtkLayerShell.Layer.TOP if self.S.hide_fullscreen else GtkLayerShell.Layer.OVERLAY
+        if want != self.layer_now:
+            self.layer_now = want
+            GtkLayerShell.set_layer(self, want)
+
+    def want_keyboard(self, on):
+        """Old gtk-layer-shell (< 0.6) has no on-demand keyboard: take it only while a text field is open."""
+        if not self.layer or hasattr(GtkLayerShell, "set_keyboard_mode") or on == self.kb_on:
+            return
+        self.kb_on = on
+        GtkLayerShell.set_keyboard_interactivity(self, on)
+
+    def on_enter(self, *a):
+        self.pointer_in = True
+        self.start_hover_poll()
+
+    def on_leave(self, w, e):
+        # crossing into our own text field is not leaving the island
+        if e.detail != Gdk.NotifyType.INFERIOR:
+            self.pointer_in = False
+
+    def start_wl_clipboard(self):
+        exe = shutil.which("wl-paste")
+        if not exe:
+            return False
+        try:
+            p = subprocess.Popen([exe, "--no-newline", "--type", "text", "--watch", "sh", "-c", "cat; printf '\\0'"],
+                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        except OSError:
+            return False
+        self.wl_paste = p
+
+        def reader():
+            buf = b""
+            while True:
+                chunk = p.stdout.read1(65536) if hasattr(p.stdout, "read1") else p.stdout.read(1)
+                if not chunk:
+                    break
+                buf += chunk
+                while b"\0" in buf:
+                    item, buf = buf.split(b"\0", 1)
+                    GLib.idle_add(self.on_wl_clip, item.decode("utf-8", "replace"))
+        threading.Thread(target=reader, daemon=True).start()
+        return True
+
+    def on_wl_clip(self, txt):
+        if self.wl_first:  # wl-paste reports what is already in the clipboard right away
+            self.wl_first = False
+            return False
+        self.add_clip(txt)
+        return False
+
+    def stop(self):
+        if self.wl_paste is not None:
+            try:
+                self.wl_paste.terminate()
+            except OSError:
+                pass
+            self.wl_paste = None
 
     def apply_css(self):
         t = THEMES[self.S.theme]
@@ -1177,6 +1328,9 @@ class Island(Gtk.ApplicationWindow):
         GLib.timeout_add(int(3200 + 2400 * ((time.time() * 7.3) % 1)), close)
 
     def check_fullscreen(self):
+        if self.layer:  # Wayland: the layer we sit on decides (see apply_layer)
+            self.apply_layer()
+            return
         hide = False
         if self.S.hide_fullscreen:
             try:
@@ -1205,6 +1359,9 @@ class Island(Gtk.ApplicationWindow):
     def pointer_inside(self):
         win = self.get_window()
         if win is None:
+            return False
+        if self.layer and not self.pointer_in:
+            # Wayland tells us where the pointer is only while it is over the island
             return False
         seat = Gdk.Display.get_default().get_default_seat()
         _, px, py, _ = win.get_device_position(seat.get_pointer())
@@ -1347,23 +1504,33 @@ class Island(Gtk.ApplicationWindow):
         self.caps = st
 
     def on_clipboard(self, clip, ev):
-        def got(c, txt):
-            if not txt or not txt.strip():
-                return
-            if txt == self.self_copy:
-                self.self_copy = None
-                return
-            again = any(t == txt for t, _ in self.clips)
-            self.clips = [(t, ts) for t, ts in self.clips if t != txt]
-            self.clips.insert(0, (txt, time.time()))
-            del self.clips[30:]
-            one = " ".join(txt.split())
-            self.toast(L.t("Скопійовано знову") if again else L.t("Скопійовано"), one[:60], "clip")
-        clip.request_text(got)
+        if self.wl_paste is not None:  # wl-paste already watches the clipboard
+            return
+        clip.request_text(lambda c, txt: self.add_clip(txt))
+
+    def add_clip(self, txt):
+        if not txt or not txt.strip():
+            return
+        if txt == self.self_copy:
+            self.self_copy = None
+            return
+        again = any(t == txt for t, _ in self.clips)
+        self.clips = [(t, ts) for t, ts in self.clips if t != txt]
+        self.clips.insert(0, (txt, time.time()))
+        del self.clips[30:]
+        one = " ".join(txt.split())
+        self.toast(L.t("Скопійовано знову") if again else L.t("Скопійовано"), one[:60], "clip")
 
     def copy(self, txt):
         self.self_copy = txt
-        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(txt, -1)
+        wl_copy = shutil.which("wl-copy") if self.layer else None
+        if wl_copy:
+            try:
+                subprocess.run([wl_copy], input=txt.encode("utf-8"), timeout=3, check=False)
+            except (OSError, subprocess.SubprocessError):
+                Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(txt, -1)
+        else:
+            Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(txt, -1)
         self.toast(L.t("Скопійовано"), " ".join(txt.split())[:60], "clip")
 
     def on_notes_changed(self, buf):
@@ -2294,6 +2461,14 @@ class App(Gtk.Application):
         Gtk.Application.do_startup(self)
         L.load()
         self.S = Settings()
+        # actions for «kraplia.py --toggle / --hide / --next-theme / --quit» (Wayland has no global hotkeys for apps)
+        for name, cb in (("toggle-panel", lambda: self.island.set_expanded(not self.island.expanded)),
+                         ("next-theme", lambda: self.island.set_theme(self.S.theme + 1)),
+                         ("toggle-hidden", self.toggle_hidden),
+                         ("quit", self.quit_app)):
+            a = Gio.SimpleAction.new(name, None)
+            a.connect("activate", lambda act, param, f=cb: self.island is not None and f())
+            self.add_action(a)
 
     def do_activate(self):
         if self.island:  # second launch: show the island again
@@ -2328,7 +2503,7 @@ class App(Gtk.Application):
         L.set(self.lang_override or self.S.lang or L.system_code())
         self.island = Island(self, self.S)
         self.rebuild_menu()
-        if Keybinder is not None:
+        if Keybinder is not None and not on_wayland():  # Keybinder works only on X11
             try:
                 Keybinder.init()
                 Keybinder.bind("<Ctrl><Alt>space", lambda *a: self.island.set_expanded(not self.island.expanded))
@@ -2429,6 +2604,7 @@ class App(Gtk.Application):
     def quit_app(self):
         if self.island:
             self.island.save_notes()
+            self.island.stop()
         self.quit()
 
 
@@ -2442,6 +2618,23 @@ def main():
     if "--version" in args:
         print("Kraplia " + VERSION)
         return 0
+    # commands for the island that is already running
+    commands = {"--toggle": "toggle-panel", "--hide": "toggle-hidden", "--next-theme": "next-theme", "--quit": "quit"}
+    for flag, action in commands.items():
+        if flag in args:
+            remote = Gtk.Application(application_id=APP_ID, flags=Gio.ApplicationFlags.FLAGS_NONE)
+            remote.register(None)
+            if not remote.get_is_remote():
+                print("Kraplia is not running")
+                return 1
+            remote.activate_action(action, None)
+            Gio.bus_get_sync(Gio.BusType.SESSION, None).flush_sync(None)
+            return 0
+    # Wayland compositor without layer-shell: start again through XWayland
+    if (GtkLayerShell is not None and on_wayland() and not layer_mode()
+            and os.environ.get("KRAPLIA_BACKEND", "").lower() != "wayland" and os.environ.get("DISPLAY")):
+        os.environ["GDK_BACKEND"] = "x11"
+        os.execv(sys.executable, [sys.executable] + sys.argv)
     app = App(setup, lang)
     code = app.run([sys.argv[0]])
     if app.relaunch and os.path.exists(app.relaunch):

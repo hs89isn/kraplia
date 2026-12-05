@@ -189,3 +189,36 @@ namespace Kraplia
         }
     }
 }
+
+namespace Kraplia
+{
+    /// Відкриває вікна-діалоги (вибір кольору, клавіші) завжди поверх усього.
+    /// Інакше діалог міг сховатися за іншими вікнами, а острів тим часом не реагував на кліки й «дзенькав».
+    static class FrontDialog
+    {
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(System.IntPtr h);
+
+        static System.Windows.Forms.Form MakeOwner()
+        {
+            var o = new System.Windows.Forms.Form
+            {
+                FormBorderStyle = System.Windows.Forms.FormBorderStyle.None, ShowInTaskbar = false, TopMost = true, Opacity = 0,
+                StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen, Size = new System.Drawing.Size(1, 1)
+            };
+            o.Show();
+            SetForegroundWindow(o.Handle);
+            o.Activate();
+            return o;
+        }
+
+        public static System.Windows.Forms.DialogResult Show(System.Windows.Forms.CommonDialog d)
+        {
+            using (var o = MakeOwner()) return d.ShowDialog(o);
+        }
+
+        public static System.Windows.Forms.DialogResult Show(System.Windows.Forms.Form f)
+        {
+            using (var o = MakeOwner()) { f.TopMost = true; return f.ShowDialog(o); }
+        }
+    }
+}

@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Kraplia")]
 [assembly: AssemblyDescription("Kraplia — Dynamic Island-style widget for Windows")]
 [assembly: AssemblyProduct("Kraplia")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyFileVersion("1.4.1.0")]
 
 namespace Kraplia
 {

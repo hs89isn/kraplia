@@ -173,9 +173,28 @@ sh install.sh
 
 ```sh
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0
-# за бажанням: гарячі клавіші та значок у треї
-sudo apt install gir1.2-keybinder-3.0 gir1.2-ayatanaappindicator3-0.1
+# для Wayland (KDE Plasma, Hyprland, Sway…): layer-shell та історія буфера обміну
+sudo apt install gir1.2-gtklayershell-0.1 wl-clipboard
+# за бажанням: значок у треї та гарячі клавіші на X11
+sudo apt install gir1.2-ayatanaappindicator3-0.1 gir1.2-keybinder-3.0
 ```
+
+### Wayland
+
+Крапля працює **напряму на Wayland** там, де композитор підтримує протокол layer-shell: KDE Plasma, Hyprland, Sway, river, Wayfire, COSMIC та інші. Там острів стає «шаром», як панелі й доки. Він стоїть угорі по центру екрана, тримається над вікнами, пропускає кліки повз себе, а повноекранні програми його перекривають. Для цього потрібен пакет `gtk-layer-shell` (`gir1.2-gtklayershell-0.1` в Debian/Ubuntu, `gtk-layer-shell` у Fedora та Arch). Для історії буфера обміну встановіть ще `wl-clipboard`.
+
+**GNOME** не підтримує layer-shell, тож там Крапля сама запускається через XWayland. Щоб примусово вибрати спосіб, задайте `KRAPLIA_BACKEND=wayland` або `KRAPLIA_BACKEND=x11`.
+
+Wayland не дає програмам перехоплювати гарячі клавіші, тож прив'яжіть ці команди до клавіш у налаштуваннях клавіатури вашого середовища:
+
+| Команда | Дія |
+|---|---|
+| `python3 ~/.local/share/kraplia/kraplia.py --toggle` | відкрити або закрити панель |
+| `python3 ~/.local/share/kraplia/kraplia.py --hide` | сховати або показати острів |
+| `python3 ~/.local/share/kraplia/kraplia.py --next-theme` | наступна тема |
+| `python3 ~/.local/share/kraplia/kraplia.py --quit` | закрити Краплю |
+
+Наприклад, у Hyprland: `bind = CTRL ALT, Q, exec, python3 ~/.local/share/kraplia/kraplia.py --quit`; у Sway: `bindsym Ctrl+Alt+q exec python3 ~/.local/share/kraplia/kraplia.py --quit`; у KDE: *Системні параметри → Клавіатура → Скорочення → Додати → Команда або скрипт*.
 
 Далі відкривається майстер. За замовчуванням він копіює програму в `~/.local/share/kraplia`, додає її в меню програм і в автозапуск (`~/.config/autostart`).
 
@@ -187,8 +206,8 @@ sudo apt install gir1.2-keybinder-3.0 gir1.2-ayatanaappindicator3-0.1
 - меню (теми, мова, автозапуск, встановлення, вихід) відкривається правим кліком по острову.
 
 Обмеження:
-- Працює на X11. На Wayland запускається через XWayland, який є в GNOME, KDE та інших середовищах.
-- Гарячим клавішам потрібен Keybinder, значку в треї потрібен AppIndicator. Без них користуйтеся меню правого кліку.
+- На X11 гарячим клавішам потрібен Keybinder. На Wayland користуйтеся командами вище. Значку в треї потрібен AppIndicator. Без нього користуйтеся меню правого кліку.
+- На Wayland «очі» стежать за курсором лише тоді, коли він над островом: Wayland не повідомляє програмам, де курсор деінде.
 - Поки немає індикатора розкладки, своїх кольорів і повзунка прозорості.
 - **Linux-версія нова, і її ще не перевіряли на справжньому Linux.** Якщо щось не працює, відкрийте issue.
 
