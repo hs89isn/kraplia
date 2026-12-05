@@ -135,6 +135,30 @@
 "Bloq Mayús activado",
 "Caps Lock włączony"
 ],
+"Claude Code підключено": [
+"Claude Code connected",
+"Claude Code подключён",
+"Claude Code connecté",
+"Claude Code verbunden",
+"Claude Code conectado",
+"Claude Code połączony"
+],
+"Claude Code уже підключено": [
+"Claude Code is already connected",
+"Claude Code уже подключён",
+"Claude Code est déjà connecté",
+"Claude Code ist bereits verbunden",
+"Claude Code ya está conectado",
+"Claude Code jest już połączony"
+],
+"Claude потребує вашої уваги": [
+"Claude needs your attention",
+"Claude нужно ваше внимание",
+"Claude a besoin de vous",
+"Claude braucht deine Aufmerksamkeit",
+"Claude necesita tu atención",
+"Claude potrzebuje Twojej uwagi"
+],
 "Ctrl+Alt+T — наступна тема": [
 "Ctrl+Alt+T — next theme",
 "Ctrl+Alt+T — следующая тема",
@@ -142,6 +166,46 @@
 "Strg+Alt+T — nächstes Design",
 "Ctrl+Alt+T — tema siguiente",
 "Ctrl+Alt+T — następny motyw"
+],
+"Enter — скопіювати": [
+"Enter — copy",
+"Enter — скопировать",
+"Entrée — copier",
+"Enter — kopieren",
+"Intro — copiar",
+"Enter — kopiuj"
+],
+"FPS потребує прав адміністратора": [
+"FPS needs administrator rights",
+"FPS нужны права администратора",
+"Les FPS exigent les droits admin",
+"FPS braucht Administratorrechte",
+"FPS requiere permisos de administrador",
+"FPS wymaga uprawnień administratora"
+],
+"FPS у пілюлі працює": [
+"FPS in the pill is on",
+"FPS в пилюле работает",
+"Les FPS s'affichent dans la pilule",
+"FPS in der Pille aktiv",
+"FPS en la píldora activado",
+"FPS w pigułce działa"
+],
+"FPS: не вдалося запустити лічильник": [
+"FPS: couldn't start the counter",
+"FPS: не удалось запустить счётчик",
+"FPS : impossible de lancer le compteur",
+"FPS: Zähler konnte nicht starten",
+"FPS: no se pudo iniciar el contador",
+"FPS: nie udało się uruchomić licznika"
+],
+"Ігровий режим (FPS)": [
+"Game mode (FPS)",
+"Игровой режим (FPS)",
+"Mode jeu (FPS)",
+"Spielmodus (FPS)",
+"Modo juego (FPS)",
+"Tryb gry (FPS)"
 ],
 "Автозапуск": [
 "Autostart",
@@ -166,6 +230,14 @@
 "Ohne Titel",
 "Sin título",
 "Bez tytułu"
+],
+"Будильник": [
+"Alarm",
+"Будильник",
+"Alarme",
+"Wecker",
+"Alarma",
+"Budzik"
 ],
 "Буфер обміну": [
 "Clipboard",
@@ -223,6 +295,22 @@
 "Con batería",
 "Na baterii"
 ],
+"Відеокарта": [
+"GPU",
+"Видеокарта",
+"Carte graphique",
+"Grafikkarte",
+"Tarjeta gráfica",
+"Karta graficzna"
+],
+"Віджети на робочому столі": [
+"Desktop widgets",
+"Виджеты на рабочем столе",
+"Widgets sur le bureau",
+"Desktop-Widgets",
+"Widgets en el escritorio",
+"Widżety na pulpicie"
+],
 "Відкривати кліком": [
 "Open on click",
 "Открывать кликом",
@@ -255,6 +343,22 @@
 "Viento",
 "Wiatr"
 ],
+"ГП": [
+"GPU",
+"ГП",
+"GPU",
+"GPU",
+"GPU",
+"GPU"
+],
+"Годинник Windows": [
+"Windows Clock",
+"Часы Windows",
+"Horloge Windows",
+"Windows-Uhr",
+"Reloj de Windows",
+"Zegar Windows"
+],
 "Головна": [
 "Home",
 "Главная",
@@ -262,6 +366,14 @@
 "Start",
 "Inicio",
 "Start"
+],
+"Готово — Claude чекає на вас": [
+"Done — Claude is waiting for you",
+"Готово — Claude ждёт вас",
+"Terminé — Claude vous attend",
+"Fertig — Claude wartet auf dich",
+"Listo — Claude te espera",
+"Gotowe — Claude na Ciebie czeka"
 ],
 "Графіт": [
 "Graphite",
@@ -447,6 +559,14 @@
 "Examinar…",
 "Przeglądaj…"
 ],
+"Знайти «{0}» в інтернеті": [
+"Search the web for “{0}”",
+"Найти «{0}» в интернете",
+"Rechercher « {0} » sur le web",
+"„{0}“ im Web suchen",
+"Buscar «{0}» en la web",
+"Szukaj „{0}” w internecie"
+],
 "Знімок екрана": [
 "Screenshot",
 "Снимок экрана",
@@ -583,6 +703,22 @@
 "Llovizna",
 "Mżawka"
 ],
+"Музика": [
+"Music",
+"Музыка",
+"Musique",
+"Musik",
+"Música",
+"Muzyka"
+],
+"Мікрофон": [
+"Microphone",
+"Микрофон",
+"Micro",
+"Mikrofon",
+"Micrófono",
+"Mikrofon"
+],
 "Мікшер": [
 "Mixer",
 "Микшер",
@@ -615,6 +751,14 @@
 "Ciudad",
 "Miasto pogody"
 ],
+"НАВАНТАЖЕННЯ": [
+"LOAD",
+"НАГРУЗКА",
+"CHARGE",
+"AUSLASTUNG",
+"CARGA",
+"OBCIĄŻENIE"
+],
 "Назад": [
 "Back",
 "Назад",
@@ -646,6 +790,14 @@
 "Installation fehlgeschlagen: ",
 "Error de instalación: ",
 "Instalacja nie powiodła się: "
+],
+"Не вдалося підключити Claude Code": [
+"Couldn't connect Claude Code",
+"Не удалось подключить Claude Code",
+"Impossible de connecter Claude Code",
+"Claude Code konnte nicht verbunden werden",
+"No se pudo conectar Claude Code",
+"Nie udało się połączyć Claude Code"
 ],
 "Немає з'єднання": [
 "No connection",
@@ -743,6 +895,14 @@
 "Borrar",
 "Wyczyść"
 ],
+"Пам'ять": [
+"Memory",
+"Память",
+"Mémoire",
+"Speicher",
+"Memoria",
+"Pamięć"
+],
 "Папка з налаштуваннями": [
 "Settings folder",
 "Папка с настройками",
@@ -750,6 +910,14 @@
 "Einstellungsordner",
 "Carpeta de ajustes",
 "Folder ustawień"
+],
+"Параметри Windows": [
+"Windows Settings",
+"Параметры Windows",
+"Paramètres Windows",
+"Windows-Einstellungen",
+"Configuración de Windows",
+"Ustawienia systemu Windows"
 ],
 "Пауза": [
 "Pause",
@@ -790,6 +958,14 @@
 "Überwiegend klar",
 "Mayormente despejado",
 "Przeważnie pogodnie"
+],
+"Перезапустити": [
+"Restart",
+"Перезапустить",
+"Redémarrer",
+"Neu starten",
+"Reiniciar",
+"Uruchom ponownie"
 ],
 "Персонаж «Очі»": [
 "“Eyes” character",
@@ -863,6 +1039,30 @@
 "Vacío",
 "Pusto"
 ],
+"Пошук": [
+"Search",
+"Поиск",
+"Recherche",
+"Suche",
+"Buscar",
+"Szukaj"
+],
+"Програма": [
+"App",
+"Программа",
+"Appli",
+"App",
+"App",
+"Aplikacja"
+],
+"Програма, таймер, 2+2…": [
+"App, timer, 2+2…",
+"Программа, таймер, 2+2…",
+"Appli, minuteur, 2+2…",
+"App, Timer, 2+2…",
+"App, temporizador, 2+2…",
+"Aplikacja, minutnik, 2+2…"
+],
 "Програму не знайдено": [
 "App not found",
 "Программа не найдена",
@@ -886,6 +1086,22 @@
 "Prozessor",
 "Procesador",
 "Procesor"
+],
+"Підключити": [
+"Connect",
+"Подключить",
+"Connecter",
+"Verbinden",
+"Conectar",
+"Połącz"
+],
+"Підключити Claude Code": [
+"Connect Claude Code",
+"Подключить Claude Code",
+"Connecter Claude Code",
+"Claude Code verbinden",
+"Conectar Claude Code",
+"Połącz Claude Code"
 ],
 "Рядок пісні в пілюлі": [
 "Lyric line in the pill",
@@ -1031,6 +1247,30 @@
 "Nieve",
 "Śnieg"
 ],
+"Сніг: авто (грудень–січень)": [
+"Snow: auto (Dec–Jan)",
+"Снег: авто (декабрь–январь)",
+"Neige : auto (déc.–janv.)",
+"Schnee: auto (Dez.–Jan.)",
+"Nieve: auto (dic.–ene.)",
+"Śnieg: auto (grudzień–styczeń)"
+],
+"Сніг: вимкнено": [
+"Snow: off",
+"Снег: выключен",
+"Neige : désactivée",
+"Schnee: aus",
+"Nieve: desactivada",
+"Śnieg: wyłączony"
+],
+"Сніг: завжди": [
+"Snow: always",
+"Снег: всегда",
+"Neige : toujours",
+"Schnee: immer",
+"Nieve: siempre",
+"Śnieg: zawsze"
+],
 "Снігопад": [
 "Snow showers",
 "Снегопад",
@@ -1038,6 +1278,14 @@
 "Schneeschauer",
 "Nevadas",
 "Opady śniegu"
+],
+"Сповіщення Claude Code на острові": [
+"Claude Code alerts on the island",
+"Уведомления Claude Code на острове",
+"Alertes Claude Code sur l'île",
+"Claude-Code-Hinweise auf der Insel",
+"Avisos de Claude Code en la isla",
+"Powiadomienia Claude Code na wyspie"
 ],
 "Старт": [
 "Start",
@@ -1054,6 +1302,14 @@
 "O",
 "E",
 "W"
+],
+"Сховати віджети": [
+"Hide widgets",
+"Скрыть виджеты",
+"Masquer les widgets",
+"Widgets ausblenden",
+"Ocultar widgets",
+"Ukryj widżety"
 ],
 "Сховати острів  (Ctrl+Alt+I)": [
 "Hide island  (Ctrl+Alt+I)",
@@ -1087,6 +1343,30 @@
 "Temporizador",
 "Minutnik"
 ],
+"Таймер на 5 хвилин": [
+"5-minute timer",
+"Таймер на 5 минут",
+"Minuteur de 5 minutes",
+"5-Minuten-Timer",
+"Temporizador de 5 minutos",
+"Minutnik na 5 minut"
+],
+"Таймер на {0} хв": [
+"{0}-minute timer",
+"Таймер на {0} мин",
+"Minuteur de {0} min",
+"{0}-Minuten-Timer",
+"Temporizador de {0} min",
+"Minutnik na {0} min"
+],
+"Текст не знайдено": [
+"No lyrics found",
+"Текст не найден",
+"Paroles introuvables",
+"Kein Songtext gefunden",
+"Letra no encontrada",
+"Nie znaleziono tekstu"
+],
 "Текст пісень": [
 "Song lyrics",
 "Тексты песен",
@@ -1119,6 +1399,14 @@
 "Tema: ",
 "Motyw: "
 ],
+"Темна тема": [
+"Dark mode",
+"Тёмная тема",
+"Mode sombre",
+"Dunkelmodus",
+"Modo oscuro",
+"Tryb ciemny"
+],
 "Термінал": [
 "Terminal",
 "Терминал",
@@ -1142,6 +1430,22 @@
 "Nebel",
 "Niebla",
 "Mgła"
+],
+"Тягнеться до курсора": [
+"Reaches for the cursor",
+"Тянется к курсору",
+"Suit le curseur",
+"Folgt dem Mauszeiger",
+"Sigue al cursor",
+"Sięga do kursora"
+],
+"Увімкнути FPS (перезапуск від адміністратора)": [
+"Turn on FPS (restart as administrator)",
+"Включить FPS (перезапуск от администратора)",
+"Activer les FPS (redémarrer en admin)",
+"FPS einschalten (als Administrator neu starten)",
+"Activar FPS (reiniciar como administrador)",
+"Włącz FPS (uruchom ponownie jako administrator)"
 ],
 "Усе це можна змінити потім на вкладці «Вигляд».": [
 "You can change all of this later in the Appearance tab.",
@@ -1214,6 +1518,22 @@
 "Suche…",
 "Buscando…",
 "Szukam…"
+],
+"Ще": [
+"More",
+"Ещё",
+"Plus",
+"Mehr",
+"Más",
+"Więcej"
+],
+"Ще налаштування": [
+"More settings",
+"Ещё настройки",
+"Plus de réglages",
+"Weitere Einstellungen",
+"Más ajustes",
+"Więcej ustawień"
 ],
 "Яндекс Музика": [
 "Yandex Music",
@@ -1343,6 +1663,14 @@
 "en pausa",
 "wstrzymany"
 ],
+"пошук": [
+"search",
+"поиск",
+"recherche",
+"Suche",
+"buscar",
+"szukaj"
+],
 "прямо в пілюлі.": [
 "the time shows right in the pill.",
 "прямо в пилюле.",
@@ -1367,6 +1695,14 @@
 "seco",
 "sucho"
 ],
+"сховати": [
+"hide",
+"скрыть",
+"masquer",
+"ausblenden",
+"ocultar",
+"ukryj"
+],
 "таймер": [
 "timer",
 "таймер",
@@ -1374,6 +1710,14 @@
 "Timer",
 "temporizador",
 "minutnik"
+],
+"тема": [
+"theme",
+"тема",
+"thème",
+"Design",
+"tema",
+"motyw"
 ],
 "щойно": [
 "just now",

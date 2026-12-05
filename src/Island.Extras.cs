@@ -1,0 +1,461 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Globalization;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Windows.Forms;
+using Windows.Devices.Radios;
+
+namespace Kraplia
+{
+    /// Функції з другого відео: пошук, дзвінки, ігровий режим, сніг, «тягнеться до курсора», Claude Code, віджети.
+    partial class Island
+    {
+        static readonly Color Green = Color.FromArgb(255, 48, 209, 88), Red = Color.FromArgb(255, 255, 69, 58), ClaudeOrange = Color.FromArgb(255, 217, 119, 87);
+
+        // ───────────── сповіщення від інших програм ─────────────
+        void Notify(string title, string text, string sub, string kind)
+        {
+            bool claude = kind.StartsWith("claude");
+            Activity(claude ? "claude" : "", text.Length > 0 ? text : title, sub.Length > 0 ? sub : null, -1,
+                     claude ? ClaudeOrange : T.Accent, claude ? 9000 : 5000);
+            if (claude && !expanded) { try { System.Media.SystemSounds.Asterisk.Play(); } catch { } }
+        }
+
+        void ConnectClaude()
+        {
+            string err;
+            bool changed = Ipc.InstallClaudeHooks(Application.ExecutablePath, out err);
+            if (err != null) Activity("claude", L.T("Не вдалося підключити Claude Code"), null, -1, Red, 4000);
+            else Activity("claude", changed ? L.T("Claude Code підключено") : L.T("Claude Code уже підключено"), null, -1, ClaudeOrange, 3500);
+        }
+
+        // ───────────── ігровий режим ─────────────
+        static readonly string[] NotGames = { "chrome", "msedge", "firefox", "opera", "opera_gx", "brave", "vivaldi", "yandex", "browser",
+            "vlc", "mpc-hc64", "mpc-hc", "mpc-be64", "potplayermini64", "potplayer", "wmplayer", "video.ui", "microsoft.media.player", "mpv",
+            "powerpnt", "explorer", "applicationframehost", "telegram", "discord", "obs64", "kraplia" };
+
+        bool IsGameWindow()
+        {
+            try
+            {
+                var fg = Native.GetForegroundWindow();
+                uint pid;
+                Native.GetWindowThreadProcessId(fg, out pid);
+                if (pid == 0) return false;
+                gamePid = (int)pid;
+                using (var p = Process.GetProcessById((int)pid))
+                {
+                    string n = p.ProcessName.ToLowerInvariant();
+                    foreach (var x in NotGames) if (n == x) return false;
+                }
+                return true;
+            }
+            catch { return false; }
+        }
+
+        void RestartAsAdmin()
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(Application.ExecutablePath, "--wait-pid " + Process.GetCurrentProcess().Id);
+                psi.Verb = "runas";
+                psi.UseShellExecute = true;
+                Process.Start(psi);
+                ExitApp();
+            }
+            catch (Win32Exception) { } // користувач скасував запит UAC
+            catch { }
+        }
+
+        // ───────────── «живий» острів тягнеться до курсора ─────────────
+        void StretchLogic(float dt)
+        {
+            float target = 0, tw = 0, th = 0;
+            if (!expanded && S.StretchToCursor && !gameMode && !alarm && shownNow)
+            {
+                var cp = Cursor.Position;
+                float x0 = winX + OX * scale, y0 = winY + TopGap * scale, w = cw * scale, h = ch * scale;
+                float dx = Math.Max(0, Math.Max(x0 - cp.X, cp.X - (x0 + w))), dy = Math.Max(0, Math.Max(y0 - cp.Y, cp.Y - (y0 + h)));
+                float dist = (float)Math.Sqrt(dx * dx + dy * dy) / scale;
+                if (dist > 0.5f && dist < 120)
+                {
+                    float pull = 1 - dist / 120f; pull *= pull;
+                    target = Math.Max(-12, Math.Min(12, (cp.X - (x0 + w / 2)) / scale * 0.07f)) * pull;
+                    tw = 22 * pull; th = 6 * pull;
+                }
+            }
+            pullW = tw; pullH = th;
+            stretchV += (300 * (target - stretchX) - 26 * stretchV) * dt; stretchX += stretchV * dt;
+            if (Math.Abs(target - stretchX) < 0.05f && Math.Abs(stretchV) < 0.2f) { stretchX = target; stretchV = 0; }
+        }
+
+        // ───────────── сніг ─────────────
+        bool SnowSeason
+        {
+            get
+            {
+                if (S.Snow == 1) return true;
+                if (S.Snow == 2) return false;
+                var d = DateTime.Now;
+                return (d.Month == 12 && d.Day >= 15) || (d.Month == 1 && d.Day <= 15);
+            }
+        }
+
+        void UpdateSnow(float dt)
+        {
+            snowing = SnowSeason && !expanded && shownNow && !gameMode && !searchMode;
+            if (!snowing) { if (flakes.Count > 0) flakes.Clear(); return; }
+            float W = cw + (PAD + SIDE) * 2;
+            while (flakes.Count < 26)
+                flakes.Add(new float[] { (float)rnd.NextDouble() * W, (float)rnd.NextDouble() * SNOW_H - SNOW_H, 10 + (float)rnd.NextDouble() * 18,
+                                         (float)rnd.NextDouble() * 6.28f, 1.2f + (float)rnd.NextDouble() * 1.8f });
+            foreach (var f in flakes)
+            {
+                f[1] += f[2] * dt;
+                f[3] += dt * 1.3f;
+                if (f[1] > SNOW_H + 4) { f[0] = (float)rnd.NextDouble() * W; f[1] = -6; }
+            }
+        }
+
+        void DrawSnow(Graphics g, int w, int h)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float W = cw + (PAD + SIDE) * 2;
+            float shift = (w / scale - W) / 2;
+            foreach (var f in flakes)
+            {
+                float x = (f[0] + shift + (float)Math.Sin(f[3]) * 6) * scale, y = f[1] * scale, r = f[4] * scale;
+                // тануть ближче до низу смуги
+                int a = (int)(220 * Clamp01(1 - (f[1] - SNOW_H * 0.55f) / (SNOW_H * 0.45f)));
+                if (a <= 4 || y < -r) continue;
+                br.Color = Color.FromArgb(a, 255, 255, 255);
+                g.FillEllipse(br, x - r, y - r, r * 2, r * 2);
+            }
+        }
+
+        // ───────────── бульбашка дзвінка ─────────────
+        void DrawCallBubble(Graphics g)
+        {
+            float t = Clamp01(bubbleT);
+            const float BW = 86;
+            float w = 34 + (BW - 34) * t, x = cw + 8 * t;
+            alpha = t;
+            var r = new RectangleF(x, 0, w, PILL_H);
+            using (var path = RR(r, PILL_H / 2))
+            using (var lg = new LinearGradientBrush(new RectangleF(x, -1, w, PILL_H + 2), A(T.Bg1, (int)(255 * T.Alpha)), A(T.Bg2, (int)(255 * T.Alpha)), 90f))
+            {
+                lg.WrapMode = WrapMode.TileFlipXY;
+                br.Color = F(Color.FromArgb(255, 0, 0, 0));
+                g.FillPath(lg, path);
+            }
+            Color c = micMuted ? Red : Green;
+            Fill(g, c, new RectangleF(x + 5, 5, 24, 24), 12);
+            Glyph(g, micMuted ? "" : "", 12, Color.White, x + 17, PILL_H / 2);
+            if (t > 0.6f)
+            {
+                var el = DateTime.Now - micSince;
+                string s = el.TotalHours >= 1 ? ((int)el.TotalHours) + ":" + el.Minutes.ToString("00") + ":" + el.Seconds.ToString("00") : el.Minutes + ":" + el.Seconds.ToString("00");
+                Txt(g, s, fPill, c, new RectangleF(x + 32, 0, w - 38, PILL_H), 0);
+            }
+            alpha = 1;
+        }
+
+        // ───────────── пошук (Alt+Space) ─────────────
+        void OpenSearch()
+        {
+            AppIndex.Warm();
+            searchQ = ""; searchSel = 0;
+            if (overlay.Visible) overlay.Hide();
+            Expand();
+            pinned = true; searchMode = true;
+            BuildResults();
+        }
+
+        void CloseSearch()
+        {
+            if (!searchMode) return;
+            searchMode = false;
+            if (overlay.Visible) overlay.Hide();
+            Collapse();
+        }
+
+        void BuildResults()
+        {
+            results.Clear();
+            string q = (searchQ ?? "").Trim();
+            string ql = q.ToLowerInvariant();
+            if (q.Length == 0)
+            {
+                results.Add(new SearchItem { Icon = "", Title = L.T("Таймер на 5 хвилин"), Run = () => TimerPreset(5) });
+                results.Add(new SearchItem { Icon = "", Title = L.T("Секундомір"), Run = () => { swMode = true; if (!swRun) TimerStartPause(); } });
+                results.Add(new SearchItem { Icon = "", Title = L.T("Калькулятор"), Sub = "2+2*2", Run = () => StartApp("calc.exe") });
+                results.Add(new SearchItem { Icon = "", Title = L.T("Параметри Windows"), Run = () => StartApp("ms-settings:") });
+                searchSel = 0;
+                return;
+            }
+            double v;
+            if (Calc.TryEval(q, out v))
+            {
+                string res = Math.Abs(v - Math.Round(v)) < 1e-9 && Math.Abs(v) < 1e15 ? ((long)Math.Round(v)).ToString(CultureInfo.InvariantCulture) : v.ToString("0.########", L.Culture);
+                results.Add(new SearchItem { Icon = "", Title = "= " + res, Sub = L.T("Enter — скопіювати"), Run = () => { try { ignoreClip = true; Clipboard.SetText(res); } catch { ignoreClip = false; } Activity("", L.T("Скопійовано"), res, -1, T.Accent, 1500); } });
+            }
+            // таймер: «таймер», «5 хв», «timer 10», «25 min»…
+            var m = Regex.Match(ql, @"(\d{1,3})\s*(хв|мин|min|m\b|minute|minut|minuten|minuto|хвилин)?");
+            bool timerWord = Has(ql, "таймер", "timer", "minuteur", "temporizador", "minutnik", L.T("таймер"));
+            bool minWord = m.Success && m.Groups[2].Success && m.Groups[2].Value.Length > 0;
+            if (timerWord || minWord)
+            {
+                int n = m.Success ? int.Parse(m.Groups[1].Value) : 5;
+                if (n < 1) n = 1;
+                results.Add(new SearchItem { Icon = "", Title = string.Format(L.T("Таймер на {0} хв"), n), Run = () => TimerPreset(n) });
+            }
+            if (Has(ql, "секунд", "stopw", "chrono", "stoppuhr", "cronóm", "cronom", "stoper", L.T("секундомір").ToLowerInvariant()))
+                results.Add(new SearchItem { Icon = "", Title = L.T("Секундомір"), Run = () => { swMode = true; if (!swRun) TimerStartPause(); } });
+            if (Has(ql, "будильник", "alarm", "réveil", "wecker", "alarma", "budzik"))
+                results.Add(new SearchItem { Icon = "", Title = L.T("Будильник"), Sub = L.T("Годинник Windows"), Run = () => StartApp("ms-clock:") });
+            // теми
+            for (int i = 0; i < Theme.Presets.Length; i++)
+            {
+                int k = i;
+                string tn = L.T(Theme.Presets[i].Name);
+                if (ql.Length >= 2 && tn.ToLowerInvariant().StartsWith(ql))
+                    results.Add(new SearchItem { Icon = "", Title = L.T("Тема: ") + tn, Run = () => { S.Theme = k; ApplyTheme(); } });
+            }
+            // програми з меню «Пуск»
+            foreach (var kv in AppIndex.Find(q, 6 - Math.Min(5, results.Count)))
+            {
+                string path = kv.Value;
+                results.Add(new SearchItem { Icon = "", Title = kv.Key, Sub = L.T("Програма"), Run = () => StartApp(path) });
+            }
+            string url = "https://www.google.com/search?q=" + Uri.EscapeDataString(q);
+            results.Add(new SearchItem { Icon = "", Title = string.Format(L.T("Знайти «{0}» в інтернеті"), q), Run = () => StartApp(url) });
+            searchSel = 0;
+        }
+
+        static bool Has(string q, params string[] words)
+        {
+            foreach (var w in words) if (w.Length > 0 && (q.Contains(w) || (q.Length >= 3 && w.StartsWith(q)))) return true;
+            return false;
+        }
+
+        void StartApp(string target)
+        {
+            ThreadPool.QueueUserWorkItem(delegate { try { Process.Start(target); } catch { } });
+        }
+
+        void RunResult(int i)
+        {
+            if (i < 0 || i >= results.Count) return;
+            var r = results[i];
+            CloseSearch();
+            try { r.Run(); } catch { }
+        }
+
+        // ───────────── Wi‑Fi, Bluetooth, темна тема, мікрофон ─────────────
+        void RefreshToggles()
+        {
+            darkCache = Toggles.DarkMode;
+            micMuted = mic.Muted;
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                int w = Toggles.RadioState(RadioKind.WiFi), b = Toggles.RadioState(RadioKind.Bluetooth);
+                try { BeginInvoke(new Action(() => { wifiState = w; btState = b; })); } catch { }
+            });
+        }
+
+        void ToggleRadio(RadioKind kind)
+        {
+            int cur = kind == RadioKind.WiFi ? wifiState : btState;
+            if (cur < 0) { StartApp(kind == RadioKind.WiFi ? "ms-availablenetworks:" : "ms-settings:bluetooth"); return; }
+            bool on = cur == 0;
+            if (kind == RadioKind.WiFi) wifiState = on ? 1 : 0; else btState = on ? 1 : 0;
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                Toggles.SetRadio(kind, on);
+                Thread.Sleep(600);
+                RefreshTogglesAsync();
+            });
+        }
+
+        void RefreshTogglesAsync() { try { BeginInvoke(new Action(RefreshToggles)); } catch { } }
+
+        // ───────────── віджети на робочому столі ─────────────
+        void UpdateWidgets()
+        {
+            if (S.Widgets)
+            {
+                var wa = Screen.PrimaryScreen.WorkingArea;
+                if (wLoad == null)
+                {
+                    wLoad = new DesktopWidget(this, 0, S.WLoadX >= 0 ? S.WLoadX : wa.Right - (int)(250 * scale), S.WLoadY >= 0 ? S.WLoadY : wa.Top + (int)(60 * scale));
+                    wLoad.Show();
+                }
+                if (wClock == null)
+                {
+                    wClock = new DesktopWidget(this, 1, S.WClockX >= 0 ? S.WClockX : wa.Right - (int)(250 * scale), S.WClockY >= 0 ? S.WClockY : wa.Top + (int)(200 * scale));
+                    wClock.Show();
+                }
+            }
+            else
+            {
+                if (wLoad != null) { wLoad.Close(); wLoad = null; }
+                if (wClock != null) { wClock.Close(); wClock = null; }
+            }
+        }
+
+        public float WidgetScale { get { return scale; } }
+
+        public void WidgetMoved(int kind, int x, int y)
+        {
+            if (kind == 0) { S.WLoadX = x; S.WLoadY = y; } else { S.WClockX = x; S.WClockY = y; }
+            S.Save();
+        }
+
+        public void WidgetMenu()
+        {
+            var m = new ContextMenu();
+            m.MenuItems.Add(L.T("Сховати віджети"), delegate { S.Widgets = false; S.Save(); UpdateWidgets(); BuildTrayMenu(); });
+            m.Show(this, PointToClient(Cursor.Position));
+        }
+
+        /// Малює віджет (0 — навантаження, 1 — годинник і погода) розміром w×h логічних пікселів.
+        public void PaintWidget(Graphics g, int kind, float w, float h)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+            alpha = 1;
+            using (var path = RR(new RectangleF(0, 0, w, h), 22))
+            {
+                using (var lg = new LinearGradientBrush(new RectangleF(0, -1, w, h + 2), A(T.Bg1, (int)(235 * T.Alpha)), A(T.Bg2, (int)(235 * T.Alpha)), 90f))
+                    g.FillPath(lg, path);
+                pen.Width = 1; pen.Color = T.Light ? Color.FromArgb(30, 0, 0, 0) : Color.FromArgb(36, 255, 255, 255);
+                g.DrawPath(pen, path);
+            }
+            if (kind == 0)
+            {
+                Txt(g, L.T("НАВАНТАЖЕННЯ"), fXS, T.Sub, new RectangleF(16, 10, w - 32, 20), 0);
+                // графік
+                var gr = new RectangleF(16, 34, w - 32, 50);
+                Graph(g, gr, cpuHist, T.Accent);
+                if (gpu.Value >= 0) Graph(g, gr, gpuHist, Green);
+                float y = 92;
+                Row(g, y, L.T("Процесор"), (int)sys.Cpu + "%", sys.Cpu / 100f, T.Accent, w);
+                if (gpu.Value >= 0) Row(g, y + 26, L.T("Відеокарта"), (int)gpu.Value + "%", gpu.Value / 100f, Green, w);
+                Row(g, y + 52, L.T("Пам'ять"), sys.RamUsedGb.ToString("0.0") + " / " + sys.RamTotalGb.ToString("0") + L.T(" ГБ"), sys.Ram / 100f, Color.FromArgb(255, 191, 90, 242), w);
+            }
+            else
+            {
+                Txt(g, DateTime.Now.ToString("HH:mm"), fClock, T.Fg, new RectangleF(14, 6, w - 28, 54), 0);
+                Txt(g, WeatherService.Cap(DateTime.Now.ToString("dddd, d MMMM", L.Culture)), fS, T.Sub, new RectangleF(18, 58, w - 36, 18), 0);
+                var wd = weather.Data;
+                if (wd != null)
+                {
+                    DrawWx(g, wd.Code, wd.IsDay, 16, 86, 40);
+                    Txt(g, Deg(wd.Temp), fTemp2, T.Fg, new RectangleF(60, 80, 90, 46), 0);
+                    Txt(g, WeatherService.Describe(wd.Code), fXS, T.Fg, new RectangleF(140, 88, w - 150, 16), 0);
+                    Txt(g, wd.City, fXS, T.Sub, new RectangleF(140, 106, w - 150, 16), 0);
+                    if (wd.Days.Count > 0)
+                        Txt(g, Deg(wd.Days[0].Max) + " / " + Deg(wd.Days[0].Min), fXS, T.Sub, new RectangleF(18, 132, w - 36, 16), 0);
+                }
+            }
+        }
+
+        /// Знімки нових станів для README і перевірки (режим --shots).
+        void ShotsExtra(string dir)
+        {
+            // вкладка «Вигляд», друга сторінка
+            lookPage = 1; Shot(Path.Combine(dir, "look2.png"), true, 6); lookPage = 0;
+            // пошук
+            searchMode = true; searchQ = L.Cur == 0 ? "таймер 10" : "timer 10"; BuildResults();
+            Shot(Path.Combine(dir, "search.png"), true, 0);
+            searchQ = "(12+8)*3"; BuildResults(); Shot(Path.Combine(dir, "search-calc.png"), true, 0);
+            searchMode = false;
+            // ігровий режим
+            gameMode = true; gameFps = 143; gpu.Value = 85; sys.Cpu = 38;
+            Shot(Path.Combine(dir, "game.png"), false, 0);
+            gameMode = false;
+            // дзвінок
+            micApp = "Telegram"; micSince = DateTime.Now.AddSeconds(-4); bubbleT = 1;
+            ShotWide(Path.Combine(dir, "call.png"), false);
+            micApp = null; bubbleT = 0;
+            // Claude Code
+            Notify("Claude Code", L.T("Claude потребує вашої уваги"), "kraplia", "claude");
+            Shot(Path.Combine(dir, "claude.png"), false, 0);
+            actUntil = DateTime.MinValue;
+            // сніг
+            int snowSave = S.Snow; S.Snow = 1; shownNow = true;
+            cw = PillTargetWidth(); ch = PILL_H;
+            for (int i = 0; i < 160; i++) UpdateSnow(0.03f);
+            ShotWide(Path.Combine(dir, "snow.png"), true);
+            S.Snow = snowSave; flakes.Clear();
+            // віджети
+            for (int i = 0; i < cpuHist.Length; i++)
+            {
+                cpuHist[i] = (float)(30 + 18 * Math.Sin(i * 0.35) + 8 * Math.Sin(i * 1.3));
+                gpuHist[i] = (float)(55 + 25 * Math.Sin(i * 0.22 + 1) + 6 * Math.Sin(i * 1.7));
+            }
+            histPos = 0; gpu.Value = 64;
+            ShotWidget(Path.Combine(dir, "widget-load.png"), 0, 230, 176);
+            ShotWidget(Path.Combine(dir, "widget-clock.png"), 1, 230, 156);
+        }
+
+        void ShotWide(string path, bool snow)
+        {
+            expanded = false;
+            cw = PillTargetWidth(); ch = PILL_H;
+            float W = cw + (PAD + SIDE) * 2;
+            int w = (int)Math.Ceiling(W * scale), h = (int)Math.Ceiling((snow ? SNOW_H : ch + TopGap + PAD) * scale);
+            using (var bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+            using (var g = Graphics.FromImage(bmp))
+            {
+                using (var lg = new LinearGradientBrush(new Rectangle(0, 0, w, h), Color.FromArgb(255, 58, 96, 150), Color.FromArgb(255, 150, 110, 160), 20f))
+                    g.FillRectangle(lg, 0, 0, w, h);
+                if (snow) DrawSnow(g, w, h);
+                g.TranslateTransform((PAD + SIDE) * scale, TopGap * scale);
+                g.ScaleTransform(scale, scale);
+                zones.Clear();
+                DrawIsland(g);
+                if (bubbleT > 0.02f) DrawCallBubble(g);
+                bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+            }
+        }
+
+        void ShotWidget(string path, int kind, int w, int h)
+        {
+            using (var bmp = new Bitmap(w + 40, h + 40, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+            using (var g = Graphics.FromImage(bmp))
+            {
+                using (var lg = new LinearGradientBrush(new Rectangle(0, 0, w + 40, h + 40), Color.FromArgb(255, 58, 96, 150), Color.FromArgb(255, 150, 110, 160), 20f))
+                    g.FillRectangle(lg, 0, 0, w + 40, h + 40);
+                g.TranslateTransform(20, 20);
+                PaintWidget(g, kind, w, h);
+                bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+            }
+        }
+
+        void Row(Graphics g, float y, string label, string value, float v, Color c, float w)
+        {
+            Txt(g, label, fS, T.Fg, new RectangleF(16, y, 110, 18), 0);
+            Txt(g, value, fB, T.Fg, new RectangleF(w - 136, y, 120, 18), 2);
+            Bar(g, 16, y + 21, w - 32, v, c, 4);
+        }
+
+        void Graph(Graphics g, RectangleF r, float[] hist, Color c)
+        {
+            int n = hist.Length;
+            var pts = new PointF[n];
+            for (int i = 0; i < n; i++)
+            {
+                float v = hist[(histPos + i) % n] / 100f;
+                pts[i] = new PointF(r.X + r.Width * i / (n - 1), r.Bottom - r.Height * Clamp01(v));
+            }
+            using (var p = new Pen(c, 1.8f)) { p.LineJoin = LineJoin.Round; g.DrawLines(p, pts); }
+        }
+    }
+}

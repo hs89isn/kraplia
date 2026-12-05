@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -23,8 +23,9 @@ namespace Kraplia
         bool interactive;
         DateTime nextBlink = DateTime.Now.AddSeconds(3);
 
-        static readonly string[] TabNames = { "Головна", "Погода", "Буфер обміну", "Нотатки", "Таймер", "Система", "Вигляд" };
-        static readonly string[] TabIcons = { "", null, "", "", "", "", "" };
+        static readonly string[] TabNames = { "Головна", "Погода", "Буфер обміну", "Нотатки", "Таймер", "Система", "Вигляд", "Музика" };
+        static readonly string[] TabIcons = { "", null, "", "", "", "", "", "" };
+        static readonly int[] TabOrder = { 0, 7, 1, 2, 3, 4, 5, 6 };   // «Музика» одразу після «Головної»
 
         void InitDraw()
         {
@@ -216,13 +217,14 @@ namespace Kraplia
                 }
             }
 
-            int bgA = (int)(255 * S.Opacity / 100f * (S.Theme == 7 ? 0.8f : 1f));
+            int bgA = (int)(255 * S.Opacity / 100f * T.Alpha);
             using (var path = Shape(cw, ch, r))
             {
                 using (var lg = new LinearGradientBrush(new RectangleF(0, -1, cw, ch + 2), A(T.Bg1, bgA), A(T.Bg2, bgA), 90f))
                     g.FillPath(lg, path);
 
-                if (T.Glow != Color.Empty)
+                if (T.Liquid) LiquidGloss(g, path, cw, ch, r);
+                else if (T.Glow != Color.Empty)
                 {
                     pen.Width = 1.3f; pen.Color = A(T.Glow, 170);
                     g.DrawPath(pen, path);
@@ -247,6 +249,12 @@ namespace Kraplia
         // ───────────── згорнутий стан ─────────────
         float PillTargetWidth()
         {
+            if (gameMode)
+            {
+                float gw = 40 + Measure(GameRest(), fPill) + 20;
+                if (gameFps >= 0) gw += Measure(Math.Round(gameFps) + " FPS", fPill) + 14;
+                return Math.Max(180, gw);
+            }
             if (alarm) return 250;
             if (ActActive)
             {
@@ -290,10 +298,12 @@ namespace Kraplia
                 Txt(g, L.T("закрити"), fXS, T.Sub, new RectangleF(cw - 82, 0, 66, PILL_H), 2);
                 return;
             }
+            if (gameMode) { DrawGamePill(g); return; }
             if (ActActive)
             {
                 float x;
                 if (actArt != null) { Img(g, actArt, new RectangleF(6, 6, 22, 22), 7); x = 36; }
+                else if (actIcon == "claude") { ClaudeMark(g, 21, cy, 8, ClaudeOrange); x = 38; }
                 else { Glyph(g, actIcon, 15, actColor, 22, cy); x = 40; }
                 float right = cw - 16;
                 if (actBar >= 0) { Bar(g, right - 64, cy, 64, actBar, actColor); right -= 74; }
@@ -308,8 +318,14 @@ namespace Kraplia
             }
             if (m.HasSession && m.Playing)
             {
-                if (m.Art != null) Img(g, m.Art, new RectangleF(6, 6, 22, 22), 7);
-                else { Fill(g, A(T.Accent, 60), new RectangleF(6, 6, 22, 22), 7); Glyph(g, "", 12, T.Accent, 17, cy); }
+                var appIc = AppIcons.Cached(m.App);
+                if (m.Art != null)
+                {
+                    Img(g, m.Art, new RectangleF(6, 6, 22, 22), 7);
+                    if (appIc != null) { Fill(g, T.Bg1, new RectangleF(19, 19, 13, 13), 4); Img(g, appIc, new RectangleF(20, 20, 11, 11), 2); }
+                }
+                else if (appIc != null) Img(g, appIc, new RectangleF(6, 6, 22, 22), 5);
+                else { Fill(g, A(T.Accent, 60), new RectangleF(6, 6, 22, 22), 7); Glyph(g, "", 12, T.Accent, 17, cy); }
                 Eq(g, cw - 30, cy);
                 string line = PillLyric(m);
                 Txt(g, line ?? TimeStr(), line != null ? fPill : fPillTime, T.Fg, new RectangleF(36, 0, cw - 76, PILL_H), 1);
@@ -361,7 +377,7 @@ namespace Kraplia
             for (int i = 0; i < 2; i++)
             {
                 float ex = x + 6 + i * 13, ey = cy;
-                float sx = winX + (PAD + ex) * scale, sy = winY + (TopGap + ey) * scale;
+                float sx = winX + (OX + ex) * scale, sy = winY + (TopGap + ey) * scale;
                 float dx = cp.X - sx, dy = cp.Y - sy;
                 float len = (float)Math.Sqrt(dx * dx + dy * dy);
                 float k = len < 1 ? 0 : Math.Min(1, len / 120f) / len;
@@ -379,19 +395,20 @@ namespace Kraplia
         // ───────────── розгорнутий стан ─────────────
         void DrawExpanded(Graphics g)
         {
-            for (int i = 0; i < 7; i++)
+            if (searchMode) { DrawSearch(g); return; }
+            for (int j = 0; j < TabOrder.Length; j++)
             {
-                int k = i;
-                var r = new RectangleF(14 + i * 42, 10, 36, 32);
+                int i = TabOrder[j], k = i;
+                var r = new RectangleF(12 + j * 38, 10, 34, 32);
                 bool sel = tab == i, hot = Hot("tab" + i);
                 if (sel) Fill(g, A(T.Accent, T.Light ? 45 : 60), r, 11);
                 else if (hot) Fill(g, T.Card, r, 11);
                 Color ic = sel ? (T.Light ? T.Accent : Color.White) : hot ? T.Fg : T.Sub;
                 if (i == 1) DrawWx(g, 2, true, r.X + 8, r.Y + 6, 20, true, ic);
-                else Glyph(g, TabIcons[i], 16, ic, r.X + 18, r.Y + 16);
+                else Glyph(g, TabIcons[i], 16, ic, r.X + 17, r.Y + 16);
                 Z(r, "tab" + i, () => SetTab(k));
             }
-            Txt(g, L.T(TabNames[tab]), fB, T.Fg, new RectangleF(316, 10, 130, 32), 0);
+            Txt(g, L.T(TabNames[tab]), fB, T.Fg, new RectangleF(320, 10, 128, 32), 0);
             var pr = new RectangleF(EXP_W - 50, 10, 36, 32);
             if (pinned || Hot("pin")) Fill(g, pinned ? A(T.Accent, 60) : T.Card, pr, 11);
             Glyph(g, pinned ? "" : "", 15, pinned ? T.Accent : T.Sub, pr.X + 18, pr.Y + 16);
@@ -405,7 +422,8 @@ namespace Kraplia
                 case 3: DrawNotes(g); break;
                 case 4: DrawTimer(g); break;
                 case 5: DrawSystem(g); break;
-                case 6: DrawLook(g); break;
+                case 6: if (lookPage == 1) DrawLook2(g); else DrawLook(g); break;
+                case 7: DrawMusic(g); break;
             }
         }
 
@@ -427,7 +445,9 @@ namespace Kraplia
                 else { Fill(g, A(T.Accent, 70), new RectangleF(28, 64, 64, 64), 14); Glyph(g, "", 24, Color.White, 60, 96); }
                 Txt(g, m.Title.Length > 0 ? m.Title : L.T("Без назви"), fH, T.Fg, new RectangleF(104, 64, 202, 22), 0);
                 Txt(g, m.Artist, fS, T.Sub, new RectangleF(104, 87, 202, 18), 0);
-                Txt(g, AppName(m.App), fXS, A(T.Sub, T.Sub.A * 3 / 4), new RectangleF(104, 107, 202, 16), 0);
+                var hic = AppIcons.Cached(m.App);
+                if (hic != null) Img(g, hic, new RectangleF(104, 108, 14, 14), 3);
+                Txt(g, AppName(m.App), fXS, A(T.Sub, T.Sub.A * 3 / 4), new RectangleF(hic != null ? 122 : 104, 107, 184, 16), 0);
 
                 double pos = m.Position;
                 string cur = S.Lyrics ? lyrics.LineAt(pos) : null;
@@ -837,18 +857,7 @@ namespace Kraplia
             if (bat) info += L.T("    ·    Крапля ") + (ownMem / 1048576) + L.T(" МБ");
             Txt(g, info, fXS, T.Sub, new RectangleF(16, 146, 468, 20), 1);
 
-            string[] ic = { "", "", "", "", "", "", "", "" };
-            string[] nm = { L.T("Знімок екрана"), L.T("Запис екрана"), "Wi‑Fi", "Bluetooth", L.T("Мікшер"), L.T("Калькулятор"), L.T("Диспетчер"), L.T("Заблокувати") };
-            for (int i = 0; i < 8; i++)
-            {
-                int k = i;
-                var r = new RectangleF(16 + (i % 4) * 119, 174 + (i / 4) * 64, 111, 58);
-                bool hot = Hot("act" + i);
-                Fill(g, hot ? A(T.Accent, T.Light ? 35 : 55) : T.Card, r, 16);
-                Glyph(g, ic[i], 18, hot ? T.Fg : T.Accent, r.X + r.Width / 2, r.Y + 21);
-                Txt(g, nm[i], fXS, T.Fg, new RectangleF(r.X, r.Y + 34, r.Width, 18), 1);
-                Z(r, "act" + i, () => QuickAction(k));
-            }
+            DrawSysTiles(g);
         }
 
         void SysRing(Graphics g, int i, float v, string value, string label)
@@ -894,11 +903,11 @@ namespace Kraplia
             {
                 int k = i == n ? -1 : i;
                 Theme th = k >= 0 ? Theme.Presets[k] : Theme.Custom(Color.FromArgb(S.CustomBg), Color.FromArgb(S.CustomAccent));
-                float cx = 35 + i * 47, cy = 94;
+                float cx = 33 + i * 43, cy = 94;
                 var r = new RectangleF(cx - 17, cy - 17, 34, 34);
                 bool sel = S.Theme == k, hot = Hot("th" + i);
                 if (hot) hoverName = L.T(th.Name);
-                if (sel || hot) { pen.Width = 2; pen.Color = F(sel ? T.Accent : A(T.Fg, 90)); g.DrawEllipse(pen, cx - 21, cy - 21, 42, 42); }
+                if (sel || hot) { pen.Width = 2; pen.Color = F(sel ? T.Accent : A(T.Fg, 90)); g.DrawEllipse(pen, cx - 20, cy - 20, 40, 40); }
                 using (var lg = new LinearGradientBrush(r, F(th.Bg1), F(th.Bg2), 90f)) g.FillEllipse(lg, r);
                 if (th.Light || Theme.IsLight(th.Bg1)) { pen.Width = 1; pen.Color = F(Color.FromArgb(50, 0, 0, 0)); g.DrawEllipse(pen, r); }
                 else { pen.Width = 1; pen.Color = F(Color.FromArgb(50, 255, 255, 255)); g.DrawEllipse(pen, r); }
@@ -908,7 +917,7 @@ namespace Kraplia
                 Z(new RectangleF(cx - 22, cy - 22, 44, 44), "th" + i, () => { S.Theme = k; ApplyTheme(); });
             }
             Txt(g, L.T("Тема: ") + (hoverName ?? L.T(T.Name)), fB, T.Fg, new RectangleF(18, 48, 240, 24), 0);
-            Txt(g, L.T("Ctrl+Alt+T — наступна тема"), fXS, T.Sub, new RectangleF(250, 48, 234, 24), 2);
+            Chip(g, new RectangleF(364, 48, 120, 26), L.T("Ще") + "  ›", "more", () => { lookPage = 1; editingCity = false; });
 
             Chip(g, new RectangleF(16, 124, 96, 28), L.T("Свій фон"), "cbg", () => BeginInvoke(new Action(() => PickColor(true))));
             Chip(g, new RectangleF(118, 124, 110, 28), L.T("Свій акцент"), "cac", () => BeginInvoke(new Action(() => PickColor(false))));

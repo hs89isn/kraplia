@@ -34,9 +34,31 @@ namespace Kraplia
         readonly WeatherService weather = new WeatherService();
         readonly VolumeService vol = new VolumeService();
         readonly SysInfo sys = new SysInfo();
-        static readonly CultureInfo Uk = new CultureInfo("uk-UA");
+        readonly VolumeService mic = new VolumeService(1);
+        readonly GpuMeter gpu = new GpuMeter();
+        readonly FpsMonitor fpsMon = new FpsMonitor();
 
         public const float PAD = 14, PILL_H = 34, EXP_W = 500, EXP_H = 310;
+        const float SIDE = 100;     // запас з боків вікна: бульбашка дзвінка, «тягнеться до курсора»
+        const float SNOW_H = 120;   // висота вікна, коли падає сніг
+        float originX = PAD + SIDE;
+        float OX { get { return originX; } }
+
+        // ігровий режим: FPS · ЦП · ГП
+        bool gameMode; int gamePid; float gameFps = -1;
+        // дзвінок: хтось пише з мікрофона
+        string micApp; DateTime micSince; float bubbleT, bubbleV; bool micMuted;
+        // «живий» острів тягнеться до курсора
+        float stretchX, stretchV, pullW, pullH;
+        // пошук (Alt+Space)
+        bool searchMode; string searchQ = ""; int searchSel; readonly List<SearchItem> results = new List<SearchItem>();
+        // сніг
+        readonly List<float[]> flakes = new List<float[]>(); bool snowing;
+        // історія навантаження для віджета
+        public readonly float[] cpuHist = new float[60], gpuHist = new float[60]; public int histPos;
+        DesktopWidget wLoad, wClock;
+        int lookPage;
+        int wifiState = -1, btState = -1; bool darkCache;
         float TopGap { get { return S.Notch ? 0 : 7; } }
         float scale = 1;
 
@@ -91,14 +113,17 @@ namespace Kraplia
         Graphics mg; Bitmap mgBmp;
         readonly System.Random rnd = new System.Random();
 
-        public Island(int openTab = -1, string langOverride = null)
+        readonly bool shotMode;
+
+        public Island(int openTab = -1, string langOverride = null, bool shotMode = false)
         {
+            this.shotMode = shotMode;
             L.Set(langOverride ?? (S.Lang.Length > 0 ? S.Lang : L.SystemCode()));
             if (openTab >= 0 && openTab < 7) { tab = openTab; expanded = true; pinned = true; }
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
-            Text = "Kraplia";
+            Text = Ipc.WindowTitle;
             T = S.CurrentTheme;
             mgBmp = new Bitmap(1, 1);
             mg = Graphics.FromImage(mgBmp);
@@ -107,14 +132,22 @@ namespace Kraplia
             try { if (File.Exists(NotesPath)) notes = File.ReadAllText(NotesPath); } catch { }
 
             overlay = new InputOverlay();
-            overlay.Box.TextChanged += delegate { if (!editingCity) { notes = overlay.Box.Text; notesDirty = true; notesChanged = DateTime.Now; } };
-            overlay.Commit = CommitCity;
-            overlay.Cancel = delegate { editingCity = false; overlay.Hide(); };
+            overlay.Box.TextChanged += delegate
+            {
+                if (searchMode) { searchQ = overlay.Box.Text; BuildResults(); }
+                else if (!editingCity) { notes = overlay.Box.Text; notesDirty = true; notesChanged = DateTime.Now; }
+            };
+            overlay.Commit = s => { if (searchMode) RunResult(searchSel); else CommitCity(s); };
+            overlay.Cancel = delegate { if (searchMode) CloseSearch(); else { editingCity = false; overlay.Hide(); } };
+            overlay.Nav = d => { if (searchMode && results.Count > 0) searchSel = (searchSel + d + results.Count) % results.Count; };
+            overlay.Deactivate += delegate { if (searchMode) BeginInvoke(new Action(CloseSearch)); };
+            if (S.GameMode && FpsMonitor.IsAdmin && !shotMode) fpsMon.Start();
+            if (S.Widgets && !shotMode) ThreadPool.QueueUserWorkItem(delegate { Thread.Sleep(800); try { BeginInvoke(new Action(UpdateWidgets)); } catch { } });
 
             media.TrackChanged += m => { try { BeginInvoke(new Action(() => OnTrack(m))); } catch { } };
-            media.Start();
+            if (!shotMode) media.Start();
             weather.Refresh(S);
-            SetupTray();
+            if (!shotMode) SetupTray();
 
             timer = new System.Windows.Forms.Timer();
             timer.Interval = 15;
@@ -146,6 +179,7 @@ namespace Kraplia
             Native.RegisterHotKey(Handle, 1, CTRL | ALT | NOREPEAT, (uint)Keys.T);
             Native.RegisterHotKey(Handle, 2, CTRL | ALT | NOREPEAT, (uint)Keys.I);
             Native.RegisterHotKey(Handle, 3, CTRL | ALT | NOREPEAT, (uint)Keys.Space);
+            Native.RegisterHotKey(Handle, 4, ALT | NOREPEAT, (uint)Keys.Space);
         }
 
         protected override void WndProc(ref Message m)
@@ -158,6 +192,23 @@ namespace Kraplia
                 if (id == 1) CycleTheme();
                 else if (id == 2) ToggleHidden();
                 else if (id == 3) { if (expanded) Collapse(); else { Expand(); pinned = true; } }
+                else if (id == 4) { if (searchMode) CloseSearch(); else OpenSearch(); }
+                return;
+            }
+            if (m.Msg == 0x004A) // WM_COPYDATA: сповіщення від Claude Code та інших програм
+            {
+                try
+                {
+                    var cds = (Ipc.COPYDATASTRUCT)Marshal.PtrToStructure(m.LParam, typeof(Ipc.COPYDATASTRUCT));
+                    if (cds.dwData == (IntPtr)0x4B52)
+                    {
+                        var parts = Marshal.PtrToStringUni(cds.lpData).Split('\x1F');
+                        string title = parts[0], text = parts.Length > 1 ? parts[1] : "", sub = parts.Length > 2 ? parts[2] : "", kind = parts.Length > 3 ? parts[3] : "";
+                        Notify(title, text, sub, kind);
+                    }
+                }
+                catch { }
+                m.Result = (IntPtr)1;
                 return;
             }
             base.WndProc(ref m);
@@ -194,21 +245,29 @@ namespace Kraplia
             if (!shownNow) { timer.Interval = 500; return; }
 
             HoverLogic(now);
+            StretchLogic(dt);
+            UpdateSnow(dt);
 
-            float tw = expanded ? EXP_W : PillTargetWidth();
-            float th = expanded ? EXP_H : PILL_H;
+            float tw = expanded ? EXP_W : PillTargetWidth() + pullW;
+            float th = expanded ? EXP_H : PILL_H + pullH;
             // «рідка» пружина: ширина й висота мають різну жорсткість
             vw += (240 * (tw - cw) - 22 * vw) * dt; cw += vw * dt;
             vh += (200 * (th - ch) - 23 * vh) * dt; ch += vh * dt;
             bool anim = Math.Abs(tw - cw) > 0.3f || Math.Abs(vw) > 0.5f || Math.Abs(th - ch) > 0.3f || Math.Abs(vh) > 0.5f;
             if (!anim) { cw = tw; ch = th; vw = vh = 0; }
+            // бульбашка дзвінка
+            float bt = micApp != null && !expanded && !gameMode ? 1 : 0;
+            bubbleV += (260 * (bt - bubbleT) - 24 * bubbleV) * dt; bubbleT += bubbleV * dt;
+            if (Math.Abs(bt - bubbleT) < 0.003f && Math.Abs(bubbleV) < 0.01f) { bubbleT = bt; bubbleV = 0; }
+            else anim = true;
+            if (Math.Abs(stretchV) > 0.3f || pullW > 0.2f) anim = true;
 
             UpdateOverlay();
             Render();
 
             var m = media.Info;
-            bool live = alarm || ActActive || (m.HasSession && m.Playing) || (S.Eyes && !expanded) || tmRun || swRun;
-            timer.Interval = anim || dragZone != null ? 15 : expanded ? 80 : live ? 70 : (S.Seconds ? 250 : 500);
+            bool live = alarm || ActActive || (m.HasSession && m.Playing) || (S.Eyes && !expanded) || tmRun || swRun || micApp != null;
+            timer.Interval = anim || dragZone != null ? 15 : snowing ? 40 : expanded ? 80 : live ? 70 : (S.Seconds ? 250 : 500);
         }
 
         void PollFast(DateTime now)
@@ -263,6 +322,17 @@ namespace Kraplia
         void PollSlow(DateTime now)
         {
             sys.UpdateCpuRam();
+            bool needGpu = gameMode || wLoad != null || (expanded && tab == 5);
+            if (needGpu) gpu.Update();
+            cpuHist[histPos] = sys.Cpu; gpuHist[histPos] = Math.Max(0, gpu.Value); histPos = (histPos + 1) % cpuHist.Length;
+            if (wLoad != null) wLoad.Redraw();
+            if (wClock != null && now.Second < 2) wClock.Redraw();
+
+            // дзвінок: програма, яка зараз пише з мікрофона
+            string ma = MicWatch.ActiveApp();
+            if (ma != null && micApp == null) micSince = now;
+            micApp = ma;
+            if (ma != null) micMuted = mic.Muted;
             media.Fast = expanded || media.Info.Playing;
             if (expanded && tab == 5)
             {
@@ -295,8 +365,16 @@ namespace Kraplia
                 lastPower = ps.PowerLineStatus;
             }
 
-            // повноекранні програми (ігри, відео) — ховаємося
-            hiddenFs = S.HideFullscreen && IsFullscreenForeground();
+            // повноекранні програми: у грі — FPS · ЦП · ГП, у фільмі — ховаємося
+            bool fs = IsFullscreenForeground();
+            gameMode = fs && S.GameMode && IsGameWindow();
+            if (gameMode)
+            {
+                fpsMon.Sample();
+                gameFps = fpsMon.Running ? fpsMon.FpsOf(gamePid) : -1;
+                if (expanded) Collapse();
+            }
+            hiddenFs = fs && S.HideFullscreen && !gameMode;
 
             // тримаємося поверх інших вікон
             if ((now - lastTopmost).TotalSeconds > 3 && shownNow)
@@ -326,12 +404,12 @@ namespace Kraplia
         void HoverLogic(DateTime now)
         {
             var cp = Cursor.Position;
-            var shape = new RectangleF(winX + PAD * scale - 2, winY + TopGap * scale - 2, cw * scale + 4, ch * scale + 4);
+            var shape = new RectangleF(winX + OX * scale - 2, winY + TopGap * scale - 2, cw * scale + 4, ch * scale + 4);
             if (S.Notch) shape.Y = winY;
             bool inside = shape.Contains(cp.X, cp.Y);
             if (!expanded)
             {
-                if (inside && !S.ClickToOpen && !alarm)
+                if (inside && !S.ClickToOpen && !alarm && !gameMode)
                 {
                     if (hoverStart == DateTime.MinValue) hoverStart = now;
                     else if ((now - hoverStart).TotalMilliseconds > 160) Expand();
@@ -340,7 +418,7 @@ namespace Kraplia
             }
             else if (!pinned)
             {
-                bool keep = inside || (overlay.Visible && overlay.ContainsFocus) || dragZone != null || dialogOpen;
+                bool keep = inside || (overlay.Visible && overlay.ContainsFocus) || dragZone != null || dialogOpen || searchMode;
                 if (keep) leaveStart = DateTime.MinValue;
                 else if (leaveStart == DateTime.MinValue) leaveStart = now;
                 else if ((now - leaveStart).TotalMilliseconds > 450) Collapse();
@@ -360,7 +438,7 @@ namespace Kraplia
         {
             if (!expanded) return;
             expanded = false; pinned = false; hoverId = null; dragZone = null;
-            editingCity = false;
+            editingCity = false; searchMode = false; lookPage = 0;
             if (overlay.Visible) overlay.Hide();
             if (notesDirty) SaveNotes();
             trimAt = DateTime.Now.AddSeconds(3);
@@ -369,8 +447,8 @@ namespace Kraplia
         void SetTab(int t)
         {
             if (editingCity) { editingCity = false; overlay.Hide(); }
-            tab = t; clipScroll = 0;
-            if (t == 5) { sys.UpdateNet(); lastDisk = DateTime.MinValue; lastSlow = DateTime.MinValue; }
+            tab = t; clipScroll = 0; lookPage = 0;
+            if (t == 5) { sys.UpdateNet(); lastDisk = DateTime.MinValue; lastSlow = DateTime.MinValue; RefreshToggles(); }
         }
 
         void ToggleHidden() { userHidden = !userHidden; }
@@ -391,6 +469,8 @@ namespace Kraplia
         void OnTrack(MediaInfo m)
         {
             if (S.Lyrics) lyrics.Load(m);
+            string app = m.App;
+            ThreadPool.QueueUserWorkItem(delegate { AppIcons.For(app); });
             if (!expanded && m.Playing)
             {
                 Activity("", m.Title, m.Artist.Length > 0 ? m.Artist : null, -1, T.Accent, 3500);
@@ -499,20 +579,22 @@ namespace Kraplia
         void UpdateOverlay()
         {
             float p = (ch - PILL_H) / (EXP_H - PILL_H);
-            bool want = expanded && p > 0.97f && Math.Abs(cw - EXP_W) < 1 && (tab == 3 || (tab == 6 && editingCity));
+            bool want = expanded && p > 0.97f && Math.Abs(cw - EXP_W) < 1 && (searchMode || (tab == 3 && !searchMode) || (tab == 6 && editingCity && lookPage == 0));
             if (want)
             {
-                RectangleF r = tab == 3 ? new RectangleF(26, 92, 448, 200) : new RectangleF(41, 271, 120, 24);
-                int x = (int)(winX + (PAD + r.X) * scale), y = (int)(winY + (TopGap + r.Y) * scale);
+                RectangleF r = searchMode ? new RectangleF(48, 14, 400, 26) : tab == 3 ? new RectangleF(26, 92, 448, 200) : new RectangleF(41, 271, 120, 24);
+                int x = (int)(winX + (OX + r.X) * scale), y = (int)(winY + (TopGap + r.Y) * scale);
                 int w = (int)(r.Width * scale), h = (int)(r.Height * scale);
                 if (!overlay.Visible)
                 {
                     var back = Theme.Mix(T.Bg1, T.Light ? Color.Black : Color.White, T.Light ? 0.05f : 0.09f);
-                    overlay.Setup(tab == 3, scale, back, T.Fg);
-                    overlay.Box.Text = tab == 3 ? notes : S.City;
+                    if (searchMode) back = Theme.Mix(T.Bg1, T.Bg2, 0.5f);
+                    overlay.Setup(!searchMode && tab == 3, scale, back, T.Fg);
+                    overlay.Box.Text = searchMode ? searchQ : tab == 3 ? notes : S.City;
                     overlay.Bounds = new Rectangle(x, y, w, h);
                     overlay.Show();
-                    if (tab == 6) { overlay.Activate(); overlay.Box.Focus(); overlay.Box.SelectAll(); }
+                    if (searchMode) { Native.SetForegroundWindow(overlay.Handle); overlay.Activate(); overlay.Box.Focus(); overlay.Box.SelectionStart = overlay.Box.TextLength; }
+                    else if (tab == 6) { overlay.Activate(); overlay.Box.Focus(); overlay.Box.SelectAll(); }
                     else { overlay.Box.SelectionStart = overlay.Box.TextLength; }
                 }
                 else if (overlay.Left != x || overlay.Top != y) overlay.Location = new Point(x, y);
@@ -544,7 +626,7 @@ namespace Kraplia
         }
 
         // ───────────────────────────── миша ─────────────────────────────
-        PointF ToLogical(Point p) { return new PointF(p.X / scale - PAD, p.Y / scale - TopGap); }
+        PointF ToLogical(Point p) { return new PointF(p.X / scale - OX, p.Y / scale - TopGap); }
 
         Zone HitZone(PointF l)
         {
@@ -569,6 +651,7 @@ namespace Kraplia
             if (alarm) { alarm = false; return; }
             if (!expanded)
             {
+                if (l.X > cw + 2 && bubbleT > 0.5f) { mic.Muted = !mic.Muted; micMuted = mic.Muted; return; } // клік по бульбашці дзвінка
                 if (e.Button == MouseButtons.Right) { ShowTrayMenu(); return; }
                 if (e.Button == MouseButtons.Middle) { media.Toggle(); return; }
                 Expand();
@@ -700,6 +783,12 @@ namespace Kraplia
                 langs.MenuItems.Add(mi);
             }
             menu.MenuItems.Add(langs);
+            menu.MenuItems.Add(L.T("Пошук") + "  (Alt+Space)", delegate { userHidden = false; OpenSearch(); });
+            var wi = new MenuItem(L.T("Віджети на робочому столі"), delegate { S.Widgets = !S.Widgets; S.Save(); UpdateWidgets(); BuildTrayMenu(); });
+            wi.Checked = S.Widgets;
+            menu.MenuItems.Add(wi);
+            menu.MenuItems.Add(L.T("Підключити Claude Code"), delegate { ConnectClaude(); });
+            if (!FpsMonitor.IsAdmin) menu.MenuItems.Add(L.T("Увімкнути FPS (перезапуск від адміністратора)"), delegate { RestartAsAdmin(); });
             var auto = new MenuItem(L.T("Запускати разом з Windows"), delegate { Settings.Autostart = !Settings.Autostart; autoCache = Settings.Autostart; BuildTrayMenu(); });
             auto.Checked = Settings.Autostart;
             menu.MenuItems.Add(auto);
@@ -739,7 +828,10 @@ namespace Kraplia
         {
             SaveNotes();
             S.Save();
-            try { Native.RemoveClipboardFormatListener(Handle); for (int i = 1; i <= 3; i++) Native.UnregisterHotKey(Handle, i); } catch { }
+            try { Native.RemoveClipboardFormatListener(Handle); for (int i = 1; i <= 4; i++) Native.UnregisterHotKey(Handle, i); } catch { }
+            try { fpsMon.Stop(); } catch { }
+            if (wLoad != null) wLoad.Close();
+            if (wClock != null) wClock.Close();
             tray.Visible = false;
             tray.Dispose();
             Application.Exit();
@@ -748,6 +840,7 @@ namespace Kraplia
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             SaveNotes();
+            try { fpsMon.Stop(); } catch { }
             if (tray != null) tray.Visible = false;
             base.OnFormClosing(e);
         }
@@ -755,8 +848,8 @@ namespace Kraplia
         // ───────────────────────────── буфер малювання ─────────────────────────────
         void EnsureBuffer()
         {
-            int w = (int)Math.Ceiling((EXP_W + PAD * 2) * scale) + 4;
-            int h = (int)Math.Ceiling((EXP_H + 8 + PAD) * scale) + 4;
+            int w = (int)Math.Ceiling((EXP_W + (PAD + SIDE) * 2 + 24) * scale) + 4;
+            int h = (int)Math.Ceiling((Math.Max(EXP_H + 8, SNOW_H) + PAD) * scale) + 4;
             if (buf != null && bufW == w && bufH == h) return;
             FreeBuffer();
             var bi = new Native.BITMAPINFOHEADER();
@@ -783,8 +876,8 @@ namespace Kraplia
         void Render()
         {
             EnsureBuffer();
-            int w = Math.Min(bufW, (int)Math.Ceiling((cw + PAD * 2) * scale));
-            int h = Math.Min(bufH, (int)Math.Ceiling((ch + TopGap + PAD) * scale));
+            int w = Math.Min(bufW, (int)Math.Ceiling((cw + (PAD + SIDE) * 2 + Math.Abs(stretchX) * 2) * scale));
+            int h = Math.Min(bufH, (int)Math.Ceiling((Math.Max(ch + TopGap + PAD, snowing ? SNOW_H : 0)) * scale));
             if (w % 2 == 1) w++;
             var g = bg;
             g.ResetTransform();
@@ -792,10 +885,14 @@ namespace Kraplia
             g.SetClip(new Rectangle(0, 0, w, h));
             g.Clear(Color.Transparent);
             g.ResetClip();
-            g.TranslateTransform(PAD * scale, TopGap * scale);
+            if (snowing) DrawSnow(g, w, h);
+            float ox = (w / scale - cw) / 2 + stretchX;   // острів по центру вікна (+ зсув до курсора)
+            originX = ox;
+            g.TranslateTransform(ox * scale, TopGap * scale);
             g.ScaleTransform(scale, scale);
             zones.Clear();
             DrawIsland(g);
+            if (bubbleT > 0.02f) DrawCallBubble(g);
             g.Flush(System.Drawing.Drawing2D.FlushIntention.Sync);
 
             var scr = Screen.PrimaryScreen.Bounds;
@@ -815,10 +912,17 @@ namespace Kraplia
         {
             Directory.CreateDirectory(dir);
             scale = 1;
-            tray.Visible = false;
             var until = DateTime.Now.AddSeconds(3);
             while (DateTime.Now < until) { Thread.Sleep(100); sys.UpdateCpuRam(); }
-            if (media.Info.HasSession) lyrics.Load(media.Info);
+            // демо-трек і власний демо-текст, щоб на знімках не було чужого контенту
+            bool uk = L.Cur == 0;
+            media.Info = new MediaInfo { HasSession = true, Playing = true, Title = uk ? "Крапля світла" : "A Drop of Light", Artist = uk ? "Демо" : "Demo",
+                                         PosSec = 78, DurSec = 214, PosStampUtc = DateTime.UtcNow };
+            lyrics.SetDemo(new double[] { 58, 63, 68, 73, 77, 82, 87, 92, 97, 102 }, uk
+                ? new[] { "Ранок стукає у шибку", "Чайник тихо гомонить", "Ми ловили теплий вітер", "Що над містом пролетить",
+                          "Крапля світла на долоні", "Як маленька таємниця", "Хай цей день іде повільно", "Хай нам більше не болить", "Крапля світла", "♪" }
+                : new[] { "Morning knocking on the window", "Kettle humming soft and low", "We were chasing summer breezes", "Over rooftops, nice and slow",
+                          "A drop of light in my hand", "Like a secret only we know", "Let the day go slow and easy", "Let the worries come and go", "A drop of light", "♪" });
             Thread.Sleep(2500);
             lastVol = vol.Level; lastMute = vol.Muted;
             lastLang = "UK";
@@ -833,8 +937,9 @@ namespace Kraplia
                                                       : "Buy: milk, bread, coffee\nCall mom ☎\nFinish the slides by Friday";
             if (L.Cur != 0 && S.City == "Київ") S.City = "Kyiv";  // лише для знімків, не зберігається
             int saveTheme = S.Theme;
-            for (int t = 0; t < 7; t++) Shot(Path.Combine(dir, "tab" + t + ".png"), true, t);
+            for (int t = 0; t < 8; t++) Shot(Path.Combine(dir, "tab" + t + ".png"), true, t);
             Shot(Path.Combine(dir, "pill.png"), false, 0);
+            ShotsExtra(dir);
             for (int i = 0; i < Theme.Presets.Length; i++)
             {
                 S.Theme = i; T = S.CurrentTheme;
@@ -864,7 +969,7 @@ namespace Kraplia
         float Measure(string s, Font f)
         {
             if (string.IsNullOrEmpty(s)) return 0;
-            return mg.MeasureString(s, f, PointF.Empty, StringFormat.GenericTypographic).Width;
+            return mg.MeasureString(s, f, PointF.Empty, sfL).Width;
         }
     }
 
@@ -874,6 +979,7 @@ namespace Kraplia
         public readonly TextBox Box = new TextBox();
         public Action<string> Commit;
         public Action Cancel;
+        public Action<int> Nav;
         bool single;
 
         public InputOverlay()
@@ -890,6 +996,7 @@ namespace Kraplia
                 if (e.Control && e.KeyCode == Keys.A) { Box.SelectAll(); e.SuppressKeyPress = true; }
                 if (single && e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; if (Commit != null) Commit(Box.Text); }
                 if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; if (single && Cancel != null) Cancel(); }
+                if (single && Nav != null && (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down)) { e.SuppressKeyPress = true; e.Handled = true; Nav(e.KeyCode == Keys.Up ? -1 : 1); }
             };
         }
 

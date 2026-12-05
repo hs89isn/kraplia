@@ -2,7 +2,7 @@
 
 **English** · [Українська](README.uk.md)
 
-A small pill at the top of your screen, inspired by Dynamic Island. Hover over it and it flows into a panel with music, weather, clipboard history, notes, a timer and system stats.
+A small pill at the top of your screen, inspired by Dynamic Island. Hover over it and it flows into a panel with music and synced lyrics, weather, clipboard history, notes, a timer, system stats and quick toggles. It also shows FPS in games, calls, Claude Code alerts, and has an Alt+Space search.
 
 The interface is available in **7 languages**: English, Українська, Русский, Français, Deutsch, Español, Polski.
 
@@ -17,25 +17,59 @@ The interface is available in **7 languages**: English, Українська, Р
 - when music plays: cover art, an equalizer and the **current lyric line, in sync**;
 - “live activities”: volume, keyboard layout (e.g. UK/EN), Caps Lock, “Copied”, new song, charging and low battery;
 - the timer and stopwatch tick right in the pill, with a sound when time is up;
-- scroll over the pill to change the volume; middle-click pauses the music.
+- scroll over the pill to change the volume; middle-click pauses the music;
+- the **icon of the app that is playing** (Spotify, a browser, a media player…) next to the cover art;
+- **game mode**: in a fullscreen game the pill shows **FPS · CPU · GPU** (FPS needs administrator rights, see below);
+- **calls**: when an app uses the microphone (Telegram, Discord, Teams, Zoom…), a green bubble with a call timer appears next to the pill; click it to mute or unmute the microphone;
+- **Claude Code alerts**: when Claude Code needs your attention or finishes a task, the island tells you;
+- the island **reaches toward your cursor** when you move close, like a drop of liquid;
+- **snow** falls from the island in December and January (or always, or never).
+
+| Game mode | Call | Claude Code |
+|---|---|---|
+| ![](docs/en/game.png) | ![](docs/en/call.png) | ![](docs/en/claude.png) |
 
 **The panel (expanded)**
 
 | | |
 |---|---|
 | **Home**: music from any player (Spotify, YouTube in a browser, AIMP, Apple Music…) with cover art, seeking and lyrics; clock, weather, volume, CPU/RAM/battery | ![](docs/en/home.png) |
+| **Music**: the player and the **full lyrics**, scrolling with the song; the current line is highlighted | ![](docs/en/music.png) |
 | **Weather** tiles: wind with a compass, humidity, pressure, sunrise and sunset, hourly and daily forecast | ![](docs/en/weather.png) |
 | **Clipboard**: history of the last 30 texts; click to copy again, right-click to delete | ![](docs/en/clipboard.png) |
 | **Notes**: saved automatically | ![](docs/en/notes.png) |
 | **Timer and stopwatch** with quick presets | ![](docs/en/timer.png) |
-| **System**: CPU, memory, disk, network speed; quick actions: screenshot and screen recording, Wi‑Fi, Bluetooth, mixer, calculator, Task Manager, lock | ![](docs/en/system.png) |
-| **Appearance**: 9 themes plus your own (any background and accent color), transparency, scale, a MacBook-style notch shape, weather city, interface language | ![](docs/en/look.png) |
+| **System**: CPU, memory, disk, network speed; **real toggles** for Wi‑Fi, Bluetooth, dark mode and the microphone; screenshot, screen recording, calculator, lock | ![](docs/en/system.png) |
+| **Appearance**: 10 themes (including **Liquid glass**) plus your own (any background and accent color), transparency, scale, a MacBook-style notch shape, weather city, interface language | ![](docs/en/look.png) |
+| **Appearance → More**: game mode, desktop widgets, reach-for-cursor, snow, FPS and Claude Code | ![](docs/en/more.png) |
+
+### Search (Alt+Space)
+
+Press `Alt + Space` and type:
+- an app name to launch it (apps come from the Start menu);
+- `timer 10` or `10 min` to start a timer, `stopwatch` for the stopwatch;
+- a sum such as `(12+8)*3`, and Enter copies the result;
+- anything else to search the web.
+
+| Apps and timer | Calculator |
+|---|---|
+| ![](docs/en/search.png) | ![](docs/en/search-calc.png) |
+
+### Desktop widgets
+
+Turn them on in **Appearance → More** or in the tray menu. There are two: a **load graph** (CPU, GPU, RAM) and a **clock with weather**. They sit on the desktop under your windows. Drag them with the mouse; right-click for the menu.
+
+| Load | Clock and weather |
+|---|---|
+| ![](docs/en/widget-load.png) | ![](docs/en/widget-clock.png) |
 
 ### Themes
 
-| Neon | Glass (translucent) | Light | Sunset |
-|---|---|---|---|
-| ![](docs/en/theme-neon.png) | ![](docs/en/theme-glass.png) | ![](docs/en/theme-light.png) | ![](docs/en/theme-sunset.png) |
+| Liquid glass | Neon | Glass (translucent) | Light | Sunset |
+|---|---|---|---|---|
+| ![](docs/en/theme-liquid.png) | ![](docs/en/theme-neon.png) | ![](docs/en/theme-glass.png) | ![](docs/en/theme-light.png) | ![](docs/en/theme-sunset.png) |
+
+![Snow](docs/en/snow.png)
 
 ## Setup
 
@@ -61,14 +95,40 @@ Works on Windows 10 and 11 (needs .NET Framework 4.8, which is already part of W
 | `Ctrl + Alt + T` | next theme |
 | `Ctrl + Alt + I` | hide or show the island |
 | `Ctrl + Alt + Space` | open or close the panel |
+| `Alt + Space` | search |
 
-The tray icon (next to the Windows clock) has a menu with themes, interface language, autostart, the settings folder and Quit.
+The tray icon (next to the Windows clock) has a menu with search, themes, widgets, interface language, autostart, Claude Code, FPS, the settings folder and Quit.
+
+### FPS in games
+
+Windows only lets programs with administrator rights count frames in other apps. GPU and CPU load work without them. To see FPS too, open **Appearance → More → Restart** (or **Turn on FPS** in the tray menu) and confirm the Windows prompt. Kraplia then runs as administrator until you quit it. FPS works for DirectX games (DXGI, Direct3D 9–12).
+
+### Claude Code alerts
+
+In **Appearance → More** press **Connect** (or **Connect Claude Code** in the tray menu). Kraplia adds two hooks, `Notification` and `Stop`, to `~/.claude/settings.json`, and keeps your other settings. Before the change it saves a copy as `settings.json.kraplia-backup`. Restart Claude Code after connecting.
+
+To set it up by hand, add this to `~/.claude/settings.json` (use your path to Kraplia.exe):
+
+```json
+{
+  "hooks": {
+    "Notification": [ { "hooks": [ { "type": "command", "command": "\"C:/Users/you/AppData/Local/Programs/Kraplia/Kraplia.exe\" --claude-hook" } ] } ],
+    "Stop":         [ { "hooks": [ { "type": "command", "command": "\"C:/Users/you/AppData/Local/Programs/Kraplia/Kraplia.exe\" --claude-hook" } ] } ]
+  }
+}
+```
+
+Other programs and scripts can also post a message to the island:
+
+```bat
+Kraplia.exe --notify "Build" "Done in 42 s"
+```
 
 ### Light on memory
 
 - No Electron, browser or heavy frameworks: the island is drawn by hand on a transparent layered window.
 - It usually uses **~20 MB of RAM** and **~0.3% of one CPU core** when idle. When collapsed it hands unused memory back to the system.
-- It hides itself in fullscreen games and movies.
+- It hides itself in fullscreen movies. In games it shrinks to the FPS pill, or hides if game mode is off.
 
 ### If your antivirus blocks the download
 
@@ -92,7 +152,7 @@ The app appears in `bin\Kraplia.exe`.
 
 ## Linux
 
-The [`linux`](linux) folder contains a separate version written in Python + GTK 3. It has the same tabs, themes, languages and setup wizard.
+The [`linux`](linux) folder contains a separate version written in Python + GTK 3. It has the same tabs, themes, languages and setup wizard. The features added in 1.2 (the Music tab, game mode and FPS, calls, search, widgets, Claude Code alerts, snow, Liquid glass) are Windows-only for now.
 
 ```sh
 cd linux
@@ -134,4 +194,6 @@ python tools/gen_lang.py
 
 - Settings and notes are stored locally: `%APPDATA%\Kraplia` on Windows, `~/.config/kraplia` on Linux.
 - Clipboard history is kept in memory only and disappears when you quit.
+- Search, FPS, call detection and widgets work entirely on your computer. “Search the web” opens your browser.
+- Kraplia changes `~/.claude/settings.json` only when you press **Connect**, and makes a backup first.
 - Weather comes from [open-meteo.com](https://open-meteo.com) and lyrics from [lrclib.net](https://lrclib.net). Both are free and need no API keys. Only the song title and artist are sent to lrclib.net.

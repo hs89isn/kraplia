@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Kraplia")]
 [assembly: AssemblyDescription("Kraplia — Dynamic Island-style widget for Windows")]
 [assembly: AssemblyProduct("Kraplia")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace Kraplia
 {
@@ -32,6 +32,27 @@ namespace Kraplia
                 if (args[i] == "--wizard-shots") wizShots = next;
                 if (args[i] == "--lang") lang = next;
                 if (args[i] == "--setup") setup = true;
+                // сповіщення для вже запущеного острова (наприклад, із хука Claude Code)
+                if (args[i] == "--claude-hook") { Ipc.FromClaudeHook(); return; }
+                if (args[i] == "--notify") { Ipc.Send(next ?? "Kraplia", i + 2 < args.Length ? args[i + 2] : "", "", ""); return; }
+                // перезапуск від адміністратора: чекаємо, доки стара копія закриється
+                if (args[i] == "--wait-pid" && next != null)
+                {
+                    int pid;
+                    if (int.TryParse(next, out pid)) { try { using (var p = Process.GetProcessById(pid)) p.WaitForExit(8000); } catch { } }
+                }
+            }
+
+            if (shots != null || wizShots != null)
+            {
+                // знімки екрана не заважають уже запущеному острову: без м'ютекса, трею й гарячих клавіш
+                try { Native.SetProcessDPIAware(); } catch { }
+                try { ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)12288; } catch { }
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                if (shots != null) new Island(-1, lang, true).Shots(shots);
+                else SetupWizard.Shots(wizShots, lang ?? "uk");
+                return;
             }
 
             string relaunch = null;
@@ -45,8 +66,6 @@ namespace Kraplia
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
 
-                if (shots != null) { new Island(-1, lang).Shots(shots); return; }
-                if (wizShots != null) { SetupWizard.Shots(wizShots, lang ?? "uk"); return; }
 
                 var s = Settings.Load();
                 if (setup || s.Lang == "")

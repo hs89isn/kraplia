@@ -249,6 +249,27 @@ namespace Kraplia
         }
 
         public bool Has { get { var d = data; return d != null && d.T.Count > 0; } }
+
+        public void SetDemo(double[] t, string[] l)
+        {
+            var d = new Data { Key = "demo" };
+            d.T.AddRange(t); d.L.AddRange(l);
+            data = d; Status = "";
+        }
+
+        public int Count { get { var d = data; return d == null ? 0 : d.T.Count; } }
+
+        public string Line(int i) { var d = data; return d != null && i >= 0 && i < d.L.Count ? d.L[i] : ""; }
+
+        /// Індекс поточного рядка (0, якщо пісня ще не дійшла до першого).
+        public int IndexAt(double pos)
+        {
+            var d = data;
+            if (d == null) return 0;
+            int ans = 0;
+            for (int i = 0; i < d.T.Count; i++) { if (d.T[i] <= pos + 0.25) ans = i; else break; }
+            return ans;
+        }
     }
 
     // ───────────────────────────── Погода (open-meteo.com, без ключів) ─────────────────────────────
@@ -419,6 +440,9 @@ namespace Kraplia
 
     class VolumeService
     {
+        readonly int flow; // 0 — динаміки, 1 — мікрофон
+        public VolumeService() : this(0) { }
+        public VolumeService(int flow) { this.flow = flow; }
         IAudioEndpointVolume ep;
         DateTime acquired = DateTime.MinValue;
 
@@ -435,7 +459,7 @@ namespace Kraplia
                         ep = null;
                         var en = (IMMDeviceEnumerator)new MMDeviceEnumeratorCom();
                         IMMDevice dev;
-                        if (en.GetDefaultAudioEndpoint(0, 1, out dev) == 0)
+                        if (en.GetDefaultAudioEndpoint(flow, 1, out dev) == 0)
                         {
                             var iid = typeof(IAudioEndpointVolume).GUID;
                             object o;

@@ -13,6 +13,8 @@ namespace Kraplia
         public string Name;
         public Color Bg1, Bg2, Fg, Sub, Accent, Card, Glow;
         public bool Light;
+        public float Alpha = 1;      // прозорість фону (скляні теми)
+        public bool Liquid;          // «рідке скло»: блік і світлий контур
 
         public Theme(string name, string bg1, string bg2, string accent, string glow = null, bool light = false)
         {
@@ -49,8 +51,9 @@ namespace Kraplia
             new Theme("Захід",   "#2B0F2E", "#6A1B3A", "#FF7A59", "#FF7A59"),
             new Theme("Ліс",     "#0B1F14", "#17402A", "#6EE7A8"),
             new Theme("Сакура",  "#2A1120", "#47203A", "#FF8FB1"),
-            new Theme("Скло",    "#1E1E24", "#2A2A33", "#BF5AF2"),
+            new Theme("Скло",    "#1E1E24", "#2A2A33", "#BF5AF2") { Alpha = 0.8f },
             new Theme("Світла",  "#F5F5F7", "#FFFFFF", "#007AFF", null, true),
+            new Theme("Рідке скло", "#2A3550", "#141A2A", "#8FD3FF") { Alpha = 0.55f, Liquid = true },
         };
 
         public static Theme Custom(Color bg, Color accent)
@@ -81,6 +84,11 @@ namespace Kraplia
         public bool HideFullscreen = true;
         public bool ClickToOpen = false;
         public bool WeatherInPill = true;
+        public bool GameMode = true;       // у повноекранних іграх: FPS, ЦП, ГП замість приховування
+        public int Snow = 0;               // 0 авто (15.12–15.01), 1 завжди, 2 ніколи
+        public bool Widgets = false;       // віджети на робочому столі
+        public int WLoadX = -1, WLoadY = -1, WClockX = -1, WClockY = -1;
+        public bool StretchToCursor = true; // «живий» острів тягнеться до курсора
         public string City = "Київ";
         public double Lat = 50.4501, Lon = 30.5234;
 

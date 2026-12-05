@@ -10,7 +10,7 @@ if not exist bin mkdir bin
 
 "%FW%\csc.exe" /nologo /target:winexe /optimize+ /platform:anycpu32bitpreferred /utf8output ^
   /out:bin\Kraplia.exe /win32icon:assets\kraplia.ico ^
-  /r:"%FW%\System.Runtime.dll" /r:"%WM%\Windows.Foundation.winmd" /r:"%WM%\Windows.Media.winmd" /r:"%WM%\Windows.Storage.winmd" ^
+  /r:"%FW%\System.Runtime.dll" /r:"%WM%\Windows.Foundation.winmd" /r:"%WM%\Windows.Media.winmd" /r:"%WM%\Windows.Storage.winmd" /r:"%WM%\Windows.Devices.winmd" ^
   /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
   src\*.cs
 
