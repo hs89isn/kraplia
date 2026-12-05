@@ -216,7 +216,7 @@ namespace Kraplia
                 }
             }
 
-            int bgA = (int)(255 * S.Opacity / 100f * (T.Name == "Скло" ? 0.8f : 1f));
+            int bgA = (int)(255 * S.Opacity / 100f * (S.Theme == 7 ? 0.8f : 1f));
             using (var path = Shape(cw, ch, r))
             {
                 using (var lg = new LinearGradientBrush(new RectangleF(0, -1, cw, ch + 2), A(T.Bg1, bgA), A(T.Bg2, bgA), 90f))
@@ -286,8 +286,8 @@ namespace Kraplia
                 float pulse = (float)(0.5 + 0.5 * Math.Sin(DateTime.Now.TimeOfDay.TotalSeconds * 7));
                 Fill(g, A(T.Accent, (int)(40 + 50 * pulse)), new RectangleF(6, 5, 24, 24), 12);
                 Glyph(g, "", 13, T.Accent, 18, cy);
-                Txt(g, "Час вийшов!", fPill, T.Fg, new RectangleF(38, 0, cw - 110, PILL_H), 0);
-                Txt(g, "закрити", fXS, T.Sub, new RectangleF(cw - 82, 0, 66, PILL_H), 2);
+                Txt(g, L.T("Час вийшов!"), fPill, T.Fg, new RectangleF(38, 0, cw - 110, PILL_H), 0);
+                Txt(g, L.T("закрити"), fXS, T.Sub, new RectangleF(cw - 82, 0, 66, PILL_H), 2);
                 return;
             }
             if (ActActive)
@@ -391,7 +391,7 @@ namespace Kraplia
                 else Glyph(g, TabIcons[i], 16, ic, r.X + 18, r.Y + 16);
                 Z(r, "tab" + i, () => SetTab(k));
             }
-            Txt(g, TabNames[tab], fB, T.Fg, new RectangleF(316, 10, 130, 32), 0);
+            Txt(g, L.T(TabNames[tab]), fB, T.Fg, new RectangleF(316, 10, 130, 32), 0);
             var pr = new RectangleF(EXP_W - 50, 10, 36, 32);
             if (pinned || Hot("pin")) Fill(g, pinned ? A(T.Accent, 60) : T.Card, pr, 11);
             Glyph(g, pinned ? "" : "", 15, pinned ? T.Accent : T.Sub, pr.X + 18, pr.Y + 16);
@@ -418,14 +418,14 @@ namespace Kraplia
             {
                 Fill(g, A(T.Accent, 50), new RectangleF(140, 78, 52, 52), 16);
                 Glyph(g, "", 22, T.Accent, 166, 104);
-                Txt(g, "Нічого не грає", fB, T.Fg, new RectangleF(16, 140, 300, 22), 1);
+                Txt(g, L.T("Нічого не грає"), fB, T.Fg, new RectangleF(16, 140, 300, 22), 1);
                 Txt(g, "Spotify, YouTube, AIMP, Apple Music…", fXS, T.Sub, new RectangleF(16, 162, 300, 18), 1);
             }
             else
             {
                 if (m.Art != null) Img(g, m.Art, new RectangleF(28, 64, 64, 64), 14);
                 else { Fill(g, A(T.Accent, 70), new RectangleF(28, 64, 64, 64), 14); Glyph(g, "", 24, Color.White, 60, 96); }
-                Txt(g, m.Title.Length > 0 ? m.Title : "Без назви", fH, T.Fg, new RectangleF(104, 64, 202, 22), 0);
+                Txt(g, m.Title.Length > 0 ? m.Title : L.T("Без назви"), fH, T.Fg, new RectangleF(104, 64, 202, 22), 0);
                 Txt(g, m.Artist, fS, T.Sub, new RectangleF(104, 87, 202, 18), 0);
                 Txt(g, AppName(m.App), fXS, A(T.Sub, T.Sub.A * 3 / 4), new RectangleF(104, 107, 202, 16), 0);
 
@@ -455,7 +455,7 @@ namespace Kraplia
 
             // годинник і дата
             Txt(g, DateTime.Now.ToString("HH:mm"), fClock, T.Fg, new RectangleF(322, 46, 166, 52), 0);
-            Txt(g, WeatherService.Cap(DateTime.Now.ToString("dddd, d MMMM", Uk)), fS, T.Sub, new RectangleF(328, 98, 160, 18), 0);
+            Txt(g, WeatherService.Cap(DateTime.Now.ToString("dddd, d MMMM", L.Culture)), fS, T.Sub, new RectangleF(328, 98, 160, 18), 0);
 
             // погода
             var wc = new RectangleF(328, 124, 156, 94);
@@ -469,7 +469,7 @@ namespace Kraplia
                 Txt(g, WeatherService.Describe(wd.Code), fXS, T.Fg, new RectangleF(340, 178, 136, 16), 0);
                 Txt(g, wd.City, fXS, T.Sub, new RectangleF(340, 194, 136, 16), 0);
             }
-            else Txt(g, weather.Error ?? "Погода…", fS, T.Sub, wc, 1);
+            else Txt(g, weather.Error ?? L.T("Погода…"), fS, T.Sub, wc, 1);
 
             // гучність
             var vc = new RectangleF(16, 228, 468, 34);
@@ -484,7 +484,7 @@ namespace Kraplia
                 Fill(g, Color.White, knob, 7);
                 if (T.Light) { pen.Width = 1; pen.Color = F(Color.FromArgb(45, 0, 0, 0)); g.DrawEllipse(pen, knob); }
             }
-            Txt(g, mute ? "вимк." : (int)Math.Round(v * 100) + "%", fS, T.Sub, new RectangleF(428, 228, 46, 34), 2);
+            Txt(g, mute ? L.T("вимк.") : (int)Math.Round(v * 100) + "%", fS, T.Sub, new RectangleF(428, 228, 46, 34), 2);
             var vz = Z(new RectangleF(54, 230, 376, 30), "vol", null);
             vz.Drag = (x, y) => { float nv = Clamp01((x - 60) / 364f); vol.Level = nv; lastVol = nv; volQuietUntil = DateTime.Now.AddMilliseconds(600); };
             vz.Wheel = d => { volQuietUntil = DateTime.Now.AddMilliseconds(600); ChangeVolume(d * 0.02f); };
@@ -492,11 +492,11 @@ namespace Kraplia
             // показники
             var ps = SystemInformation.PowerStatus;
             bool bat = ps.BatteryChargeStatus != BatteryChargeStatus.NoSystemBattery;
-            StatChip(g, 0, "ЦП", (int)sys.Cpu + "%", sys.Cpu / 100f);
-            StatChip(g, 1, "ОЗП", (int)sys.Ram + "%", sys.Ram / 100f);
-            if (bat) StatChip(g, 2, ps.PowerLineStatus == PowerLineStatus.Online ? "Заряд" : "Батарея", (int)Math.Round(ps.BatteryLifePercent * 100) + "%", ps.BatteryLifePercent);
-            else StatChip(g, 2, "Живл.", "мережа", -1);
-            StatChip(g, 3, "Мова", lastLang ?? "—", -1);
+            StatChip(g, 0, L.T("ЦП"), (int)sys.Cpu + "%", sys.Cpu / 100f);
+            StatChip(g, 1, L.T("ОЗП"), (int)sys.Ram + "%", sys.Ram / 100f);
+            if (bat) StatChip(g, 2, ps.PowerLineStatus == PowerLineStatus.Online ? L.T("Заряд") : L.T("Батарея"), (int)Math.Round(ps.BatteryLifePercent * 100) + "%", ps.BatteryLifePercent);
+            else StatChip(g, 2, L.T("Живл."), L.T("мережа"), -1);
+            StatChip(g, 3, L.T("Мова"), lastLang ?? "—", -1);
         }
 
         void StatChip(Graphics g, int i, string label, string value, float v)
@@ -529,12 +529,12 @@ namespace Kraplia
             if (a.Contains("msedge")) return "Microsoft Edge";
             if (a.Contains("firefox")) return "Firefox";
             if (a.Contains("opera")) return "Opera";
-            if (a.Contains("zunemusic") || a.Contains("media player")) return "Медіапрогравач";
+            if (a.Contains("zunemusic") || a.Contains("media player")) return L.T("Медіапрогравач");
             if (a.Contains("aimp")) return "AIMP";
             if (a.Contains("winamp")) return "Winamp";
             if (a.Contains("applemusic") || a.Contains("apple")) return "Apple Music";
             if (a.Contains("telegram")) return "Telegram";
-            if (a.Contains("yandex")) return "Яндекс Музика";
+            if (a.Contains("yandex")) return L.T("Яндекс Музика");
             string n = aumid;
             int bang = n.IndexOf('!');
             if (bang > 0)
@@ -556,27 +556,27 @@ namespace Kraplia
             var wd = weather.Data;
             if (wd == null)
             {
-                Txt(g, weather.Error ?? "Завантажую погоду…", fT, T.Sub, new RectangleF(16, 120, 468, 30), 1);
-                Chip(g, new RectangleF(200, 160, 100, 28), "Оновити", "wxr", () => weather.Refresh(S));
+                Txt(g, weather.Error ?? L.T("Завантажую погоду…"), fT, T.Sub, new RectangleF(16, 120, 468, 30), 1);
+                Chip(g, new RectangleF(200, 160, 100, 28), L.T("Оновити"), "wxr", () => weather.Refresh(S));
                 return;
             }
             DrawWx(g, wd.Code, wd.IsDay, 22, 56, 64);
             Txt(g, Deg(wd.Temp), fTemp, T.Fg, new RectangleF(94, 46, 170, 60), 0);
             Txt(g, WeatherService.Describe(wd.Code), fT, T.Fg, new RectangleF(98, 104, 180, 20), 0);
             Txt(g, wd.City, fH, T.Fg, new RectangleF(250, 54, 234, 22), 2);
-            Txt(g, "Відчувається як " + Deg(wd.Feels), fS, T.Sub, new RectangleF(250, 78, 234, 18), 2);
+            Txt(g, L.T("Відчувається як ") + Deg(wd.Feels), fS, T.Sub, new RectangleF(250, 78, 234, 18), 2);
             var rr = new RectangleF(384, 98, 100, 22);
-            Txt(g, "Оновити", fXS, Hot("wxr") ? T.Accent : T.Sub, new RectangleF(rr.X, rr.Y, rr.Width - 18, rr.Height), 2);
+            Txt(g, L.T("Оновити"), fXS, Hot("wxr") ? T.Accent : T.Sub, new RectangleF(rr.X, rr.Y, rr.Width - 18, rr.Height), 2);
             Glyph(g, "", 10, Hot("wxr") ? T.Accent : T.Sub, rr.Right - 6, rr.Y + 11);
             Z(rr, "wxr", () => weather.Refresh(S));
 
             // плитки
-            Tile(g, 0, "Вітер", wd.Wind.ToString("0.#") + " м/с", WeatherService.WindName(wd.WindDir));
+            Tile(g, 0, L.T("Вітер"), wd.Wind.ToString("0.#", L.Culture) + L.T(" м/с"), WeatherService.WindName(wd.WindDir));
             Compass(g, 16 + 0 * 119 + 92, 172, 13, wd.WindDir);
-            Tile(g, 1, "Вологість", (int)Math.Round(wd.Humidity) + "%", wd.Humidity > 75 ? "волого" : wd.Humidity < 35 ? "сухо" : "комфортно");
+            Tile(g, 1, L.T("Вологість"), (int)Math.Round(wd.Humidity) + "%", wd.Humidity > 75 ? L.T("волого") : wd.Humidity < 35 ? L.T("сухо") : L.T("комфортно"));
             Bar(g, 16 + 1 * 119 + 12, 194, 87, (float)wd.Humidity / 100f, Theme.Hex("#64D2FF"), 3);
-            Tile(g, 2, "Тиск", ((int)Math.Round(wd.Pressure)).ToString(), "мм рт. ст.");
-            Tile(g, 3, "Схід сонця", wd.Sunrise, "захід " + wd.Sunset);
+            Tile(g, 2, L.T("Тиск"), ((int)Math.Round(L.MmHg ? wd.Pressure : wd.Pressure / 0.750062)).ToString(), L.T("мм рт. ст."));
+            Tile(g, 3, L.T("Схід сонця"), wd.Sunrise, L.T("захід ") + wd.Sunset);
 
             // по годинах
             var hc = new RectangleF(16, 212, 284, 90);
@@ -615,7 +615,7 @@ namespace Kraplia
         {
             pen.Width = 1.2f; pen.Color = F(A(T.Fg, 70));
             g.DrawEllipse(pen, cx - r, cy - r, r * 2, r * 2);
-            Txt(g, "Пн", fTiny, T.Sub, new RectangleF(cx - 10, cy - r - 1, 20, 9), 1);
+            Txt(g, L.T("Пн"), fTiny, T.Sub, new RectangleF(cx - 10, cy - r - 1, 20, 9), 1);
             // стрілка показує, куди дме вітер
             double a = (fromDeg + 180) * Math.PI / 180;
             float dx = (float)Math.Sin(a), dy = (float)-Math.Cos(a);
@@ -700,15 +700,15 @@ namespace Kraplia
         // ───────────── буфер обміну ─────────────
         void DrawClips(Graphics g)
         {
-            Txt(g, clips.Count == 0 ? "Порожньо" : "Записів: " + clips.Count, fS, T.Sub, new RectangleF(18, 48, 200, 26), 0);
+            Txt(g, clips.Count == 0 ? L.T("Порожньо") : L.T("Записів: ") + clips.Count, fS, T.Sub, new RectangleF(18, 48, 200, 26), 0);
             if (clips.Count == 0)
             {
                 Glyph(g, "", 34, A(T.Sub, 120), 250, 160);
-                Txt(g, "Скопіюйте текст — він з'явиться тут", fT, T.Sub, new RectangleF(16, 196, 468, 22), 1);
-                Txt(g, "Клік — скопіювати знову · правий клік — видалити", fXS, A(T.Sub, 110), new RectangleF(16, 218, 468, 18), 1);
+                Txt(g, L.T("Скопіюйте текст — він з'явиться тут"), fT, T.Sub, new RectangleF(16, 196, 468, 22), 1);
+                Txt(g, L.T("Клік — скопіювати знову · правий клік — видалити"), fXS, A(T.Sub, 110), new RectangleF(16, 218, 468, 18), 1);
                 return;
             }
-            Chip(g, new RectangleF(398, 50, 86, 24), "Очистити", "clr", () => { clips.Clear(); clipScroll = 0; });
+            Chip(g, new RectangleF(398, 50, 86, 24), L.T("Очистити"), "clr", () => { clips.Clear(); clipScroll = 0; });
             clipScroll = Math.Max(0, Math.Min(Math.Max(0, clips.Count - 5), clipScroll));
             for (int i = 0; i < 5 && clipScroll + i < clips.Count; i++)
             {
@@ -722,18 +722,18 @@ namespace Kraplia
                 if (hot)
                 {
                     var dr = new RectangleF(r.Right - 38, r.Y + 6, 28, 28);
-                    Txt(g, "копіювати", fXS, T.Sub, new RectangleF(r.Right - 120, r.Y, 78, 40), 2);
+                    Txt(g, L.T("копіювати"), fXS, T.Sub, new RectangleF(r.Right - 120, r.Y, 78, 40), 2);
                     if (Hot("del" + idx)) Fill(g, A(Theme.Hex("#FF453A"), 70), dr, 14);
                     Glyph(g, "", 11, T.Fg, dr.X + 14, dr.Y + 14);
                     Clip cc = c;
-                    Z(r, id, () => { CopyBack(cc); Activity("", "Скопійовано знову", null, -1, T.Accent, 1000); });
+                    Z(r, id, () => { CopyBack(cc); Activity("", L.T("Скопійовано знову"), null, -1, T.Accent, 1000); });
                     Z(dr, "del" + idx, () => clips.Remove(cc));
                 }
                 else
                 {
                     Txt(g, Ago(c.At), fXS, T.Sub, new RectangleF(r.Right - 96, r.Y, 84, 40), 2);
                     Clip cc = c;
-                    Z(r, id, () => { CopyBack(cc); Activity("", "Скопійовано знову", null, -1, T.Accent, 1000); });
+                    Z(r, id, () => { CopyBack(cc); Activity("", L.T("Скопійовано знову"), null, -1, T.Accent, 1000); });
                 }
             }
             if (clips.Count > 5)
@@ -747,17 +747,17 @@ namespace Kraplia
         static string Ago(DateTime t)
         {
             var d = DateTime.Now - t;
-            if (d.TotalSeconds < 60) return "щойно";
-            if (d.TotalMinutes < 60) return (int)d.TotalMinutes + " хв";
-            if (d.TotalHours < 24) return (int)d.TotalHours + " год";
+            if (d.TotalSeconds < 60) return L.T("щойно");
+            if (d.TotalMinutes < 60) return (int)d.TotalMinutes + L.T(" хв");
+            if (d.TotalHours < 24) return (int)d.TotalHours + L.T(" год");
             return t.ToString("dd.MM");
         }
 
         // ───────────── нотатки ─────────────
         void DrawNotes(Graphics g)
         {
-            Txt(g, "Зберігаються автоматично", fS, T.Sub, new RectangleF(18, 48, 300, 26), 0);
-            Chip(g, new RectangleF(398, 50, 86, 24), "Копіювати", "ncopy", () =>
+            Txt(g, L.T("Зберігаються автоматично"), fS, T.Sub, new RectangleF(18, 48, 300, 26), 0);
+            Chip(g, new RectangleF(398, 50, 86, 24), L.T("Копіювати"), "ncopy", () =>
             {
                 if (notes.Length == 0) return;
                 try { ignoreClip = true; Clipboard.SetText(notes); } catch { ignoreClip = false; }
@@ -766,7 +766,7 @@ namespace Kraplia
             Fill(g, Theme.Mix(T.Bg1, T.Light ? Color.Black : Color.White, T.Light ? 0.05f : 0.09f), card, 16);
             if (!overlay.Visible)
             {
-                if (notes.Length == 0) Txt(g, "Напишіть тут що завгодно…", fT, T.Sub, new RectangleF(28, 92, 440, 22), 0);
+                if (notes.Length == 0) Txt(g, L.T("Напишіть тут що завгодно…"), fT, T.Sub, new RectangleF(28, 92, 440, 22), 0);
                 else { br.Color = F(T.Fg); g.DrawString(notes, fNote, br, new RectangleF(28, 93, 446, 198), sfWrap); }
             }
         }
@@ -779,7 +779,7 @@ namespace Kraplia
             float v = swMode ? (float)(SwElapsed % 60 / 60) : (float)(TimerRemaining / Math.Max(1, tmTotal));
             Ring(g, cx, cy, r, 9, v, T.Accent);
             Txt(g, Clock(show), fBig, T.Fg, new RectangleF(cx - 80, cy - 26, 160, 44), 1);
-            string st = swMode ? (swRun ? "секундомір" : swAcc > 0 ? "на паузі" : "секундомір") : (tmRun ? "до кінця" : tmLeft < tmTotal ? "на паузі" : "таймер");
+            string st = swMode ? (swRun ? L.T("секундомір") : swAcc > 0 ? L.T("на паузі") : L.T("секундомір")) : (tmRun ? L.T("до кінця") : tmLeft < tmTotal ? L.T("на паузі") : L.T("таймер"));
             Txt(g, st, fXS, T.Sub, new RectangleF(cx - 60, cy + 16, 120, 18), 1);
 
             // перемикач режимів
@@ -787,7 +787,7 @@ namespace Kraplia
             Fill(g, T.Card, seg, 15);
             var s1 = new RectangleF(206, 54, 137, 26); var s2 = new RectangleF(345, 54, 137, 26);
             Fill(g, A(T.Accent, 70), swMode ? s2 : s1, 13);
-            Txt(g, "Таймер", fS, T.Fg, s1, 1); Txt(g, "Секундомір", fS, T.Fg, s2, 1);
+            Txt(g, L.T("Таймер"), fS, T.Fg, s1, 1); Txt(g, L.T("Секундомір"), fS, T.Fg, s2, 1);
             Z(s1, "m1", () => swMode = false); Z(s2, "m2", () => swMode = true);
 
             if (!swMode)
@@ -797,26 +797,26 @@ namespace Kraplia
                 {
                     int mins = pr[i];
                     var rr = new RectangleF(204 + (i % 3) * 95, 92 + (i / 3) * 36, 89, 30);
-                    Chip(g, rr, mins + " хв", "p" + i, () => TimerPreset(mins), tmRun && Math.Abs(tmTotal - mins * 60) < 1);
+                    Chip(g, rr, mins + L.T(" хв"), "p" + i, () => TimerPreset(mins), tmRun && Math.Abs(tmTotal - mins * 60) < 1);
                 }
-                Chip(g, new RectangleF(204, 202, 89, 30), "+1 хв", "a1", () => TimerAdd(60));
-                Chip(g, new RectangleF(299, 202, 89, 30), "+5 хв", "a5", () => TimerAdd(300));
-                Chip(g, new RectangleF(394, 202, 90, 30), "−1 хв", "a-1", () => TimerAdd(-Math.Min(60, (int)TimerRemaining - 1)));
+                Chip(g, new RectangleF(204, 202, 89, 30), L.T("+1 хв"), "a1", () => TimerAdd(60));
+                Chip(g, new RectangleF(299, 202, 89, 30), L.T("+5 хв"), "a5", () => TimerAdd(300));
+                Chip(g, new RectangleF(394, 202, 90, 30), L.T("−1 хв"), "a-1", () => TimerAdd(-Math.Min(60, (int)TimerRemaining - 1)));
             }
             else
             {
-                Txt(g, "Секундомір працює і тоді,", fS, T.Sub, new RectangleF(204, 110, 280, 20), 0);
-                Txt(g, "коли острів згорнуто — час видно", fS, T.Sub, new RectangleF(204, 130, 280, 20), 0);
-                Txt(g, "прямо в пілюлі.", fS, T.Sub, new RectangleF(204, 150, 280, 20), 0);
+                Txt(g, L.T("Секундомір працює і тоді,"), fS, T.Sub, new RectangleF(204, 110, 280, 20), 0);
+                Txt(g, L.T("коли острів згорнуто — час видно"), fS, T.Sub, new RectangleF(204, 130, 280, 20), 0);
+                Txt(g, L.T("прямо в пілюлі."), fS, T.Sub, new RectangleF(204, 150, 280, 20), 0);
                 Txt(g, Clock(SwElapsed, true), fH, T.Fg, new RectangleF(204, 186, 280, 26), 0);
             }
 
             bool running = swMode ? swRun : tmRun;
             var b1 = new RectangleF(204, 254, 136, 44);
             Fill(g, Hot("go") ? Theme.Mix(T.Accent, Color.White, 0.15f) : T.Accent, b1, 16);
-            Txt(g, running ? "Пауза" : "Старт", fB, OnAccent, b1, 1);
+            Txt(g, running ? L.T("Пауза") : L.T("Старт"), fB, OnAccent, b1, 1);
             Z(b1, "go", TimerStartPause);
-            Chip(g, new RectangleF(348, 254, 136, 44), "Скинути", "rs", TimerReset);
+            Chip(g, new RectangleF(348, 254, 136, 44), L.T("Скинути"), "rs", TimerReset);
         }
 
         // ───────────── система ─────────────
@@ -825,20 +825,20 @@ namespace Kraplia
             var ps = SystemInformation.PowerStatus;
             bool bat = ps.BatteryChargeStatus != BatteryChargeStatus.NoSystemBattery;
             double diskUsed = diskTotal > 0 ? 1 - diskFree / diskTotal : 0;
-            SysRing(g, 0, sys.Cpu / 100f, (int)sys.Cpu + "%", "Процесор");
-            SysRing(g, 1, sys.Ram / 100f, (int)sys.Ram + "%", sys.RamUsedGb.ToString("0.0") + " з " + sys.RamTotalGb.ToString("0") + " ГБ");
-            SysRing(g, 2, (float)diskUsed, (int)(diskUsed * 100) + "%", "Диск: " + diskFree.ToString("0") + " ГБ вільно");
-            if (bat) SysRing(g, 3, ps.BatteryLifePercent, (int)Math.Round(ps.BatteryLifePercent * 100) + "%", ps.PowerLineStatus == PowerLineStatus.Online ? "Заряджається" : "Батарея");
-            else SysRing(g, 3, ownMem / (100f * 1048576), (ownMem / 1048576) + "", "Крапля, МБ ОЗП");
+            SysRing(g, 0, sys.Cpu / 100f, (int)sys.Cpu + "%", L.T("Процесор"));
+            SysRing(g, 1, sys.Ram / 100f, (int)sys.Ram + "%", sys.RamUsedGb.ToString("0.0") + L.T(" з ") + sys.RamTotalGb.ToString("0") + L.T(" ГБ"));
+            SysRing(g, 2, (float)diskUsed, (int)(diskUsed * 100) + "%", L.T("Диск: ") + diskFree.ToString("0") + L.T(" ГБ вільно"));
+            if (bat) SysRing(g, 3, ps.BatteryLifePercent, (int)Math.Round(ps.BatteryLifePercent * 100) + "%", ps.PowerLineStatus == PowerLineStatus.Online ? L.T("Заряджається") : L.T("Батарея"));
+            else SysRing(g, 3, ownMem / (100f * 1048576), (ownMem / 1048576) + "", L.T("Крапля, МБ ОЗП"));
 
             var up = TimeSpan.FromMilliseconds(Native.GetTickCount64());
-            string upS = up.TotalDays >= 1 ? (int)up.TotalDays + " д " + up.Hours + " год" : up.Hours + " год " + up.Minutes + " хв";
-            string info = "↓ " + SysInfo.Speed(sys.NetDown) + "    ↑ " + SysInfo.Speed(sys.NetUp) + "    ·    Працює " + upS;
-            if (bat) info += "    ·    Крапля " + (ownMem / 1048576) + " МБ";
+            string upS = up.TotalDays >= 1 ? (int)up.TotalDays + L.T(" д ") + up.Hours + L.T(" год") : up.Hours + L.T(" год ") + up.Minutes + L.T(" хв");
+            string info = "↓ " + SysInfo.Speed(sys.NetDown) + "    ↑ " + SysInfo.Speed(sys.NetUp) + L.T("    ·    Працює ") + upS;
+            if (bat) info += L.T("    ·    Крапля ") + (ownMem / 1048576) + L.T(" МБ");
             Txt(g, info, fXS, T.Sub, new RectangleF(16, 146, 468, 20), 1);
 
             string[] ic = { "", "", "", "", "", "", "", "" };
-            string[] nm = { "Знімок екрана", "Запис екрана", "Wi‑Fi", "Bluetooth", "Мікшер", "Калькулятор", "Диспетчер", "Заблокувати" };
+            string[] nm = { L.T("Знімок екрана"), L.T("Запис екрана"), "Wi‑Fi", "Bluetooth", L.T("Мікшер"), L.T("Калькулятор"), L.T("Диспетчер"), L.T("Заблокувати") };
             for (int i = 0; i < 8; i++)
             {
                 int k = i;
@@ -897,7 +897,7 @@ namespace Kraplia
                 float cx = 35 + i * 47, cy = 94;
                 var r = new RectangleF(cx - 17, cy - 17, 34, 34);
                 bool sel = S.Theme == k, hot = Hot("th" + i);
-                if (hot) hoverName = th.Name;
+                if (hot) hoverName = L.T(th.Name);
                 if (sel || hot) { pen.Width = 2; pen.Color = F(sel ? T.Accent : A(T.Fg, 90)); g.DrawEllipse(pen, cx - 21, cy - 21, 42, 42); }
                 using (var lg = new LinearGradientBrush(r, F(th.Bg1), F(th.Bg2), 90f)) g.FillEllipse(lg, r);
                 if (th.Light || Theme.IsLight(th.Bg1)) { pen.Width = 1; pen.Color = F(Color.FromArgb(50, 0, 0, 0)); g.DrawEllipse(pen, r); }
@@ -907,41 +907,48 @@ namespace Kraplia
                 if (k < 0) Glyph(g, "", 9, th.Light ? Color.Black : Color.White, cx + 10, cy + 10);
                 Z(new RectangleF(cx - 22, cy - 22, 44, 44), "th" + i, () => { S.Theme = k; ApplyTheme(); });
             }
-            Txt(g, "Тема: " + (hoverName ?? T.Name), fB, T.Fg, new RectangleF(18, 48, 240, 24), 0);
-            Txt(g, "Ctrl+Alt+T — наступна тема", fXS, T.Sub, new RectangleF(250, 48, 234, 24), 2);
+            Txt(g, L.T("Тема: ") + (hoverName ?? L.T(T.Name)), fB, T.Fg, new RectangleF(18, 48, 240, 24), 0);
+            Txt(g, L.T("Ctrl+Alt+T — наступна тема"), fXS, T.Sub, new RectangleF(250, 48, 234, 24), 2);
 
-            Chip(g, new RectangleF(16, 124, 96, 28), "Свій фон", "cbg", () => BeginInvoke(new Action(() => PickColor(true))));
-            Chip(g, new RectangleF(118, 124, 110, 28), "Свій акцент", "cac", () => BeginInvoke(new Action(() => PickColor(false))));
-            Chip(g, new RectangleF(234, 124, 124, 28), "Прозорість " + (100 - S.Opacity) + "%", "op", () =>
+            Chip(g, new RectangleF(16, 124, 96, 28), L.T("Свій фон"), "cbg", () => BeginInvoke(new Action(() => PickColor(true))));
+            Chip(g, new RectangleF(118, 124, 110, 28), L.T("Свій акцент"), "cac", () => BeginInvoke(new Action(() => PickColor(false))));
+            Chip(g, new RectangleF(234, 124, 124, 28), L.T("Прозорість ") + (100 - S.Opacity) + "%", "op", () =>
             {
                 S.Opacity = S.Opacity <= 70 ? 100 : S.Opacity - 10; S.Save();
             });
             string[] sizes = { "88%", "100%", "115%" };
-            Chip(g, new RectangleF(364, 124, 120, 28), "Масштаб " + sizes[S.SizeMode], "sz", () =>
+            Chip(g, new RectangleF(364, 124, 120, 28), L.T("Масштаб ") + sizes[S.SizeMode], "sz", () =>
             {
                 S.SizeMode = (S.SizeMode + 1) % 3; S.Save(); UpdateScale(); if (overlay.Visible) overlay.Hide();
             });
 
             float y0 = 162;
-            Toggle(g, 20, y0, 226, "Секунди на годиннику", S.Seconds, "t1", () => { S.Seconds = !S.Seconds; S.Save(); });
-            Toggle(g, 20, y0 + 26, 226, "Персонаж «Очі»", S.Eyes, "t2", () => { S.Eyes = !S.Eyes; S.Save(); });
-            Toggle(g, 20, y0 + 52, 226, "Погода в пілюлі", S.WeatherInPill, "t3", () => { S.WeatherInPill = !S.WeatherInPill; S.Save(); });
-            Toggle(g, 20, y0 + 78, 226, "Форма «виріз» (як MacBook)", S.Notch, "t4", () => { S.Notch = !S.Notch; S.Save(); });
-            Toggle(g, 258, y0, 226, "Текст пісень", S.Lyrics, "t5", () => { S.Lyrics = !S.Lyrics; S.Save(); if (S.Lyrics) lyrics.Load(media.Info); });
-            Toggle(g, 258, y0 + 26, 226, "Рядок пісні в пілюлі", S.LyricsInPill, "t6", () => { S.LyricsInPill = !S.LyricsInPill; S.Save(); });
-            Toggle(g, 258, y0 + 52, 226, "Ховати в іграх і фільмах", S.HideFullscreen, "t7", () => { S.HideFullscreen = !S.HideFullscreen; S.Save(); });
-            Toggle(g, 258, y0 + 78, 226, "Відкривати кліком", S.ClickToOpen, "t8", () => { S.ClickToOpen = !S.ClickToOpen; S.Save(); });
+            Toggle(g, 20, y0, 226, L.T("Секунди на годиннику"), S.Seconds, "t1", () => { S.Seconds = !S.Seconds; S.Save(); });
+            Toggle(g, 20, y0 + 26, 226, L.T("Персонаж «Очі»"), S.Eyes, "t2", () => { S.Eyes = !S.Eyes; S.Save(); });
+            Toggle(g, 20, y0 + 52, 226, L.T("Погода в пілюлі"), S.WeatherInPill, "t3", () => { S.WeatherInPill = !S.WeatherInPill; S.Save(); });
+            Toggle(g, 20, y0 + 78, 226, L.T("Форма «виріз» (як MacBook)"), S.Notch, "t4", () => { S.Notch = !S.Notch; S.Save(); });
+            Toggle(g, 258, y0, 226, L.T("Текст пісень"), S.Lyrics, "t5", () => { S.Lyrics = !S.Lyrics; S.Save(); if (S.Lyrics) lyrics.Load(media.Info); });
+            Toggle(g, 258, y0 + 26, 226, L.T("Рядок пісні в пілюлі"), S.LyricsInPill, "t6", () => { S.LyricsInPill = !S.LyricsInPill; S.Save(); });
+            Toggle(g, 258, y0 + 52, 226, L.T("Ховати в іграх і фільмах"), S.HideFullscreen, "t7", () => { S.HideFullscreen = !S.HideFullscreen; S.Save(); });
+            Toggle(g, 258, y0 + 78, 226, L.T("Відкривати кліком"), S.ClickToOpen, "t8", () => { S.ClickToOpen = !S.ClickToOpen; S.Save(); });
 
-            Txt(g, "Місто погоди", fS, T.Sub, new RectangleF(20, 270, 96, 26), 0);
-            var cf = new RectangleF(116, 270, 224, 26);
+            // мова інтерфейсу: клік — наступна мова
+            var lc = new RectangleF(192, 270, 150, 26);
+            Fill(g, Hot("lang") ? A(T.Fg, T.Light ? 26 : 40) : T.Card, lc, 13);
+            Glyph(g, "", 12, T.Accent, lc.X + 16, lc.Y + 13);
+            Txt(g, L.Names[L.Cur], fS, T.Fg, new RectangleF(lc.X + 28, lc.Y, lc.Width - 34, lc.Height), 0);
+            Z(lc, "lang", () => SetLanguage((L.Cur + 1) % L.Codes.Length));
+
+            var cf = new RectangleF(16, 270, 168, 26);
             Fill(g, Theme.Mix(T.Bg1, T.Light ? Color.Black : Color.White, T.Light ? 0.05f : 0.09f), cf, 8);
             if (!(editingCity && overlay.Visible))
             {
-                Txt(g, cityStatus ?? S.City, fT, cityStatus != null ? T.Sub : T.Fg, new RectangleF(cf.X + 8, cf.Y, cf.Width - 34, cf.Height), 0);
+                Glyph(g, "", 11, T.Sub, cf.X + 13, cf.Y + 13);
+                Txt(g, cityStatus ?? S.City, fT, cityStatus != null ? T.Sub : T.Fg, new RectangleF(cf.X + 24, cf.Y, cf.Width - 46, cf.Height), 0);
                 Glyph(g, "", 11, T.Sub, cf.Right - 14, cf.Y + 13);
                 Z(cf, "city", () => { editingCity = true; cityStatus = null; });
             }
-            Toggle(g, 350, 271, 134, "Автозапуск", autoCache, "t9", () => { Settings.Autostart = !autoCache; autoCache = Settings.Autostart; BuildTrayMenu(); });
+            Toggle(g, 350, 271, 134, L.T("Автозапуск"), autoCache, "t9", () => { Settings.Autostart = !autoCache; autoCache = Settings.Autostart; BuildTrayMenu(); });
         }
     }
 }

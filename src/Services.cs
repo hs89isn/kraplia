@@ -165,7 +165,7 @@ namespace Kraplia
             var d0 = data;
             if (d0 != null && d0.Key == key) return;
             data = new Data { Key = key };
-            Status = "Шукаю текст…";
+            Status = L.T("Шукаю текст…");
             double dur = m.DurSec;
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -282,7 +282,7 @@ namespace Kraplia
             ThreadPool.QueueUserWorkItem(delegate
             {
                 try { Data = Fetch(lat, lon, city); Error = null; }
-                catch { Error = "Немає з'єднання"; LastFetch = DateTime.Now.AddMinutes(-17); }
+                catch { Error = L.T("Немає з'єднання"); LastFetch = DateTime.Now.AddMinutes(-17); }
                 busy = false;
             });
         }
@@ -290,7 +290,7 @@ namespace Kraplia
         /// Пошук міста за назвою. Повертає true і оновлює налаштування.
         public static bool Geocode(string name, Settings s)
         {
-            var j = Json.Parse(Json.Download("https://geocoding-api.open-meteo.com/v1/search?count=1&language=uk&name=" + Uri.EscapeDataString(name)));
+            var j = Json.Parse(Json.Download("https://geocoding-api.open-meteo.com/v1/search?count=1&language=" + L.Code + "&name=" + Uri.EscapeDataString(name)));
             var r = Json.Get(j, "results", 0);
             if (r == null) return false;
             s.Lat = Json.Num(Json.Get(r, "latitude"));
@@ -328,7 +328,7 @@ namespace Kraplia
                     string t = (string)ht[i];
                     w.Hours.Add(new Hour
                     {
-                        Time = i == start ? "Зараз" : t.Substring(11, 5),
+                        Time = i == start ? L.T("Зараз") : t.Substring(11, 5),
                         Temp = Json.Num(Json.Get(j, "hourly", "temperature_2m", i)),
                         Code = (int)Json.Num(Json.Get(j, "hourly", "weather_code", i)),
                         Day = Json.Num(Json.Get(j, "hourly", "is_day", i), 1) > 0
@@ -344,7 +344,7 @@ namespace Kraplia
                     DateTime.TryParseExact((string)dt[i], "yyyy-MM-dd", ci, DateTimeStyles.None, out d);
                     w.Days.Add(new Day
                     {
-                        Name = i == 0 ? "Сьогодні" : i == 1 ? "Завтра" : Cap(d.ToString("dddd", Uk)),
+                        Name = i == 0 ? L.T("Сьогодні") : i == 1 ? L.T("Завтра") : Cap(d.ToString("dddd", L.Culture)),
                         Code = (int)Json.Num(Json.Get(j, "daily", "weather_code", i)),
                         Max = Json.Num(Json.Get(j, "daily", "temperature_2m_max", i)),
                         Min = Json.Num(Json.Get(j, "daily", "temperature_2m_min", i))
@@ -361,24 +361,24 @@ namespace Kraplia
 
         public static string Describe(int c)
         {
-            if (c == 0) return "Ясно";
-            if (c == 1) return "Переважно ясно";
-            if (c == 2) return "Мінлива хмарність";
-            if (c == 3) return "Хмарно";
-            if (c == 45 || c == 48) return "Туман";
-            if (c >= 51 && c <= 57) return "Мряка";
-            if (c >= 61 && c <= 65) return "Дощ";
-            if (c == 66 || c == 67) return "Крижаний дощ";
-            if (c >= 71 && c <= 77) return "Сніг";
-            if (c >= 80 && c <= 82) return "Злива";
-            if (c == 85 || c == 86) return "Снігопад";
-            if (c >= 95) return "Гроза";
+            if (c == 0) return L.T("Ясно");
+            if (c == 1) return L.T("Переважно ясно");
+            if (c == 2) return L.T("Мінлива хмарність");
+            if (c == 3) return L.T("Хмарно");
+            if (c == 45 || c == 48) return L.T("Туман");
+            if (c >= 51 && c <= 57) return L.T("Мряка");
+            if (c >= 61 && c <= 65) return L.T("Дощ");
+            if (c == 66 || c == 67) return L.T("Крижаний дощ");
+            if (c >= 71 && c <= 77) return L.T("Сніг");
+            if (c >= 80 && c <= 82) return L.T("Злива");
+            if (c == 85 || c == 86) return L.T("Снігопад");
+            if (c >= 95) return L.T("Гроза");
             return "—";
         }
 
         public static string WindName(double deg)
         {
-            string[] n = { "Пн", "ПнСх", "Сх", "ПдСх", "Пд", "ПдЗх", "Зх", "ПнЗх" };
+            string[] n = { L.T("Пн"), L.T("ПнСх"), L.T("Сх"), L.T("ПдСх"), L.T("Пд"), L.T("ПдЗх"), L.T("Зх"), L.T("ПнЗх") };
             return n[(int)Math.Round(((deg % 360) + 360) % 360 / 45.0) % 8];
         }
     }
@@ -518,8 +518,8 @@ namespace Kraplia
 
         public static string Speed(float bps)
         {
-            if (bps > 1048576) return (bps / 1048576).ToString("0.0") + " МБ/с";
-            return (bps / 1024).ToString("0") + " КБ/с";
+            if (bps > 1048576) return (bps / 1048576).ToString("0.0") + L.T(" МБ/с");
+            return (bps / 1024).ToString("0") + L.T(" КБ/с");
         }
     }
 }

@@ -1,83 +1,137 @@
-# Крапля — «острів» угорі екрана для Windows
+# Kraplia — a Dynamic Island for Windows and Linux
 
-Маленька «пілюля» вгорі екрана в стилі Dynamic Island. Наведіть на неї курсор, і вона «перетече» в панель із музикою, погодою, буфером обміну, нотатками, таймером і системними даними.
+**English** · [Українська](README.uk.md)
 
-![Пілюля](docs/pill.png)
+A small pill at the top of your screen, inspired by Dynamic Island. Hover over it and it flows into a panel with music, weather, clipboard history, notes, a timer and system stats.
 
-![Головна](docs/home.png)
+The interface is available in **7 languages**: English, Українська, Русский, Français, Deutsch, Español, Polski.
 
-## Можливості
+![Pill](docs/en/pill.png)
 
-**Пілюля (згорнутий стан)**
-- годинник, погода і персонаж «Очі», який стежить за курсором і кліпає;
-- коли грає музика: обкладинка, еквалайзер і **рядок пісні в такт**;
-- «живі активності»: гучність, зміна розкладки (UK/EN), Caps Lock, «Скопійовано», нова пісня, зарядка та низький заряд батареї;
-- таймер і секундомір цокають прямо в пілюлі; коли час вийшов, лунає сигнал;
-- коліщатко миші над пілюлею змінює гучність, середня кнопка ставить музику на паузу.
+![Home](docs/en/home.png)
 
-**Панель (розгорнутий стан)**
+## Features
+
+**The pill (collapsed)**
+- a clock, the weather and an “Eyes” character that follows your cursor and blinks;
+- when music plays: cover art, an equalizer and the **current lyric line, in sync**;
+- “live activities”: volume, keyboard layout (e.g. UK/EN), Caps Lock, “Copied”, new song, charging and low battery;
+- the timer and stopwatch tick right in the pill, with a sound when time is up;
+- scroll over the pill to change the volume; middle-click pauses the music.
+
+**The panel (expanded)**
 
 | | |
 |---|---|
-| **Головна**: музика з будь-якого плеєра (Spotify, YouTube у браузері, AIMP, Apple Music…): обкладинка, перемотування, текст пісні; годинник, погода, гучність, ЦП/ОЗП/батарея | ![](docs/home.png) |
-| **Погода** плитками: вітер із компасом, вологість, тиск у мм рт. ст., схід і захід сонця, прогноз на години й дні | ![](docs/weather.png) |
-| **Буфер обміну**: історія останніх 30 текстів; клік копіює знову, правий клік видаляє | ![](docs/clipboard.png) |
-| **Нотатки**: зберігаються автоматично | ![](docs/notes.png) |
-| **Таймер і секундомір** зі швидкими пресетами | ![](docs/timer.png) |
-| **Система**: процесор, пам'ять, диск, швидкість мережі; швидкі дії: знімок і запис екрана, Wi‑Fi, Bluetooth, мікшер, калькулятор, диспетчер, блокування | ![](docs/system.png) |
-| **Вигляд**: 9 тем + своя (будь-який колір фону й акценту), прозорість, масштаб, форма «виріз» як на MacBook | ![](docs/look.png) |
+| **Home**: music from any player (Spotify, YouTube in a browser, AIMP, Apple Music…) with cover art, seeking and lyrics; clock, weather, volume, CPU/RAM/battery | ![](docs/en/home.png) |
+| **Weather** tiles: wind with a compass, humidity, pressure, sunrise and sunset, hourly and daily forecast | ![](docs/en/weather.png) |
+| **Clipboard**: history of the last 30 texts; click to copy again, right-click to delete | ![](docs/en/clipboard.png) |
+| **Notes**: saved automatically | ![](docs/en/notes.png) |
+| **Timer and stopwatch** with quick presets | ![](docs/en/timer.png) |
+| **System**: CPU, memory, disk, network speed; quick actions: screenshot and screen recording, Wi‑Fi, Bluetooth, mixer, calculator, Task Manager, lock | ![](docs/en/system.png) |
+| **Appearance**: 9 themes plus your own (any background and accent color), transparency, scale, a MacBook-style notch shape, weather city, interface language | ![](docs/en/look.png) |
 
-### Теми
+### Themes
 
-| Неон | Скло (напівпрозора) | Світла | Захід |
+| Neon | Glass (translucent) | Light | Sunset |
 |---|---|---|---|
-| ![](docs/theme-neon.png) | ![](docs/theme-glass.png) | ![](docs/theme-light.png) | ![](docs/theme-sunset.png) |
+| ![](docs/en/theme-neon.png) | ![](docs/en/theme-glass.png) | ![](docs/en/theme-light.png) | ![](docs/en/theme-sunset.png) |
 
-## Гарячі клавіші
+## Setup
 
-| Клавіші | Дія |
+On first launch a short wizard asks for the language, then where to install the app, which shortcuts to create, whether to start with Windows, the theme and your weather city. You can change all of it later in the **Appearance** tab or in the tray menu.
+
+| 1. Language | 2. Install |
 |---|---|
-| `Ctrl + Alt + T` | наступна тема |
-| `Ctrl + Alt + I` | сховати або показати острів |
-| `Ctrl + Alt + Space` | відкрити або закрити панель |
+| ![](docs/setup-lang.png) | ![](docs/en/setup.png) |
 
-Значок у треї (біля годинника Windows) має меню: теми, автозапуск, папка налаштувань, вихід.
+“Run without installing” starts the island right away and leaves the file where it is.
 
-## Мало пам'яті
+## Windows
 
-- Без Electron, браузера чи важких фреймворків: острів малюється вручну через шар Windows із прозорістю.
-- Зазвичай займає **~20 МБ ОЗП** і **~0,3% одного ядра процесора** в простої. Коли острів згорнутий, програма віддає невикористану пам'ять системі.
-- У повноекранних іграх і фільмах острів ховається сам.
+1. Download `Kraplia.exe` from **Releases** and run it.
+2. Follow the wizard. By default the app goes to `%LOCALAPPDATA%\Programs\Kraplia`, so no administrator rights are needed.
 
-## Встановлення
+Works on Windows 10 and 11 (needs .NET Framework 4.8, which is already part of Windows).
 
-1. Завантажте `Kraplia.exe` зі сторінки **Releases** і запустіть його. Встановлювати нічого не потрібно.
-2. Щоб острів запускався разом із Windows: **Вигляд → Автозапуск** або меню в треї.
+### Hotkeys
 
-Працює на Windows 10 і 11 (потрібен .NET Framework 4.8, він уже є в системі).
+| Keys | Action |
+|---|---|
+| `Ctrl + Alt + T` | next theme |
+| `Ctrl + Alt + I` | hide or show the island |
+| `Ctrl + Alt + Space` | open or close the panel |
 
-### Якщо антивірус блокує завантаження
+The tray icon (next to the Windows clock) has a menu with themes, interface language, autostart, the settings folder and Quit.
 
-Norton, Avast та інші антивіруси можуть блокувати `Kraplia.exe`: файл новий, ще мало хто його скачував, і в нього немає платного цифрового підпису. Вірусу там немає, а весь код відкритий у цьому репозиторії. Найпростіше зібрати програму самому, це хвилина:
+### Light on memory
 
-1. **Code → Download ZIP** (або `git clone https://github.com/hs89isn/kraplia`), потім розпакуйте архів.
-2. Запустіть `build.bat`.
-3. Відкрийте `bin\Kraplia.exe`.
+- No Electron, browser or heavy frameworks: the island is drawn by hand on a transparent layered window.
+- It usually uses **~20 MB of RAM** and **~0.3% of one CPU core** when idle. When collapsed it hands unused memory back to the system.
+- It hides itself in fullscreen games and movies.
 
-Інший варіант — додати файл у винятки антивірусу (у Norton: **Безпека → Історія → знайти Kraplia.exe → Відновити й виключити**).
+### If your antivirus blocks the download
 
-## Збірка з коду
+Norton, Avast and other antivirus programs may block `Kraplia.exe`. The file is new, few people have downloaded it yet, and it has no paid code-signing certificate. The setup wizard also copies itself to another folder and can add itself to autostart, which some antivirus programs treat as suspicious. There is no virus, and all the code is open in this repository. The easiest fix is to build the app yourself, which takes a minute:
 
-Нічого встановлювати не потрібно, бо компілятор C# уже є в Windows:
+1. **Code → Download ZIP** (or `git clone https://github.com/hs89isn/kraplia`) and unpack it.
+2. Run `build.bat`.
+3. Open `bin\Kraplia.exe`.
+
+You can also add the file to your antivirus exclusions. In Norton: **Security → History**, choose **Quarantine**, select Kraplia.exe, then **Options → Restore & exclude this file**.
+
+### Building from source
+
+Nothing to install, because the C# compiler already ships with Windows:
 
 ```bat
 build.bat
 ```
 
-Готовий файл з'явиться в `bin\Kraplia.exe`.
+The app appears in `bin\Kraplia.exe`.
 
-## Дані та приватність
+## Linux
 
-- Налаштування й нотатки зберігаються локально в `%APPDATA%\Kraplia`.
-- Історія буфера обміну зберігається лише в пам'яті й зникає після закриття програми.
-- Погода береться з [open-meteo.com](https://open-meteo.com), тексти пісень з [lrclib.net](https://lrclib.net). Обидва сервіси безкоштовні й не потребують ключів. На lrclib.net надсилаються лише назва пісні й виконавець.
+The [`linux`](linux) folder contains a separate version written in Python + GTK 3. It has the same tabs, themes, languages and setup wizard.
+
+```sh
+cd linux
+sh install.sh
+```
+
+`install.sh` checks for the dependencies and prints the install command for your distribution (apt, dnf, pacman or zypper), for example on Ubuntu/Debian:
+
+```sh
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0
+# optional: global hotkeys and a tray icon
+sudo apt install gir1.2-keybinder-3.0 gir1.2-ayatanaappindicator3-0.1
+```
+
+Then the wizard opens. It copies the app to `~/.local/share/kraplia` by default, adds it to the app menu and to autostart (`~/.config/autostart`).
+
+How the Linux version works:
+- music comes from any MPRIS player (Spotify, Firefox, Chromium, VLC, Rhythmbox, mpv…);
+- volume uses `wpctl` (PipeWire) or `pactl` (PulseAudio);
+- system stats come from `/proc` and `/sys`;
+- settings and notes are stored in `~/.config/kraplia`;
+- right-click the island for the menu (themes, language, autostart, setup, quit).
+
+Limitations:
+- It runs on X11. On Wayland it runs through XWayland, which GNOME, KDE and others include.
+- Global hotkeys need Keybinder, and the tray icon needs AppIndicator. Without them, use the right-click menu.
+- No keyboard-layout indicator, custom colors or transparency slider yet.
+- **The Linux version is new and has not been tested on a real Linux desktop yet.** Please open an issue if something doesn't work.
+
+## Translations
+
+All strings live in one table in [`src/Lang.cs`](src/Lang.cs): each line is the Ukrainian text followed by its English, Russian, French, German, Spanish and Polish versions. The Linux version reads the same table from `linux/lang.json`; regenerate it after editing with:
+
+```sh
+python tools/gen_lang.py
+```
+
+## Data and privacy
+
+- Settings and notes are stored locally: `%APPDATA%\Kraplia` on Windows, `~/.config/kraplia` on Linux.
+- Clipboard history is kept in memory only and disappears when you quit.
+- Weather comes from [open-meteo.com](https://open-meteo.com) and lyrics from [lrclib.net](https://lrclib.net). Both are free and need no API keys. Only the song title and artist are sent to lrclib.net.

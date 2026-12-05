@@ -1,23 +1,40 @@
 using System;
+using System.Diagnostics;
 using System.Net;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Крапля — острів для Windows")]
+[assembly: AssemblyTitle("Kraplia")]
+[assembly: AssemblyDescription("Kraplia — Dynamic Island-style widget for Windows")]
 [assembly: AssemblyProduct("Kraplia")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace Kraplia
 {
     static class Program
     {
+        // Параметри запуску:
+        //   --setup          показати майстер встановлення ще раз
+        //   --open N         одразу відкрити вкладку N (0..6)
+        //   --shots DIR      намалювати всі вкладки й теми в PNG (для README)
+        //   --lang CODE      мова для --shots (uk, en, ru, fr, de, es, pl)
         [STAThread]
         static void Main(string[] args)
         {
-            int open = -1; // --open N : одразу відкрити вкладку N (0..6)
-            for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "--open") int.TryParse(args[i + 1], out open);
+            int open = -1; string shots = null, lang = null, wizShots = null; bool setup = false;
+            for (int i = 0; i < args.Length; i++)
+            {
+                string next = i + 1 < args.Length ? args[i + 1] : null;
+                if (args[i] == "--open" && next != null) int.TryParse(next, out open);
+                if (args[i] == "--shots") shots = next;
+                if (args[i] == "--wizard-shots") wizShots = next;
+                if (args[i] == "--lang") lang = next;
+                if (args[i] == "--setup") setup = true;
+            }
+
+            string relaunch = null;
             bool first;
             using (var mutex = new Mutex(true, "Kraplia.Island.SingleInstance", out first))
             {
@@ -27,10 +44,23 @@ namespace Kraplia
                 catch { ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; }
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
-                for (int i = 0; i + 1 < args.Length; i++)
-                    if (args[i] == "--shots") { new Island().Shots(args[i + 1]); return; }
-                Application.Run(new Island(open));
+
+                if (shots != null) { new Island(-1, lang).Shots(shots); return; }
+                if (wizShots != null) { SetupWizard.Shots(wizShots, lang ?? "uk"); return; }
+
+                var s = Settings.Load();
+                if (setup || s.Lang == "")
+                {
+                    L.Set(L.SystemCode());
+                    var w = new SetupWizard(s);
+                    Application.Run(w);
+                    if (!w.Done) return;
+                    relaunch = w.LaunchPath;
+                }
+                if (relaunch == null) Application.Run(new Island(open));
             }
+            // встановили в іншу папку — запускаємо вже звідти (після звільнення м'ютекса)
+            if (relaunch != null) { try { Process.Start(relaunch); } catch { } }
         }
     }
 }

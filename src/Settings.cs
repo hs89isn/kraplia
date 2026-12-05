@@ -67,6 +67,7 @@ namespace Kraplia
     /// Налаштування зберігаються простим текстом у %APPDATA%\Kraplia\settings.ini
     class Settings
     {
+        public string Lang = "";           // порожньо = перший запуск (покажемо майстер)
         public int Theme = 0;              // індекс пресету, або -1 = своя тема
         public int CustomBg = Color.FromArgb(255, 16, 16, 20).ToArgb();
         public int CustomAccent = Color.FromArgb(255, 10, 132, 255).ToArgb();
@@ -154,18 +155,20 @@ namespace Kraplia
                 try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("Kraplia") != null; }
                 catch { return false; }
             }
-            set
+            set { SetAutostart(value, System.Windows.Forms.Application.ExecutablePath); }
+        }
+
+        public static void SetAutostart(bool on, string exePath)
+        {
+            try
             {
-                try
+                using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true))
                 {
-                    using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true))
-                    {
-                        if (value) k.SetValue("Kraplia", "\"" + System.Windows.Forms.Application.ExecutablePath + "\"");
-                        else k.DeleteValue("Kraplia", false);
-                    }
+                    if (on) k.SetValue("Kraplia", "\"" + exePath + "\"");
+                    else k.DeleteValue("Kraplia", false);
                 }
-                catch { }
             }
+            catch { }
         }
     }
 }

@@ -91,8 +91,9 @@ namespace Kraplia
         Graphics mg; Bitmap mgBmp;
         readonly System.Random rnd = new System.Random();
 
-        public Island(int openTab = -1)
+        public Island(int openTab = -1, string langOverride = null)
         {
+            L.Set(langOverride ?? (S.Lang.Length > 0 ? S.Lang : L.SystemCode()));
             if (openTab >= 0 && openTab < 7) { tab = openTab; expanded = true; pinned = true; }
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
@@ -241,7 +242,7 @@ namespace Kraplia
             catch { }
 
             int caps = Native.GetKeyState(0x14) & 1;
-            if (lastCaps >= 0 && caps != lastCaps) Activity("", caps == 1 ? "Caps Lock увімкнено" : "Caps Lock вимкнено", null, -1, T.Accent, 1200);
+            if (lastCaps >= 0 && caps != lastCaps) Activity("", caps == 1 ? L.T("Caps Lock увімкнено") : L.T("Caps Lock вимкнено"), null, -1, T.Accent, 1200);
             lastCaps = caps;
 
             // таймер
@@ -286,10 +287,10 @@ namespace Kraplia
                 int pct = (int)Math.Round(ps.BatteryLifePercent * 100);
                 if (lastPower != PowerLineStatus.Unknown && ps.PowerLineStatus != lastPower)
                     Activity(ps.PowerLineStatus == PowerLineStatus.Online ? "" : "",
-                        ps.PowerLineStatus == PowerLineStatus.Online ? "Заряджання" : "Від батареї", pct + "%", ps.BatteryLifePercent,
+                        ps.PowerLineStatus == PowerLineStatus.Online ? L.T("Заряджання") : L.T("Від батареї"), pct + "%", ps.BatteryLifePercent,
                         ps.PowerLineStatus == PowerLineStatus.Online ? Theme.Hex("#30D158") : T.Accent, 2200);
                 if (pct <= 15 && ps.PowerLineStatus != PowerLineStatus.Online && !lowBatteryShown)
-                { lowBatteryShown = true; Activity("", "Низький заряд", pct + "%", ps.BatteryLifePercent, Theme.Hex("#FF453A"), 4000); }
+                { lowBatteryShown = true; Activity("", L.T("Низький заряд"), pct + "%", ps.BatteryLifePercent, Theme.Hex("#FF453A"), 4000); }
                 if (pct > 20) lowBatteryShown = false;
                 lastPower = ps.PowerLineStatus;
             }
@@ -384,7 +385,7 @@ namespace Kraplia
         void ShowVolume(float v, bool mute)
         {
             string ic = mute ? "" : v < 0.01 ? "" : v < 0.34 ? "" : v < 0.67 ? "" : "";
-            Activity(ic, "Гучність", mute ? "вимк." : ((int)Math.Round(v * 100)) + "%", mute ? 0 : v, T.Accent, 1400);
+            Activity(ic, L.T("Гучність"), mute ? L.T("вимк.") : ((int)Math.Round(v * 100)) + "%", mute ? 0 : v, T.Accent, 1400);
         }
 
         void OnTrack(MediaInfo m)
@@ -413,16 +414,16 @@ namespace Kraplia
                         clips.RemoveAll(c => c.Text == t);
                         clips.Insert(0, new Clip { Text = t, At = DateTime.Now });
                         if (clips.Count > 30) clips.RemoveAt(clips.Count - 1);
-                        if (!expanded) Activity("", "Скопійовано", Short(t, 26), -1, T.Accent, 1300);
+                        if (!expanded) Activity("", L.T("Скопійовано"), Short(t, 26), -1, T.Accent, 1300);
                     }
                     else if (Clipboard.ContainsImage() || Clipboard.ContainsData(DataFormats.Bitmap))
                     {
-                        if (!expanded) Activity("", "Скопійовано зображення", null, -1, T.Accent, 1300);
+                        if (!expanded) Activity("", L.T("Скопійовано зображення"), null, -1, T.Accent, 1300);
                     }
                     else if (Clipboard.ContainsFileDropList())
                     {
                         int n = Clipboard.GetFileDropList().Count;
-                        if (!expanded) Activity("", "Скопійовано файлів: " + n, null, -1, T.Accent, 1300);
+                        if (!expanded) Activity("", L.T("Скопійовано файлів: ") + n, null, -1, T.Accent, 1300);
                     }
                     return;
                 }
@@ -501,7 +502,7 @@ namespace Kraplia
             bool want = expanded && p > 0.97f && Math.Abs(cw - EXP_W) < 1 && (tab == 3 || (tab == 6 && editingCity));
             if (want)
             {
-                RectangleF r = tab == 3 ? new RectangleF(26, 92, 448, 200) : new RectangleF(121, 271, 190, 24);
+                RectangleF r = tab == 3 ? new RectangleF(26, 92, 448, 200) : new RectangleF(41, 271, 120, 24);
                 int x = (int)(winX + (PAD + r.X) * scale), y = (int)(winY + (TopGap + r.Y) * scale);
                 int w = (int)(r.Width * scale), h = (int)(r.Height * scale);
                 if (!overlay.Visible)
@@ -525,7 +526,7 @@ namespace Kraplia
             overlay.Hide();
             name = (name ?? "").Trim();
             if (name.Length == 0) return;
-            cityStatus = "Шукаю…";
+            cityStatus = L.T("Шукаю…");
             ThreadPool.QueueUserWorkItem(delegate
             {
                 bool ok = false;
@@ -534,7 +535,7 @@ namespace Kraplia
                 {
                     BeginInvoke(new Action(() =>
                     {
-                        cityStatus = ok ? null : "Місто не знайдено";
+                        cityStatus = ok ? null : L.T("Місто не знайдено");
                         if (ok) { S.Save(); weather.Data = null; weather.Refresh(S); }
                     }));
                 }
@@ -621,11 +622,22 @@ namespace Kraplia
             BuildTrayMenu();
         }
 
+        void SetLanguage(int i)
+        {
+            S.Lang = L.Codes[i];
+            L.Set(S.Lang);
+            S.Save();
+            if (tray != null) tray.Text = L.T("Крапля — острів для Windows");
+            BuildTrayMenu();
+            if (overlay.Visible) { editingCity = false; overlay.Hide(); }
+            weather.Refresh(S); // назви днів тижня
+        }
+
         void CycleTheme()
         {
             S.Theme = (S.Theme + 1) % Theme.Presets.Length;
             ApplyTheme();
-            Activity("", "Тема: " + T.Name, null, -1, T.Accent, 1300);
+            Activity("", L.T("Тема: ") + L.T(T.Name), null, -1, T.Accent, 1300);
         }
 
         void PickColor(bool background)
@@ -656,7 +668,7 @@ namespace Kraplia
         void SetupTray()
         {
             tray = new NotifyIcon();
-            tray.Text = "Крапля — острів для Windows";
+            tray.Text = L.T("Крапля — острів для Windows");
             tray.Icon = MakeTrayIcon();
             tray.Visible = true;
             tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) { userHidden = false; Expand(); pinned = true; } };
@@ -668,23 +680,32 @@ namespace Kraplia
             if (tray == null) return;
             var old = tray.ContextMenu;
             var menu = new ContextMenu();
-            menu.MenuItems.Add("Відкрити острів", delegate { userHidden = false; Expand(); pinned = true; });
-            menu.MenuItems.Add(userHidden ? "Показати острів" : "Сховати острів  (Ctrl+Alt+I)", delegate { ToggleHidden(); BuildTrayMenu(); });
-            var themes = new MenuItem("Тема  (Ctrl+Alt+T)");
+            menu.MenuItems.Add(L.T("Відкрити острів"), delegate { userHidden = false; Expand(); pinned = true; });
+            menu.MenuItems.Add(userHidden ? L.T("Показати острів") : L.T("Сховати острів  (Ctrl+Alt+I)"), delegate { ToggleHidden(); BuildTrayMenu(); });
+            var themes = new MenuItem(L.T("Тема  (Ctrl+Alt+T)"));
             for (int i = 0; i < Theme.Presets.Length; i++)
             {
                 int k = i;
-                var mi = new MenuItem(Theme.Presets[i].Name, delegate { S.Theme = k; ApplyTheme(); });
+                var mi = new MenuItem(L.T(Theme.Presets[i].Name), delegate { S.Theme = k; ApplyTheme(); });
                 mi.RadioCheck = true; mi.Checked = S.Theme == i;
                 themes.MenuItems.Add(mi);
             }
             menu.MenuItems.Add(themes);
-            var auto = new MenuItem("Запускати разом з Windows", delegate { Settings.Autostart = !Settings.Autostart; autoCache = Settings.Autostart; BuildTrayMenu(); });
+            var langs = new MenuItem(L.T("Мова інтерфейсу") + "  /  Language");
+            for (int i = 0; i < L.Codes.Length; i++)
+            {
+                int k = i;
+                var mi = new MenuItem(L.Names[i], delegate { SetLanguage(k); });
+                mi.RadioCheck = true; mi.Checked = L.Cur == i;
+                langs.MenuItems.Add(mi);
+            }
+            menu.MenuItems.Add(langs);
+            var auto = new MenuItem(L.T("Запускати разом з Windows"), delegate { Settings.Autostart = !Settings.Autostart; autoCache = Settings.Autostart; BuildTrayMenu(); });
             auto.Checked = Settings.Autostart;
             menu.MenuItems.Add(auto);
-            menu.MenuItems.Add("Папка з налаштуваннями", delegate { try { Process.Start(Settings.Dir); } catch { } });
+            menu.MenuItems.Add(L.T("Папка з налаштуваннями"), delegate { try { Process.Start(Settings.Dir); } catch { } });
             menu.MenuItems.Add("-");
-            menu.MenuItems.Add("Вийти", delegate { ExitApp(); });
+            menu.MenuItems.Add(L.T("Вийти"), delegate { ExitApp(); });
             tray.ContextMenu = menu;
             if (old != null) old.Dispose();
         }
@@ -805,10 +826,12 @@ namespace Kraplia
             if (clips.Count == 0)
             {
                 clips.Add(new Clip { Text = "https://github.com/", At = DateTime.Now.AddMinutes(-2) });
-                clips.Add(new Clip { Text = "Зустріч о 15:00 у кав'ярні на Подолі", At = DateTime.Now.AddMinutes(-14) });
+                clips.Add(new Clip { Text = L.Cur == 0 ? "Зустріч о 15:00 у кав'ярні на Подолі" : "Meeting at 3 pm at the coffee shop", At = DateTime.Now.AddMinutes(-14) });
                 clips.Add(new Clip { Text = "npm run build && npm run deploy", At = DateTime.Now.AddHours(-1) });
             }
-            if (notes.Length == 0) notes = "Купити: молоко, хліб, каву\nПодзвонити мамі ☎\nДоробити презентацію до п'ятниці";
+            if (notes.Length == 0) notes = L.Cur == 0 ? "Купити: молоко, хліб, каву\nПодзвонити мамі ☎\nДоробити презентацію до п'ятниці"
+                                                      : "Buy: milk, bread, coffee\nCall mom ☎\nFinish the slides by Friday";
+            if (L.Cur != 0 && S.City == "Київ") S.City = "Kyiv";  // лише для знімків, не зберігається
             int saveTheme = S.Theme;
             for (int t = 0; t < 7; t++) Shot(Path.Combine(dir, "tab" + t + ".png"), true, t);
             Shot(Path.Combine(dir, "pill.png"), false, 0);
