@@ -38,6 +38,8 @@ namespace Kraplia
 
         /// Повідомлення для острова: «скопійовано», «збережено…».
         public Action<string> Done;
+        public string Hint;                 // свій підказ замість стандартного
+        public Action<Bitmap> Pick;         // режим «лише вибрати область» (текст з екрана)
 
         public SnipForm(bool fullScreen)
         {
@@ -141,6 +143,14 @@ namespace Kraplia
             {
                 selecting = false;
                 hasSel = sel.Width >= 6 && sel.Height >= 6;
+                if (hasSel && Pick != null)
+                {
+                    var crop = shot.Clone(sel, PixelFormat.Format32bppArgb);
+                    var pick = Pick; Pick = null;
+                    Close();
+                    pick(crop);
+                    return;
+                }
                 Invalidate();
                 return;
             }
@@ -262,7 +272,7 @@ namespace Kraplia
             g.SmoothingMode = SmoothingMode.AntiAlias;
             if (!hasSel && !selecting)
             {
-                string hint = L.T("Виділіть область для знімка · Esc — вийти");
+                string hint = Hint ?? L.T("Виділіть область для знімка · Esc — вийти");
                 var sz = g.MeasureString(hint, fUi);
                 var scr = Screen.PrimaryScreen.Bounds;
                 var vs = SystemInformation.VirtualScreen;

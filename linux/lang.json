@@ -151,6 +151,14 @@
 "Claude Code ya está conectado",
 "Claude Code jest już połączony"
 ],
+"Claude не відповів на цей запит. Спробуйте сформулювати інакше.": [
+"Claude declined this request. Try rephrasing it.",
+"Claude не ответил на этот запрос. Попробуйте сформулировать иначе.",
+"Claude n'a pas répondu à cette demande. Essayez de la reformuler.",
+"Claude hat diese Anfrage abgelehnt. Formulieren Sie sie anders.",
+"Claude no respondió a esta solicitud. Prueba a reformularla.",
+"Claude nie odpowiedział na to zapytanie. Spróbuj sformułować je inaczej."
+],
 "Claude потребує вашої уваги": [
 "Claude needs your attention",
 "Claude нужно ваше внимание",
@@ -158,6 +166,14 @@
 "Claude braucht deine Aufmerksamkeit",
 "Claude necesita tu atención",
 "Claude potrzebuje Twojej uwagi"
+],
+"Ctrl + Alt + T перемикає теми по колу": [
+"Ctrl + Alt + T cycles through themes",
+"Ctrl + Alt + T переключает темы по кругу",
+"Ctrl + Alt + T fait défiler les thèmes",
+"Ctrl + Alt + T wechselt die Designs",
+"Ctrl + Alt + T alterna los temas",
+"Ctrl + Alt + T przełącza motywy po kolei"
 ],
 "Ctrl+Alt+T — наступна тема": [
 "Ctrl+Alt+T — next theme",
@@ -199,6 +215,22 @@
 "FPS: no se pudo iniciar el contador",
 "FPS: nie udało się uruchomić licznika"
 ],
+"Ігри": [
+"Games",
+"Игры",
+"Jeux",
+"Spiele",
+"Juegos",
+"Gry"
+],
+"Ігровий режим": [
+"Game mode",
+"Игровой режим",
+"Mode jeu",
+"Spielmodus",
+"Modo juego",
+"Tryb gry"
+],
 "Ігровий режим (FPS)": [
 "Game mode (FPS)",
 "Игровой режим (FPS)",
@@ -207,6 +239,30 @@
 "Modo juego (FPS)",
 "Tryb gry (FPS)"
 ],
+"Історія буфера": [
+"Clipboard history",
+"История буфера",
+"Historique du presse-papiers",
+"Zwischenablage-Verlauf",
+"Historial del portapapeles",
+"Historia schowka"
+],
+"Або текст — він одразу стане в буфер обміну комп'ютера": [
+"Or text: it goes straight to the computer's clipboard",
+"Или текст — он сразу попадёт в буфер обмена компьютера",
+"Ou du texte : il ira directement dans le presse-papiers de l'ordinateur",
+"Oder Text: er landet direkt in der Zwischenablage des Computers",
+"O texto: irá directo al portapapeles del equipo",
+"Albo tekst: trafi od razu do schowka komputera"
+],
+"Авто": [
+"Auto",
+"Авто",
+"Auto",
+"Auto",
+"Auto",
+"Auto"
+],
 "Автозапуск": [
 "Autostart",
 "Автозапуск",
@@ -214,6 +270,14 @@
 "Autostart",
 "Al iniciar",
 "Autostart"
+],
+"Б": [
+"B",
+"Б",
+"o",
+"B",
+"B",
+"B"
 ],
 "Батарея": [
 "Battery",
@@ -231,6 +295,22 @@
 "Sin título",
 "Bez tytułu"
 ],
+"Безкоштовний ключ: достатньо увійти в акаунт на сайті.": [
+"Free key: just sign in on the website.",
+"Бесплатный ключ: достаточно войти в аккаунт на сайте.",
+"Clé gratuite : il suffit de se connecter sur le site.",
+"Kostenloser Schlüssel: einfach auf der Website anmelden.",
+"Clave gratuita: basta con iniciar sesión en la web.",
+"Darmowy klucz: wystarczy zalogować się na stronie."
+],
+"Блоки головної": [
+"Home blocks",
+"Блоки главной",
+"Blocs de l'accueil",
+"Startseiten-Blöcke",
+"Bloques de inicio",
+"Bloki strony głównej"
+],
 "Будильник": [
 "Alarm",
 "Будильник",
@@ -247,6 +327,22 @@
 "Portapapeles",
 "Schowek"
 ],
+"Великий": [
+"Large",
+"Большой",
+"Grand",
+"Groß",
+"Grande",
+"Duży"
+],
+"Версія": [
+"Version",
+"Версия",
+"Version",
+"Version",
+"Versión",
+"Wersja"
+],
 "Весь екран": [
 "Full screen",
 "Весь экран",
@@ -254,6 +350,14 @@
 "Ganzer Bildschirm",
 "Pantalla completa",
 "Cały ekran"
+],
+"Вибрати фото чи файли": [
+"Choose photos or files",
+"Выбрать фото или файлы",
+"Choisir des photos ou des fichiers",
+"Fotos oder Dateien wählen",
+"Elegir fotos o archivos",
+"Wybierz zdjęcia lub pliki"
 ],
 "Вигляд": [
 "Appearance",
@@ -263,6 +367,14 @@
 "Apariencia",
 "Wygląd"
 ],
+"Видалити ключ": [
+"Remove key",
+"Удалить ключ",
+"Supprimer la clé",
+"Schlüssel entfernen",
+"Eliminar clave",
+"Usuń klucz"
+],
 "Виділіть область для знімка · Esc — вийти": [
 "Select an area to capture · Esc to exit",
 "Выделите область для снимка · Esc — выйти",
@@ -270,6 +382,22 @@
 "Bereich auswählen · Esc zum Beenden",
 "Selecciona un área · Esc para salir",
 "Zaznacz obszar · Esc, aby wyjść"
+],
+"Виділіть область з текстом · Esc — вийти": [
+"Select an area with text · Esc to exit",
+"Выделите область с текстом · Esc — выйти",
+"Sélectionnez une zone de texte · Échap pour quitter",
+"Bereich mit Text auswählen · Esc zum Beenden",
+"Selecciona un área con texto · Esc para salir",
+"Zaznacz obszar z tekstem · Esc — wyjście"
+],
+"Виділіть область — текст з неї опиниться в буфері обміну": [
+"Select an area and its text goes to the clipboard",
+"Выделите область — текст из неё окажется в буфере обмена",
+"Sélectionnez une zone, son texte ira dans le presse-papiers",
+"Bereich auswählen, sein Text landet in der Zwischenablage",
+"Selecciona un área y su texto irá al portapapeles",
+"Zaznacz obszar, a jego tekst trafi do schowka"
 ],
 "Вийти": [
 "Quit",
@@ -279,6 +407,22 @@
 "Salir",
 "Zakończ"
 ],
+"Вийти з Краплі": [
+"Quit Kraplia",
+"Выйти из Крапли",
+"Quitter Kraplia",
+"Kraplia beenden",
+"Salir de Kraplia",
+"Zamknij Kraplię"
+],
+"Вимкнено": [
+"Off",
+"Выключено",
+"Désactivé",
+"Aus",
+"Desactivado",
+"Wyłączone"
+],
 "Вимкнути": [
 "Turn off",
 "Выключить",
@@ -287,6 +431,14 @@
 "Desactivar",
 "Wyłącz"
 ],
+"Вкладка «ШІ» → «Чат». Додайте свій ключ API: для Gemini і Groq він безкоштовний. Ключ зберігається тільки на цьому комп'ютері, зашифрований.": [
+"AI tab → Chat. Add your API key: it's free for Gemini and Groq. The key is stored only on this computer, encrypted.",
+"Вкладка «ИИ» → «Чат». Добавьте свой ключ API: для Gemini и Groq он бесплатный. Ключ хранится только на этом компьютере, зашифрованным.",
+"Onglet IA → Chat. Ajoutez votre clé API : gratuite pour Gemini et Groq. La clé reste chiffrée sur cet ordinateur.",
+"KI-Tab → Chat. Fügen Sie Ihren API-Schlüssel hinzu: für Gemini und Groq kostenlos. Er bleibt verschlüsselt auf diesem Computer.",
+"Pestaña IA → Chat. Añade tu clave API: es gratis para Gemini y Groq. Se guarda cifrada solo en este equipo.",
+"Karta AI → Czat. Dodaj swój klucz API: dla Gemini i Groq jest darmowy. Klucz zostaje zaszyfrowany tylko na tym komputerze."
+],
 "Вліво": [
 "Move left",
 "Влево",
@@ -294,6 +446,14 @@
 "Nach links",
 "A la izquierda",
 "W lewo"
+],
+"Вмикає голосове введення Windows там, де стоїть курсор. Говоріть — текст з'являється сам": [
+"Starts Windows voice typing where the cursor is. Speak and the text appears",
+"Включает голосовой ввод Windows там, где стоит курсор. Говорите — текст появится сам",
+"Lance la saisie vocale de Windows là où se trouve le curseur. Parlez, le texte s'affiche",
+"Startet die Windows-Spracheingabe an der Cursorposition. Sprechen Sie, der Text erscheint",
+"Activa el dictado de Windows donde está el cursor. Habla y el texto aparece",
+"Włącza pisanie głosowe Windows tam, gdzie jest kursor. Mów, a tekst pojawi się sam"
 ],
 "Вологість": [
 "Humidity",
@@ -310,6 +470,22 @@
 "Nach rechts",
 "A la derecha",
 "W prawo"
+],
+"Вставити без форматування": [
+"Paste as plain text",
+"Вставить без форматирования",
+"Coller sans mise en forme",
+"Ohne Formatierung einfügen",
+"Pegar sin formato",
+"Wklej bez formatowania"
+],
+"Вставте ключ сюди": [
+"Paste the key here",
+"Вставьте ключ сюда",
+"Collez la clé ici",
+"Schlüssel hier einfügen",
+"Pega la clave aquí",
+"Wklej klucz tutaj"
 ],
 "Встановити": [
 "Install",
@@ -359,6 +535,14 @@
 "Widgets en el escritorio",
 "Widżety na pulpicie"
 ],
+"Відключити": [
+"Disconnect",
+"Отключить",
+"Déconnecter",
+"Trennen",
+"Desconectar",
+"Rozłącz"
+],
 "Відкривати кліком": [
 "Open on click",
 "Открывать кликом",
@@ -366,6 +550,14 @@
 "Per Klick öffnen",
 "Abrir con clic",
 "Otwieraj kliknięciem"
+],
+"Відкривати кліком, а не наведенням": [
+"Open on click, not on hover",
+"Открывать кликом, а не наведением",
+"Ouvrir au clic, pas au survol",
+"Per Klick statt beim Überfahren öffnen",
+"Abrir con clic, no al pasar el cursor",
+"Otwieraj kliknięciem, nie najechaniem"
 ],
 "Відкривається…": [
 "Opening…",
@@ -391,6 +583,14 @@
 "Abrir la isla",
 "Otwórz wyspę"
 ],
+"Відкрити папку": [
+"Open folder",
+"Открыть папку",
+"Ouvrir le dossier",
+"Ordner öffnen",
+"Abrir carpeta",
+"Otwórz folder"
+],
 "Відкрити у вікні": [
 "Open in a window",
 "Открыть в окне",
@@ -398,6 +598,14 @@
 "Im Fenster öffnen",
 "Abrir en ventana",
 "Otwórz w oknie"
+],
+"Відкрити чи закрити панель": [
+"Open or close the panel",
+"Открыть или закрыть панель",
+"Ouvrir ou fermer le panneau",
+"Bereich öffnen oder schließen",
+"Abrir o cerrar el panel",
+"Otwórz lub zamknij panel"
 ],
 "Відкрито під островом": [
 "Open under the island",
@@ -431,6 +639,14 @@
 "Viento",
 "Wiatr"
 ],
+"ГБ": [
+"GB",
+"ГБ",
+"Go",
+"GB",
+"GB",
+"GB"
+],
 "ГП": [
 "GPU",
 "ГП",
@@ -462,6 +678,14 @@
 "Die Startseite ist leer. Klicken Sie oben auf den Stift, um Blöcke hinzuzufügen.",
 "Inicio está vacío. Pulsa el lápiz de arriba para añadir bloques.",
 "Strona główna jest pusta. Kliknij ołówek u góry, aby dodać bloki."
+],
+"Голос у текст": [
+"Voice to text",
+"Голос в текст",
+"Voix en texte",
+"Sprache zu Text",
+"Voz a texto",
+"Głos na tekst"
 ],
 "Готово": [
 "Done",
@@ -527,6 +751,22 @@
 "El chat necesita Microsoft WebView2",
 "Czat wymaga Microsoft WebView2"
 ],
+"Додайте ключ ШІ: для Gemini і Groq він безкоштовний. Ключ зберігається тільки на цьому комп'ютері.": [
+"Add an AI key: it's free for Gemini and Groq. The key stays on this computer only.",
+"Добавьте ключ ИИ: для Gemini и Groq он бесплатный. Ключ хранится только на этом компьютере.",
+"Ajoutez une clé IA : elle est gratuite pour Gemini et Groq. La clé reste sur cet ordinateur.",
+"Fügen Sie einen KI-Schlüssel hinzu: für Gemini und Groq kostenlos. Er bleibt nur auf diesem Computer.",
+"Añade una clave de IA: es gratis para Gemini y Groq. La clave solo se guarda en este equipo.",
+"Dodaj klucz AI: dla Gemini i Groq jest darmowy. Klucz zostaje tylko na tym komputerze."
+],
+"Додати ключ": [
+"Add key",
+"Добавить ключ",
+"Ajouter une clé",
+"Schlüssel hinzufügen",
+"Añadir clave",
+"Dodaj klucz"
+],
 "Додати програму": [
 "Add an app",
 "Добавить программу",
@@ -551,6 +791,30 @@
 "Energía",
 "Zasil."
 ],
+"З острова падає сніг і накопичується на ньому зверху, а знизу висить гірлянда, що блимає в такт музиці. «Авто» — з 15 грудня до 15 січня.": [
+"Snow falls from the island and piles up on top, and a garland below blinks to the music. \"Auto\" means December 15 to January 15.",
+"С острова падает снег и копится на нём сверху, а снизу висит гирлянда, мигающая в такт музыке. «Авто» — с 15 декабря по 15 января.",
+"La neige tombe de l'île et s'accumule dessus, une guirlande en dessous clignote au rythme de la musique. « Auto » : du 15 décembre au 15 janvier.",
+"Schnee fällt von der Insel und sammelt sich oben, unten blinkt eine Lichterkette zur Musik. „Auto“: 15. Dezember bis 15. Januar.",
+"La nieve cae de la isla y se acumula encima, y abajo una guirnalda parpadea con la música. «Auto»: del 15 de diciembre al 15 de enero.",
+"Z wyspy pada śnieg i zbiera się na niej, a pod spodem girlanda mruga w rytm muzyki. „Auto”: od 15 grudnia do 15 stycznia."
+],
+"З телефона": [
+"From phone",
+"С телефона",
+"Depuis le téléphone",
+"Vom Handy",
+"Desde el móvil",
+"Z telefonu"
+],
+"Забагато запитів або скінчився ліміт. Спробуйте пізніше.": [
+"Too many requests or the limit is used up. Try later.",
+"Слишком много запросов или закончился лимит. Попробуйте позже.",
+"Trop de requêtes ou limite atteinte. Réessayez plus tard.",
+"Zu viele Anfragen oder Limit erreicht. Später erneut versuchen.",
+"Demasiadas solicitudes o límite agotado. Inténtalo más tarde.",
+"Za dużo zapytań lub wyczerpany limit. Spróbuj później."
+],
 "Заблокувати": [
 "Lock",
 "Заблокировать",
@@ -567,6 +831,22 @@
 "Cargando…",
 "Ładowanie…"
 ],
+"Завантажено": [
+"Downloaded",
+"Загружено",
+"Téléchargé",
+"Heruntergeladen",
+"Descargado",
+"Pobrano"
+],
+"Завантажувати синхронний текст для пісні, що грає": [
+"Load synced lyrics for the song that's playing",
+"Загружать синхронный текст для играющей песни",
+"Charger les paroles synchronisées du morceau en cours",
+"Synchronisierte Liedtexte für den laufenden Song laden",
+"Cargar la letra sincronizada de la canción que suena",
+"Pobieraj zsynchronizowany tekst odtwarzanej piosenki"
+],
 "Завантажую погоду…": [
 "Loading weather…",
 "Загружаю погоду…",
@@ -575,6 +855,14 @@
 "Cargando el tiempo…",
 "Ładuję pogodę…"
 ],
+"Завжди": [
+"Always",
+"Всегда",
+"Toujours",
+"Immer",
+"Siempre",
+"Zawsze"
+],
 "Завтра": [
 "Tomorrow",
 "Завтра",
@@ -582,6 +870,14 @@
 "Morgen",
 "Mañana",
 "Jutro"
+],
+"Загальне": [
+"General",
+"Общие",
+"Général",
+"Allgemein",
+"General",
+"Ogólne"
 ],
 "Закрити": [
 "Close",
@@ -606,6 +902,14 @@
 "Aufnahme",
 "Grabar pantalla",
 "Nagraj ekran"
+],
+"Запис у «Ножицях» Windows": [
+"Recording in the Windows Snipping Tool",
+"Запись в «Ножницах» Windows",
+"Enregistrement dans l'Outil Capture de Windows",
+"Aufnahme mit dem Windows-Snipping-Tool",
+"Grabación con Recortes de Windows",
+"Nagrywanie w Narzędziu Wycinanie Windows"
 ],
 "Записів: ": [
 "Items: ",
@@ -695,6 +999,30 @@
 "Se guardan automáticamente",
 "Zapisywane automatycznie"
 ],
+"Зберігаються в «Завантаження\\Kraplia»": [
+"Saved to Downloads\\Kraplia",
+"Сохраняются в «Загрузки\\Kraplia»",
+"Enregistrés dans Téléchargements\\Kraplia",
+"Gespeichert unter Downloads\\Kraplia",
+"Se guardan en Descargas\\Kraplia",
+"Zapisywane w Pobrane\\Kraplia"
+],
+"Звичайний": [
+"Normal",
+"Обычный",
+"Normal",
+"Normal",
+"Normal",
+"Normalny"
+],
+"Згорнутий острів": [
+"Collapsed island",
+"Свёрнутый остров",
+"Île réduite",
+"Eingeklappte Insel",
+"Isla contraída",
+"Zwinięta wyspa"
+],
 "Злива": [
 "Showers",
 "Ливень",
@@ -703,6 +1031,14 @@
 "Chubascos",
 "Ulewa"
 ],
+"Зміни зберігаються одразу": [
+"Changes are saved instantly",
+"Изменения сохраняются сразу",
+"Les changements sont enregistrés aussitôt",
+"Änderungen werden sofort gespeichert",
+"Los cambios se guardan al instante",
+"Zmiany zapisują się od razu"
+],
 "Змінити": [
 "Change",
 "Изменить",
@@ -710,6 +1046,14 @@
 "Ändern",
 "Cambiar",
 "Zmień"
+],
+"Змінити ключ": [
+"Change key",
+"Изменить ключ",
+"Changer la clé",
+"Schlüssel ändern",
+"Cambiar clave",
+"Zmień klucz"
 ],
 "Змінити…": [
 "Browse…",
@@ -751,6 +1095,14 @@
 "Captura",
 "Zrzut ekranu"
 ],
+"Знімок екрана з малюванням": [
+"Screenshot with drawing",
+"Скриншот с рисованием",
+"Capture avec dessin",
+"Screenshot mit Zeichnen",
+"Captura con dibujo",
+"Zrzut ekranu z rysowaniem"
+],
 "Знімок збережено в «Зображення»": [
 "Screenshot saved to Pictures",
 "Снимок сохранён в «Изображения»",
@@ -759,6 +1111,14 @@
 "Captura guardada en Imágenes",
 "Zrzut zapisany w Obrazach"
 ],
+"Знімок області": [
+"Area screenshot",
+"Скриншот области",
+"Capture d'une zone",
+"Bereichsscreenshot",
+"Captura de un área",
+"Zrzut obszaru"
+],
 "Знімок скопійовано": [
 "Screenshot copied",
 "Снимок скопирован",
@@ -766,6 +1126,22 @@
 "Screenshot kopiert",
 "Captura copiada",
 "Zrzut skopiowany"
+],
+"Знімок усього екрана": [
+"Full-screen screenshot",
+"Скриншот всего экрана",
+"Capture de tout l'écran",
+"Screenshot des ganzen Bildschirms",
+"Captura de toda la pantalla",
+"Zrzut całego ekranu"
+],
+"Зробити знімок": [
+"Take a screenshot",
+"Сделать скриншот",
+"Faire une capture",
+"Screenshot machen",
+"Hacer captura",
+"Zrób zrzut"
 ],
 "Зх": [
 "W",
@@ -783,6 +1159,14 @@
 "Instálalo gratis o abre el chat en una ventana aparte.",
 "Zainstaluj go za darmo lub otwórz czat w osobnym oknie."
 ],
+"КБ": [
+"KB",
+"КБ",
+"Ko",
+"KB",
+"KB",
+"KB"
+],
 "Калькулятор": [
 "Calculator",
 "Калькулятор",
@@ -790,6 +1174,22 @@
 "Rechner",
 "Calculadora",
 "Kalkulator"
+],
+"Киньте файли на острів — вони чекатимуть тут, поки ви не перетягнете їх у потрібне вікно. Сюди ж потрапляють нові завантаження.": [
+"Drop files on the island and they'll wait here until you drag them into another window. New downloads land here too.",
+"Бросьте файлы на остров — они будут ждать здесь, пока вы не перетащите их в нужное окно. Сюда же попадают новые загрузки.",
+"Déposez des fichiers sur l'île, ils attendront ici jusqu'à ce que vous les glissiez dans une fenêtre. Les nouveaux téléchargements arrivent aussi ici.",
+"Ziehen Sie Dateien auf die Insel, sie warten hier, bis Sie sie in ein Fenster ziehen. Neue Downloads landen auch hier.",
+"Suelta archivos en la isla y esperarán aquí hasta que los arrastres a otra ventana. Las nuevas descargas también llegan aquí.",
+"Upuść pliki na wyspę, a poczekają tu, aż przeciągniesz je do innego okna. Trafiają tu też nowe pobrania."
+],
+"Клавіші": [
+"Shortcuts",
+"Клавиши",
+"Raccourcis",
+"Tastenkürzel",
+"Atajos",
+"Skróty"
 ],
 "Клавіші, щоб закрити Краплю": [
 "Keys to quit Kraplia",
@@ -807,6 +1207,38 @@
 "Clásico",
 "Klasyczny"
 ],
+"Ключ API": [
+"API key",
+"Ключ API",
+"Clé API",
+"API-Schlüssel",
+"Clave API",
+"Klucz API"
+],
+"Ключ для чату": [
+"Chat key",
+"Ключ для чата",
+"Clé du chat",
+"Chat-Schlüssel",
+"Clave del chat",
+"Klucz do czatu"
+],
+"Ключ зберігається тільки на цьому комп'ютері, зашифрований для вашого облікового запису Windows. Повідомлення йдуть напряму до вибраного сервісу.": [
+"The key is stored only on this computer, encrypted for your Windows account. Messages go straight to the chosen service.",
+"Ключ хранится только на этом компьютере, зашифрованный для вашей учётной записи Windows. Сообщения идут напрямую в выбранный сервис.",
+"La clé est stockée uniquement sur cet ordinateur, chiffrée pour votre compte Windows. Les messages vont directement au service choisi.",
+"Der Schlüssel liegt nur auf diesem Computer, verschlüsselt für Ihr Windows-Konto. Nachrichten gehen direkt an den gewählten Dienst.",
+"La clave solo se guarda en este equipo, cifrada para tu cuenta de Windows. Los mensajes van directamente al servicio elegido.",
+"Klucz jest przechowywany tylko na tym komputerze, zaszyfrowany dla Twojego konta Windows. Wiadomości trafiają prosto do wybranej usługi."
+],
+"Ключ не підходить. Перевірте його в налаштуваннях чату.": [
+"The key doesn't work. Check it in the chat settings.",
+"Ключ не подходит. Проверьте его в настройках чата.",
+"La clé ne fonctionne pas. Vérifiez-la dans les réglages du chat.",
+"Der Schlüssel funktioniert nicht. Prüfen Sie ihn in den Chat-Einstellungen.",
+"La clave no funciona. Revísala en los ajustes del chat.",
+"Klucz nie działa. Sprawdź go w ustawieniach czatu."
+],
 "Клік — скопіювати знову · правий клік — видалити": [
 "Click to copy again · right-click to delete",
 "Клик — скопировать снова · правый клик — удалить",
@@ -814,6 +1246,30 @@
 "Klick: erneut kopieren · Rechtsklick: löschen",
 "Clic: volver a copiar · clic derecho: borrar",
 "Klik — skopiuj ponownie · prawy klik — usuń"
+],
+"Коли файл завантажився, острів покаже його назву й розмір, а файл ляже на полицю": [
+"When a file finishes downloading, the island shows its name and size and puts it on the shelf",
+"Когда файл загрузился, остров покажет его название и размер, а файл ляжет на полку",
+"Quand un fichier est téléchargé, l'île affiche son nom et sa taille et le pose sur l'étagère",
+"Ist eine Datei heruntergeladen, zeigt die Insel Name und Größe und legt sie ins Regal",
+"Cuando termina una descarga, la isla muestra su nombre y tamaño y la pone en la estantería",
+"Gdy plik się pobierze, wyspa pokaże jego nazwę i rozmiar, a plik trafi na półkę"
+],
+"Колір будь-якої точки екрана — у буфер обміну": [
+"Copies the color of any point on screen",
+"Цвет любой точки экрана — в буфер обмена",
+"Copie la couleur de n'importe quel point de l'écran",
+"Kopiert die Farbe eines beliebigen Bildschirmpunkts",
+"Copia el color de cualquier punto de la pantalla",
+"Kopiuje kolor dowolnego punktu ekranu"
+],
+"Комп'ютер не підключений до мережі Wi‑Fi чи кабелем": [
+"The computer isn't connected to Wi‑Fi or a cable network",
+"Компьютер не подключён к сети Wi‑Fi или кабелем",
+"L'ordinateur n'est connecté ni au Wi‑Fi ni par câble",
+"Der Computer ist weder per WLAN noch per Kabel verbunden",
+"El equipo no está conectado a Wi‑Fi ni por cable",
+"Komputer nie jest podłączony do Wi‑Fi ani kablem"
 ],
 "Копіювати": [
 "Copy",
@@ -823,6 +1279,14 @@
 "Copiar",
 "Kopiuj"
 ],
+"Крапля": [
+"Kraplia",
+"Крапля",
+"Kraplia",
+"Kraplia",
+"Kraplia",
+"Kraplia"
+],
 "Крапля вже працює": [
 "Kraplia is already running",
 "Крапля уже работает",
@@ -830,6 +1294,14 @@
 "Kraplia läuft bereits",
 "Kraplia ya está abierta",
 "Kraplia już działa"
+],
+"Крапля — налаштування": [
+"Kraplia settings",
+"Крапля — настройки",
+"Kraplia — réglages",
+"Kraplia – Einstellungen",
+"Kraplia: ajustes",
+"Kraplia — ustawienia"
 ],
 "Крапля — острів для Linux": [
 "Kraplia — island for Linux",
@@ -879,6 +1351,22 @@
 "Bosque",
 "Las"
 ],
+"МБ": [
+"MB",
+"МБ",
+"Mo",
+"MB",
+"MB",
+"MB"
+],
+"Малий": [
+"Small",
+"Маленький",
+"Petit",
+"Klein",
+"Pequeño",
+"Mały"
+],
 "Маркер": [
 "Highlighter",
 "Маркер",
@@ -911,6 +1399,14 @@
 "Idioma",
 "Język"
 ],
+"Мова всього інтерфейсу Краплі": [
+"Language of the whole Kraplia interface",
+"Язык всего интерфейса Крапли",
+"Langue de toute l'interface de Kraplia",
+"Sprache der gesamten Kraplia-Oberfläche",
+"Idioma de toda la interfaz de Kraplia",
+"Język całego interfejsu Kraplii"
+],
 "Мова інтерфейсу": [
 "Language",
 "Язык",
@@ -918,6 +1414,30 @@
 "Sprache",
 "Idioma",
 "Język"
+],
+"Модель (можна не міняти)": [
+"Model (optional)",
+"Модель (можно не менять)",
+"Modèle (facultatif)",
+"Modell (optional)",
+"Modelo (opcional)",
+"Model (opcjonalnie)"
+],
+"Модель не знайдено. Перевірте назву моделі в налаштуваннях чату.": [
+"Model not found. Check the model name in the chat settings.",
+"Модель не найдена. Проверьте название модели в настройках чата.",
+"Modèle introuvable. Vérifiez son nom dans les réglages du chat.",
+"Modell nicht gefunden. Prüfen Sie den Modellnamen in den Chat-Einstellungen.",
+"Modelo no encontrado. Revisa su nombre en los ajustes del chat.",
+"Nie znaleziono modelu. Sprawdź nazwę modelu w ustawieniach czatu."
+],
+"Можна одразу малювати на знімку": [
+"You can draw on it right away",
+"Можно сразу рисовать на скриншоте",
+"Vous pouvez dessiner dessus tout de suite",
+"Sie können sofort darauf zeichnen",
+"Puedes dibujar en ella al instante",
+"Od razu możesz na nim rysować"
 ],
 "Мряка": [
 "Drizzle",
@@ -943,6 +1463,14 @@
 "Música, reloj y tiempo",
 "Muzyka, zegar i pogoda"
 ],
+"Музика, програми, знімки, гучність, показники — що показувати і в якому порядку": [
+"Music, apps, screenshots, volume, stats: what to show and in what order",
+"Музыка, программы, скриншоты, громкость, показатели — что показывать и в каком порядке",
+"Musique, applis, captures, volume, stats : quoi afficher et dans quel ordre",
+"Musik, Apps, Screenshots, Lautstärke, Werte: was in welcher Reihenfolge erscheint",
+"Música, apps, capturas, volumen, datos: qué mostrar y en qué orden",
+"Muzyka, aplikacje, zrzuty, głośność, wskaźniki: co pokazywać i w jakiej kolejności"
+],
 "Мікрофон": [
 "Microphone",
 "Микрофон",
@@ -950,6 +1478,14 @@
 "Mikrofon",
 "Micrófono",
 "Mikrofon"
+],
+"Мікрофон: вимкнути / увімкнути": [
+"Microphone: mute / unmute",
+"Микрофон: выключить / включить",
+"Micro : couper / activer",
+"Mikrofon: stumm / an",
+"Micrófono: silenciar / activar",
+"Mikrofon: wycisz / włącz"
 ],
 "Мікшер": [
 "Mixer",
@@ -966,6 +1502,14 @@
 "Teilweise bewölkt",
 "Parcialmente nublado",
 "Częściowe zachmurzenie"
+],
+"Місто": [
+"City",
+"Город",
+"Ville",
+"Stadt",
+"Ciudad",
+"Miasto"
 ],
 "Місто не знайдено": [
 "City not found",
@@ -991,6 +1535,46 @@
 "CARGA",
 "OBCIĄŻENIE"
 ],
+"На полиці": [
+"On the shelf",
+"На полке",
+"Sur l'étagère",
+"Im Regal",
+"En la estantería",
+"Na półce"
+],
+"Навантаження системи й годинник прямо на робочому столі": [
+"System load and a clock right on the desktop",
+"Загрузка системы и часы прямо на рабочем столе",
+"Charge système et horloge directement sur le bureau",
+"Systemauslastung und Uhr direkt auf dem Desktop",
+"Carga del sistema y reloj en el escritorio",
+"Obciążenie systemu i zegar na pulpicie"
+],
+"Наведіть камеру телефона. Телефон і комп'ютер мають бути в одній мережі Wi‑Fi.": [
+"Point your phone's camera here. The phone and computer must be on the same Wi‑Fi.",
+"Наведите камеру телефона. Телефон и компьютер должны быть в одной сети Wi‑Fi.",
+"Visez avec l'appareil photo du téléphone. Le téléphone et l'ordinateur doivent être sur le même Wi‑Fi.",
+"Richten Sie die Handykamera hierauf. Handy und Computer müssen im selben WLAN sein.",
+"Apunta con la cámara del móvil. El móvil y el equipo deben estar en la misma Wi‑Fi.",
+"Skieruj aparat telefonu. Telefon i komputer muszą być w tej samej sieci Wi‑Fi."
+],
+"Надіслано на комп'ютер. Знайдете на «Полиці» острова.": [
+"Sent to the computer. You'll find it on the island's Shelf.",
+"Отправлено на компьютер. Найдёте на «Полке» острова.",
+"Envoyé à l'ordinateur. Retrouvez-le sur l'Étagère de l'île.",
+"An den Computer gesendet. Sie finden es im Regal der Insel.",
+"Enviado al equipo. Lo encontrarás en la Estantería de la isla.",
+"Wysłano na komputer. Znajdziesz to na Półce wyspy."
+],
+"Надіслати на комп'ютер": [
+"Send to computer",
+"Отправить на компьютер",
+"Envoyer à l'ordinateur",
+"An Computer senden",
+"Enviar al equipo",
+"Wyślij na komputer"
+],
 "Назад": [
 "Back",
 "Назад",
@@ -998,6 +1582,14 @@
 "Zurück",
 "Atrás",
 "Wstecz"
+],
+"Назва міста": [
+"City name",
+"Название города",
+"Nom de la ville",
+"Stadtname",
+"Nombre de la ciudad",
+"Nazwa miasta"
 ],
 "Налаштування": [
 "Settings",
@@ -1007,6 +1599,30 @@
 "Ajustes",
 "Ustawienia"
 ],
+"Налаштування…": [
+"Settings…",
+"Настройки…",
+"Réglages…",
+"Einstellungen…",
+"Ajustes…",
+"Ustawienia…"
+],
+"Налаштувати": [
+"Customize",
+"Настроить",
+"Personnaliser",
+"Anpassen",
+"Personalizar",
+"Dostosuj"
+],
+"Напишіть повідомлення…": [
+"Type a message…",
+"Напишите сообщение…",
+"Écrivez un message…",
+"Nachricht eingeben…",
+"Escribe un mensaje…",
+"Napisz wiadomość…"
+],
 "Напишіть тут що завгодно…": [
 "Write anything here…",
 "Напишите здесь что угодно…",
@@ -1014,6 +1630,22 @@
 "Schreiben Sie hier etwas…",
 "Escribe lo que quieras…",
 "Napisz tu cokolwiek…"
+],
+"Наступна тема": [
+"Next theme",
+"Следующая тема",
+"Thème suivant",
+"Nächstes Design",
+"Siguiente tema",
+"Następny motyw"
+],
+"Натисніть на клавіші праворуч і введіть нову комбінацію. Червона рамка — комбінацію вже забрала інша програма.": [
+"Click the keys on the right and press a new combination. A red frame means another app already took it.",
+"Нажмите на клавиши справа и введите новую комбинацию. Красная рамка — комбинацию уже заняла другая программа.",
+"Cliquez sur les touches à droite et tapez une nouvelle combinaison. Un cadre rouge signifie qu'une autre appli l'utilise déjà.",
+"Klicken Sie rechts auf die Tasten und drücken Sie eine neue Kombination. Ein roter Rahmen heißt, eine andere App nutzt sie schon.",
+"Haz clic en las teclas de la derecha y pulsa una nueva combinación. Un marco rojo indica que otra app ya la usa.",
+"Kliknij klawisze po prawej i wciśnij nową kombinację. Czerwona ramka oznacza, że zajęła ją już inna aplikacja."
 ],
 "Натисніть нову комбінацію клавіш": [
 "Press the new key combination",
@@ -1030,6 +1662,14 @@
 "Installation fehlgeschlagen: ",
 "Error de instalación: ",
 "Instalacja nie powiodła się: "
+],
+"Не вдалося відкрити": [
+"Couldn't open",
+"Не удалось открыть",
+"Impossible d'ouvrir",
+"Öffnen fehlgeschlagen",
+"No se pudo abrir",
+"Nie udało się otworzyć"
 ],
 "Не вдалося запустити": [
 "Couldn't start",
@@ -1055,6 +1695,22 @@
 "No se pudo conectar Claude Code",
 "Nie udało się połączyć Claude Code"
 ],
+"Не вдалося підключити телефон": [
+"Couldn't connect the phone",
+"Не удалось подключить телефон",
+"Impossible de connecter le téléphone",
+"Handy konnte nicht verbunden werden",
+"No se pudo conectar el móvil",
+"Nie udało się połączyć telefonu"
+],
+"Не вдалося розпізнати текст": [
+"Couldn't read the text",
+"Не удалось распознать текст",
+"Impossible de lire le texte",
+"Text konnte nicht erkannt werden",
+"No se pudo leer el texto",
+"Nie udało się rozpoznać tekstu"
+],
 "Немає з'єднання": [
 "No connection",
 "Нет соединения",
@@ -1062,6 +1718,14 @@
 "Keine Verbindung",
 "Sin conexión",
 "Brak połączenia"
+],
+"Немає з'єднання з інтернетом": [
+"No internet connection",
+"Нет подключения к интернету",
+"Pas de connexion Internet",
+"Keine Internetverbindung",
+"Sin conexión a Internet",
+"Brak połączenia z internetem"
 ],
 "Неон": [
 "Neon",
@@ -1078,6 +1742,14 @@
 "Akku schwach",
 "Batería baja",
 "Niski poziom baterii"
+],
+"Нова розмова": [
+"New chat",
+"Новый разговор",
+"Nouvelle conversation",
+"Neuer Chat",
+"Nueva conversación",
+"Nowa rozmowa"
 ],
 "Новий рік: авто": [
 "New Year: auto",
@@ -1102,6 +1774,14 @@
 "Neujahr: immer",
 "Año Nuevo: siempre",
 "Nowy Rok: zawsze"
+],
+"Новорічний режим": [
+"New Year mode",
+"Новогодний режим",
+"Mode Nouvel An",
+"Neujahrsmodus",
+"Modo Año Nuevo",
+"Tryb noworoczny"
 ],
 "Нотатки": [
 "Notes",
@@ -1175,6 +1855,54 @@
 "Actualizar",
 "Odśwież"
 ],
+"Острів відкривається на вкладці «Чат», курсор одразу в полі введення": [
+"The island opens on the Chat tab with the cursor in the input box",
+"Остров открывается на вкладке «Чат», курсор сразу в поле ввода",
+"L'île s'ouvre sur l'onglet Chat, curseur dans le champ de saisie",
+"Die Insel öffnet den Chat-Tab, der Cursor steht im Eingabefeld",
+"La isla se abre en la pestaña Chat con el cursor en el campo de texto",
+"Wyspa otwiera kartę Czat z kursorem w polu wpisywania"
+],
+"Острів не розгортатиметься, коли курсор просто проходить повз": [
+"The island won't expand when the cursor just passes by",
+"Остров не будет разворачиваться, когда курсор просто проходит мимо",
+"L'île ne s'ouvrira pas quand le curseur passe simplement",
+"Die Insel klappt nicht auf, wenn der Cursor nur vorbeifährt",
+"La isla no se abrirá cuando el cursor solo pase por encima",
+"Wyspa nie rozwinie się, gdy kursor tylko przejdzie obok"
+],
+"Острів прилягає до верхнього краю екрана": [
+"The island sits flush with the top edge of the screen",
+"Остров прилегает к верхнему краю экрана",
+"L'île colle au bord supérieur de l'écran",
+"Die Insel liegt am oberen Bildschirmrand an",
+"La isla se pega al borde superior de la pantalla",
+"Wyspa przylega do górnej krawędzi ekranu"
+],
+"Острів скаже, коли Claude Code чекає на вас або закінчив роботу": [
+"The island tells you when Claude Code is waiting for you or has finished",
+"Остров скажет, когда Claude Code ждёт вас или закончил работу",
+"L'île vous prévient quand Claude Code vous attend ou a terminé",
+"Die Insel meldet, wenn Claude Code auf Sie wartet oder fertig ist",
+"La isla te avisa cuando Claude Code te espera o ha terminado",
+"Wyspa powie, gdy Claude Code czeka na Ciebie lub skończył pracę"
+],
+"Острів трохи витягується, як крапля, коли курсор поруч": [
+"The island stretches a little, like a drop, when the cursor is near",
+"Остров немного вытягивается, как капля, когда курсор рядом",
+"L'île s'étire un peu, comme une goutte, quand le curseur est proche",
+"Die Insel dehnt sich wie ein Tropfen, wenn der Cursor nah ist",
+"La isla se estira un poco, como una gota, cuando el cursor está cerca",
+"Wyspa lekko się wydłuża jak kropla, gdy kursor jest blisko"
+],
+"Острів у стилі Dynamic Island для Windows і Linux": [
+"A Dynamic Island-style island for Windows and Linux",
+"Остров в стиле Dynamic Island для Windows и Linux",
+"Une île façon Dynamic Island pour Windows et Linux",
+"Eine Insel im Stil von Dynamic Island für Windows und Linux",
+"Una isla al estilo Dynamic Island para Windows y Linux",
+"Wyspa w stylu Dynamic Island dla Windows i Linux"
+],
 "Острів угорі екрана: музика, погода, буфер обміну, нотатки, таймер.": [
 "An island at the top of your screen: music, weather, clipboard, notes, timer.",
 "Остров вверху экрана: музыка, погода, буфер обмена, заметки, таймер.",
@@ -1182,6 +1910,14 @@
 "Eine Insel oben am Bildschirm: Musik, Wetter, Zwischenablage, Notizen, Timer.",
 "Una isla en la parte superior: música, tiempo, portapapeles, notas, temporizador.",
 "Wyspa u góry ekranu: muzyka, pogoda, schowek, notatki, minutnik."
+],
+"Отримати ключ": [
+"Get a key",
+"Получить ключ",
+"Obtenir une clé",
+"Schlüssel holen",
+"Obtener clave",
+"Uzyskaj klucz"
 ],
 "Очистити": [
 "Clear",
@@ -1191,6 +1927,22 @@
 "Borrar",
 "Wyczyść"
 ],
+"Очистити полицю": [
+"Clear the shelf",
+"Очистить полку",
+"Vider l'étagère",
+"Regal leeren",
+"Vaciar la estantería",
+"Wyczyść półkę"
+],
+"Очі в пілюлі стежать за курсором і кліпають": [
+"Eyes in the pill follow the cursor and blink",
+"Глаза в пилюле следят за курсором и моргают",
+"Les yeux de la pilule suivent le curseur et clignent",
+"Augen in der Pille folgen dem Cursor und blinzeln",
+"Los ojos de la píldora siguen el cursor y parpadean",
+"Oczy w pigułce śledzą kursor i mrugają"
+],
 "Пам'ять": [
 "Memory",
 "Память",
@@ -1198,6 +1950,14 @@
 "Speicher",
 "Memoria",
 "Pamięć"
+],
+"Папка": [
+"Folder",
+"Папка",
+"Dossier",
+"Ordner",
+"Carpeta",
+"Folder"
 ],
 "Папка з налаштуваннями": [
 "Settings folder",
@@ -1287,6 +2047,14 @@
 "Personaje «Ojos»",
 "Postać „Oczy”"
 ],
+"Платний сервіс: оплата за використання на сайті сервісу.": [
+"Paid service: you pay for usage on the service's website.",
+"Платный сервис: оплата за использование на сайте сервиса.",
+"Service payant : paiement à l'usage sur le site du service.",
+"Kostenpflichtig: Abrechnung nach Nutzung auf der Website des Dienstes.",
+"Servicio de pago: pagas por uso en la web del servicio.",
+"Usługa płatna: opłata za użycie na stronie usługi."
+],
 "Пн": [
 "N",
 "С",
@@ -1327,6 +2095,14 @@
 "Tiempo en la píldora",
 "Pogoda w pigułce"
 ],
+"Погода й схід/захід сонця для цього міста": [
+"Weather and sunrise/sunset for this city",
+"Погода и восход/закат для этого города",
+"Météo et lever/coucher du soleil pour cette ville",
+"Wetter und Sonnenauf-/untergang für diese Stadt",
+"Tiempo y salida/puesta de sol de esta ciudad",
+"Pogoda i wschód/zachód słońca dla tego miasta"
+],
 "Погода…": [
 "Weather…",
 "Погода…",
@@ -1342,6 +2118,14 @@
 "Zeigen",
 "Mostrar",
 "Pokaż"
+],
+"Показати в папці": [
+"Show in folder",
+"Показать в папке",
+"Afficher dans le dossier",
+"Im Ordner anzeigen",
+"Mostrar en la carpeta",
+"Pokaż w folderze"
 ],
 "Показати острів": [
 "Show island",
@@ -1359,6 +2143,46 @@
 "Datos del sistema",
 "Wskaźniki systemu"
 ],
+"Показувати нові завантаження": [
+"Show new downloads",
+"Показывать новые загрузки",
+"Afficher les nouveaux téléchargements",
+"Neue Downloads anzeigen",
+"Mostrar nuevas descargas",
+"Pokazuj nowe pobrania"
+],
+"Полиця": [
+"Shelf",
+"Полка",
+"Étagère",
+"Regal",
+"Estantería",
+"Półka"
+],
+"Полиця на комп'ютері": [
+"Shelf on the computer",
+"Полка на компьютере",
+"Étagère de l'ordinateur",
+"Regal auf dem Computer",
+"Estantería del equipo",
+"Półka na komputerze"
+],
+"Полиця порожня": [
+"The shelf is empty",
+"Полка пуста",
+"L'étagère est vide",
+"Das Regal ist leer",
+"La estantería está vacía",
+"Półka jest pusta"
+],
+"Помилка": [
+"Error",
+"Ошибка",
+"Erreur",
+"Fehler",
+"Error",
+"Błąd"
+],
 "Порожньо": [
 "Empty",
 "Пусто",
@@ -1366,6 +2190,14 @@
 "Leer",
 "Vacío",
 "Pusto"
+],
+"Порожня відповідь. Спробуйте ще раз.": [
+"Empty answer. Try again.",
+"Пустой ответ. Попробуйте ещё раз.",
+"Réponse vide. Réessayez.",
+"Leere Antwort. Versuchen Sie es erneut.",
+"Respuesta vacía. Inténtalo de nuevo.",
+"Pusta odpowiedź. Spróbuj ponownie."
 ],
 "Потрібна клавіша Ctrl, Alt або Win": [
 "Use Ctrl, Alt or Win with a key",
@@ -1383,6 +2215,22 @@
 "Buscar",
 "Szukaj"
 ],
+"Пошук і команди": [
+"Search and commands",
+"Поиск и команды",
+"Recherche et commandes",
+"Suche und Befehle",
+"Búsqueda y comandos",
+"Wyszukiwanie i polecenia"
+],
+"Правий клік по значку на головній переставляє чи прибирає програму": [
+"Right-click an icon on Home to move or remove the app",
+"Правый клик по значку на главной переставляет или убирает программу",
+"Clic droit sur une icône de l'accueil pour déplacer ou retirer l'appli",
+"Rechtsklick auf ein Symbol der Startseite verschiebt oder entfernt die App",
+"Clic derecho en un icono de inicio para mover o quitar la app",
+"Prawy klik na ikonie na stronie głównej przesuwa lub usuwa aplikację"
+],
 "Прибрати з головної": [
 "Remove from Home",
 "Убрать с главной",
@@ -1390,6 +2238,22 @@
 "Von Startseite entfernen",
 "Quitar de Inicio",
 "Usuń ze strony głównej"
+],
+"Прибрати з полиці": [
+"Remove from shelf",
+"Убрать с полки",
+"Retirer de l'étagère",
+"Aus dem Regal entfernen",
+"Quitar de la estantería",
+"Usuń z półki"
+],
+"Про програму": [
+"About",
+"О программе",
+"À propos",
+"Info",
+"Acerca de",
+"O programie"
 ],
 "Програма": [
 "App",
@@ -1423,6 +2287,14 @@
 "Apps de inicio rápido",
 "Aplikacje szybkiego uruchamiania"
 ],
+"Програми, калькулятор, таймер": [
+"Apps, calculator, timer",
+"Программы, калькулятор, таймер",
+"Applis, calculatrice, minuteur",
+"Apps, Rechner, Timer",
+"Apps, calculadora, temporizador",
+"Aplikacje, kalkulator, minutnik"
+],
 "Програму не знайдено": [
 "App not found",
 "Программа не найдена",
@@ -1430,6 +2302,14 @@
 "Programm nicht gefunden",
 "Aplicación no encontrada",
 "Nie znaleziono aplikacji"
+],
+"Прозорість": [
+"Opacity",
+"Прозрачность",
+"Opacité",
+"Deckkraft",
+"Opacidad",
+"Przezroczystość"
 ],
 "Прозорість ": [
 "Transparency ",
@@ -1463,6 +2343,14 @@
 "Conectar Claude Code",
 "Połącz Claude Code"
 ],
+"Піпетка": [
+"Color picker",
+"Пипетка",
+"Pipette",
+"Farbpipette",
+"Cuentagotas",
+"Pipeta"
+],
 "Рамка": [
 "Box",
 "Рамка",
@@ -1470,6 +2358,22 @@
 "Rahmen",
 "Marco",
 "Ramka"
+],
+"Розмір": [
+"Size",
+"Размер",
+"Taille",
+"Größe",
+"Tamaño",
+"Rozmiar"
+],
+"Розпізнаю текст…": [
+"Reading text…",
+"Распознаю текст…",
+"Lecture du texte…",
+"Text wird erkannt…",
+"Leyendo texto…",
+"Rozpoznaję tekst…"
 ],
 "Рядок пісні в пілюлі": [
 "Lyric line in the pill",
@@ -1495,6 +2399,14 @@
 "Propia",
 "Własny"
 ],
+"Свята": [
+"Holidays",
+"Праздники",
+"Fêtes",
+"Feiertage",
+"Fiestas",
+"Święta"
+],
 "Свій акцент": [
 "Accent",
 "Свой акцент",
@@ -1519,6 +2431,14 @@
 "Claro",
 "Jasny"
 ],
+"Секунди в годиннику": [
+"Seconds on the clock",
+"Секунды в часах",
+"Secondes sur l'horloge",
+"Sekunden in der Uhr",
+"Segundos en el reloj",
+"Sekundy w zegarze"
+],
 "Секунди на годиннику": [
 "Seconds on clock",
 "Секунды на часах",
@@ -1542,6 +2462,14 @@
 "Die Stoppuhr läuft weiter,",
 "El cronómetro sigue contando",
 "Stoper działa także wtedy,"
+],
+"Сервіс ШІ не відповідає. Спробуйте ще раз.": [
+"The AI service isn't responding. Try again.",
+"Сервис ИИ не отвечает. Попробуйте ещё раз.",
+"Le service IA ne répond pas. Réessayez.",
+"Der KI-Dienst antwortet nicht. Versuchen Sie es erneut.",
+"El servicio de IA no responde. Inténtalo de nuevo.",
+"Usługa AI nie odpowiada. Spróbuj ponownie."
 ],
 "Система": [
 "System",
@@ -1663,6 +2591,22 @@
 "Nevadas",
 "Opady śniegu"
 ],
+"Спершу додайте ключ ШІ": [
+"Add an AI key first",
+"Сначала добавьте ключ ИИ",
+"Ajoutez d'abord une clé IA",
+"Fügen Sie zuerst einen KI-Schlüssel hinzu",
+"Primero añade una clave de IA",
+"Najpierw dodaj klucz AI"
+],
+"Спитайте що завгодно": [
+"Ask anything",
+"Спросите что угодно",
+"Demandez ce que vous voulez",
+"Fragen Sie alles",
+"Pregunta lo que quieras",
+"Zapytaj o cokolwiek"
+],
 "Сповіщення Claude Code на острові": [
 "Claude Code alerts on the island",
 "Уведомления Claude Code на острове",
@@ -1727,6 +2671,14 @@
 "Ocultar la isla  (Ctrl+Alt+I)",
 "Ukryj wyspę  (Ctrl+Alt+I)"
 ],
+"Сховати чи показати острів": [
+"Hide or show the island",
+"Скрыть или показать остров",
+"Masquer ou afficher l'île",
+"Insel aus- oder einblenden",
+"Ocultar o mostrar la isla",
+"Ukryj lub pokaż wyspę"
+],
 "Схід сонця": [
 "Sunrise",
 "Восход",
@@ -1775,6 +2727,30 @@
 "Texto",
 "Tekst"
 ],
+"Текст з Word чи сайту без шрифтів і кольорів": [
+"Text from Word or a website without fonts and colors",
+"Текст из Word или с сайта без шрифтов и цветов",
+"Texte de Word ou d'un site sans polices ni couleurs",
+"Text aus Word oder Webseiten ohne Schriften und Farben",
+"Texto de Word o de una web sin fuentes ni colores",
+"Tekst z Worda lub strony bez czcionek i kolorów"
+],
+"Текст з екрана (OCR)": [
+"Text from screen (OCR)",
+"Текст с экрана (OCR)",
+"Texte de l'écran (OCR)",
+"Text vom Bildschirm (OCR)",
+"Texto de la pantalla (OCR)",
+"Tekst z ekranu (OCR)"
+],
+"Текст з телефона скопійовано": [
+"Text from the phone copied",
+"Текст с телефона скопирован",
+"Texte du téléphone copié",
+"Text vom Handy kopiert",
+"Texto del móvil copiado",
+"Skopiowano tekst z telefonu"
+],
 "Текст не знайдено": [
 "No lyrics found",
 "Текст не найден",
@@ -1790,6 +2766,38 @@
 "Liedtexte",
 "Letras",
 "Teksty piosenek"
+],
+"Текст пісні": [
+"Lyrics",
+"Текст песни",
+"Paroles",
+"Liedtext",
+"Letra",
+"Tekst piosenki"
+],
+"Текст скопійовано": [
+"Text copied",
+"Текст скопирован",
+"Texte copié",
+"Text kopiert",
+"Texto copiado",
+"Tekst skopiowany"
+],
+"Тексту не знайдено": [
+"No text found",
+"Текст не найден",
+"Aucun texte trouvé",
+"Kein Text gefunden",
+"No se encontró texto",
+"Nie znaleziono tekstu"
+],
+"Телефон": [
+"Phone",
+"Телефон",
+"Téléphone",
+"Handy",
+"Móvil",
+"Telefon"
 ],
 "Тема": [
 "Theme",
@@ -1839,6 +2847,14 @@
 "Presión",
 "Ciśnienie"
 ],
+"Торкніться, щоб завантажити на телефон": [
+"Tap to download to your phone",
+"Нажмите, чтобы скачать на телефон",
+"Touchez pour télécharger sur le téléphone",
+"Tippen zum Herunterladen aufs Handy",
+"Toca para descargar en el móvil",
+"Dotknij, aby pobrać na telefon"
+],
 "Туман": [
 "Fog",
 "Туман",
@@ -1855,6 +2871,30 @@
 "Sigue al cursor",
 "Sięga do kursora"
 ],
+"У Windows немає мовного пакета для розпізнавання тексту": [
+"Windows has no language pack for text recognition",
+"В Windows нет языкового пакета для распознавания текста",
+"Windows n'a pas de module linguistique pour la reconnaissance de texte",
+"Windows hat kein Sprachpaket für die Texterkennung",
+"Windows no tiene un paquete de idioma para reconocer texto",
+"Windows nie ma pakietu językowego do rozpoznawania tekstu"
+],
+"У буфері немає тексту": [
+"No text in the clipboard",
+"В буфере нет текста",
+"Pas de texte dans le presse-papiers",
+"Kein Text in der Zwischenablage",
+"No hay texto en el portapapeles",
+"Brak tekstu w schowku"
+],
+"У грі острів показує FPS, навантаження процесора, відеокарти й пам'яті": [
+"In games the island shows FPS and CPU, GPU and RAM load",
+"В игре остров показывает FPS, загрузку процессора, видеокарты и памяти",
+"En jeu, l'île affiche les FPS et la charge CPU, GPU et RAM",
+"Im Spiel zeigt die Insel FPS sowie CPU-, GPU- und RAM-Last",
+"En juegos la isla muestra FPS y la carga de CPU, GPU y RAM",
+"W grach wyspa pokazuje FPS oraz obciążenie CPU, GPU i RAM"
+],
 "Увійдіть в акаунт прямо в чаті. Крапля не бачить ваших паролів.": [
 "Sign in right in the chat. Kraplia never sees your passwords.",
 "Войдите в аккаунт прямо в чате. Крапля не видит ваших паролей.",
@@ -1870,6 +2910,14 @@
 "Melden Sie sich direkt auf der Website an. Kraplia sieht Ihre Passwörter nicht.",
 "Inicia sesión directamente en el sitio. Kraplia no ve tus contraseñas.",
 "Zaloguj się bezpośrednio na stronie. Kraplia nie widzi Twoich haseł."
+],
+"Увімкнено: Крапля працює від адміністратора": [
+"On: Kraplia runs as administrator",
+"Включено: Крапля работает от администратора",
+"Activé : Kraplia tourne en administrateur",
+"An: Kraplia läuft als Administrator",
+"Activado: Kraplia se ejecuta como administrador",
+"Włączone: Kraplia działa jako administrator"
 ],
 "Увімкнути FPS (перезапуск від адміністратора)": [
 "Turn on FPS (restart as administrator)",
@@ -1903,6 +2951,22 @@
 "Archivos",
 "Pliki"
 ],
+"Файли з телефона": [
+"Files from your phone",
+"Файлы с телефона",
+"Fichiers du téléphone",
+"Dateien vom Handy",
+"Archivos del móvil",
+"Pliki z telefonu"
+],
+"Файли залишаться на місці, зникнуть лише з полиці": [
+"Files stay where they are, they just leave the shelf",
+"Файлы останутся на месте, исчезнут только с полки",
+"Les fichiers restent en place, ils quittent seulement l'étagère",
+"Die Dateien bleiben, sie verschwinden nur aus dem Regal",
+"Los archivos se quedan donde están, solo salen de la estantería",
+"Pliki zostaną na miejscu, znikną tylko z półki"
+],
 "Форма «виріз» (як MacBook)": [
 "Notch shape (MacBook)",
 "Форма «вырез» (MacBook)",
@@ -1911,6 +2975,22 @@
 "Forma muesca (MacBook)",
 "Kształt notcha (MacBook)"
 ],
+"Фото, файли й текст з телефона — за QR-кодом, через домашній Wi‑Fi": [
+"Photos, files and text from your phone via a QR code over home Wi‑Fi",
+"Фото, файлы и текст с телефона — по QR-коду, через домашний Wi‑Fi",
+"Photos, fichiers et texte du téléphone via un QR code, sur le Wi‑Fi de la maison",
+"Fotos, Dateien und Text vom Handy per QR-Code über das WLAN zu Hause",
+"Fotos, archivos y texto del móvil con un código QR por la Wi‑Fi de casa",
+"Zdjęcia, pliki i tekst z telefonu przez kod QR, w domowej sieci Wi‑Fi"
+],
+"Фільми, презентації й програми на весь екран. В іграх острів показує FPS, якщо ввімкнено ігровий режим.": [
+"Movies, presentations and full-screen apps. In games the island shows FPS if game mode is on.",
+"Фильмы, презентации и программы на весь экран. В играх остров показывает FPS, если включён игровой режим.",
+"Films, présentations et applis plein écran. En jeu, l'île affiche les FPS si le mode jeu est activé.",
+"Filme, Präsentationen und Vollbild-Apps. In Spielen zeigt die Insel FPS, wenn der Spielmodus an ist.",
+"Películas, presentaciones y apps a pantalla completa. En juegos la isla muestra FPS si el modo juego está activado.",
+"Filmy, prezentacje i aplikacje pełnoekranowe. W grach wyspa pokazuje FPS, jeśli tryb gry jest włączony."
+],
 "Хмарно": [
 "Cloudy",
 "Облачно",
@@ -1918,6 +2998,14 @@
 "Bewölkt",
 "Nublado",
 "Pochmurno"
+],
+"Ховати в повноекранних програмах": [
+"Hide in full-screen apps",
+"Скрывать в полноэкранных программах",
+"Masquer dans les applis plein écran",
+"In Vollbild-Apps ausblenden",
+"Ocultar en apps a pantalla completa",
+"Ukrywaj w aplikacjach pełnoekranowych"
 ],
 "Ховати в іграх і фільмах": [
 "Hide in games & movies",
@@ -1943,6 +3031,14 @@
 "Kraplia ya usa esta combinación",
 "Kraplia już używa tej kombinacji"
 ],
+"Ці клавіші зайняті іншою програмою — оберіть інші": [
+"These keys are taken by another app. Choose others",
+"Эти клавиши заняты другой программой — выберите другие",
+"Ces touches sont prises par une autre appli. Choisissez-en d'autres",
+"Diese Tasten belegt eine andere App. Wählen Sie andere",
+"Estas teclas las usa otra app. Elige otras",
+"Te klawisze zajmuje inna aplikacja. Wybierz inne"
+],
 "Час вийшов!": [
 "Time's up!",
 "Время вышло!",
@@ -1951,6 +3047,22 @@
 "¡Se acabó el tiempo!",
 "Czas minął!"
 ],
+"Чат": [
+"Chat",
+"Чат",
+"Chat",
+"Chat",
+"Chat",
+"Czat"
+],
+"Чат прямо в острові": [
+"Chat right in the island",
+"Чат прямо в острове",
+"Chat directement dans l'île",
+"Chat direkt in der Insel",
+"Chat dentro de la isla",
+"Czat prosto w wyspie"
+],
 "Чат прямо в острові. Увійдіть в акаунт один раз — вхід зберігається.": [
 "Chat right in the island. Sign in once, and you stay signed in.",
 "Чат прямо в острове. Войдите в аккаунт один раз — вход сохраняется.",
@@ -1958,6 +3070,14 @@
 "Chat direkt in der Insel. Einmal anmelden, die Anmeldung bleibt.",
 "Chat dentro de la isla. Inicia sesión una vez y se mantiene.",
 "Czat prosto w wyspie. Zaloguj się raz, a logowanie zostanie zapamiętane."
+],
+"Чат із ШІ": [
+"AI chat",
+"Чат с ИИ",
+"Chat IA",
+"KI-Chat",
+"Chat con IA",
+"Czat z AI"
 ],
 "Чат із ШІ від Anthropic": [
 "AI chat by Anthropic",
@@ -2015,6 +3135,14 @@
 "Más ajustes",
 "Więcej ustawień"
 ],
+"Що відкривати на вкладці «ШІ»": [
+"What the AI tab opens",
+"Что открывать на вкладке «ИИ»",
+"Ce qu'ouvre l'onglet IA",
+"Was der KI-Tab öffnet",
+"Qué abre la pestaña IA",
+"Co otwiera karta AI"
+],
 "Що показувати на головній": [
 "What to show on Home",
 "Что показывать на главной",
@@ -2023,6 +3151,14 @@
 "Qué mostrar en Inicio",
 "Co pokazywać na stronie głównej"
 ],
+"Щоб рахувати кадри, Крапля має працювати від адміністратора": [
+"To count frames, Kraplia must run as administrator",
+"Чтобы считать кадры, Крапля должна работать от администратора",
+"Pour compter les images, Kraplia doit tourner en administrateur",
+"Zum Zählen der Bilder muss Kraplia als Administrator laufen",
+"Para contar fotogramas, Kraplia debe ejecutarse como administrador",
+"Aby liczyć klatki, Kraplia musi działać jako administrator"
+],
 "Як було": [
 "Reset",
 "Как было",
@@ -2030,6 +3166,14 @@
 "Zurücksetzen",
 "Restablecer",
 "Przywróć"
+],
+"Як змінити": [
+"How to change",
+"Как изменить",
+"Comment modifier",
+"So ändern",
+"Cómo cambiar",
+"Jak zmienić"
 ],
 "Яндекс Музика": [
 "Yandex Music",
@@ -2071,6 +3215,14 @@
 "Despejado",
 "Bezchmurnie"
 ],
+"безкоштовний ключ": [
+"free key",
+"бесплатный ключ",
+"clé gratuite",
+"kostenloser Schlüssel",
+"clave gratuita",
+"darmowy klucz"
+],
 "вимк.": [
 "off",
 "выкл.",
@@ -2094,6 +3246,14 @@
 "feucht",
 "húmedo",
 "wilgotno"
+],
+"вставте в будь-яке вікно": [
+"paste into any window",
+"вставьте в любое окно",
+"collez dans n'importe quelle fenêtre",
+"in ein beliebiges Fenster einfügen",
+"pega en cualquier ventana",
+"wklej w dowolne okno"
 ],
 "до кінця": [
 "remaining",
@@ -2126,6 +3286,14 @@
 "Untergang ",
 "ocaso ",
 "zachód "
+],
+"ключ додано": [
+"key added",
+"ключ добавлен",
+"clé ajoutée",
+"Schlüssel hinzugefügt",
+"clave añadida",
+"klucz dodany"
 ],
 "коли острів згорнуто — час видно": [
 "when the island is collapsed —",
@@ -2175,6 +3343,46 @@
 "en pausa",
 "wstrzymany"
 ],
+"не підключено": [
+"not connected",
+"не подключено",
+"non connecté",
+"nicht verbunden",
+"no conectado",
+"nie połączono"
+],
+"немає": [
+"none",
+"нет",
+"aucun",
+"keine",
+"ninguno",
+"brak"
+],
+"новий рядок": [
+"new line",
+"новая строка",
+"nouvelle ligne",
+"neue Zeile",
+"nueva línea",
+"nowa linia"
+],
+"пам'ятає всю розмову": [
+"remembers the whole conversation",
+"помнит весь разговор",
+"se souvient de toute la conversation",
+"merkt sich das ganze Gespräch",
+"recuerda toda la conversación",
+"pamięta całą rozmowę"
+],
+"платний ключ": [
+"paid key",
+"платный ключ",
+"clé payante",
+"kostenpflichtiger Schlüssel",
+"clave de pago",
+"płatny klucz"
+],
 "пошук": [
 "search",
 "поиск",
@@ -2191,6 +3399,14 @@
 "el tiempo se ve en la píldora.",
 "prosto w pigułce."
 ],
+"підключено": [
+"connected",
+"подключено",
+"connecté",
+"verbunden",
+"conectado",
+"połączono"
+],
 "секундомір": [
 "stopwatch",
 "секундомер",
@@ -2198,6 +3414,14 @@
 "Stoppuhr",
 "cronómetro",
 "stoper"
+],
+"скопійовано": [
+"copied",
+"скопировано",
+"copié",
+"kopiert",
+"copiado",
+"skopiowano"
 ],
 "сухо": [
 "dry",
@@ -2230,6 +3454,38 @@
 "Design",
 "tema",
 "motyw"
+],
+"увімкнено": [
+"on",
+"включён",
+"activé",
+"an",
+"activado",
+"włączony"
+],
+"файл зник": [
+"file is gone",
+"файл исчез",
+"fichier introuvable",
+"Datei fehlt",
+"archivo no encontrado",
+"plik zniknął"
+],
+"чекаю на телефон": [
+"waiting for the phone",
+"жду телефон",
+"en attente du téléphone",
+"warte auf das Handy",
+"esperando el móvil",
+"czekam na telefon"
+],
+"ще": [
+"more",
+"ещё",
+"de plus",
+"weitere",
+"más",
+"więcej"
 ],
 "щойно": [
 "just now",

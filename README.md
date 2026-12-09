@@ -19,7 +19,7 @@ The interface is available in **7 languages**: English, Українська, Р
 - the timer and stopwatch tick right in the pill, with a sound when time is up;
 - scroll over the pill to change the volume; middle-click pauses the music;
 - the **icon of the app that is playing** (Spotify, a browser, a media player…) next to the cover art;
-- **game mode**: in a game from **Steam**, **Epic Games** (Fortnite and others), **Xbox / PC Game Pass**, **Roblox** or **Minecraft** (Java or Bedrock) the pill shows **FPS · CPU · GPU**. Other apps, such as Zoom or a browser in fullscreen, never turn it on (FPS needs administrator rights, see below);
+- **game mode**: in a game from **Steam**, **Epic Games** (Fortnite and others), **Xbox / PC Game Pass**, **Roblox** or **Minecraft** (Java or Bedrock) the pill shows **FPS** and **CPU, GPU and RAM** load, with icons instead of labels. Other apps, such as Zoom or a browser in fullscreen, never turn it on (FPS needs administrator rights, see below);
 - **calls**: when an app uses the microphone (Telegram, Discord, Teams, Zoom…), a green bubble with a call timer appears next to the pill; click it to mute or unmute the microphone;
 - **Claude Code alerts**: when Claude Code needs your attention or finishes a task, the island tells you;
 - the island **reaches toward your cursor** when you move close, like a drop of liquid;
@@ -29,13 +29,19 @@ The interface is available in **7 languages**: English, Українська, Р
 |---|---|---|
 | ![](docs/en/game.png) | ![](docs/en/call.png) | ![](docs/en/claude.png) |
 
+| Download |
+|---|
+| ![](docs/en/download.png) |
+
 **The panel (expanded)**
 
 | | |
 |---|---|
 | **Home, your way**: press the pencil to choose and reorder blocks: music with cover art, seeking and lyrics plus clock and weather; **quick-launch apps** (press **+** to add any program, right-click to move or remove); **screenshots**; volume; CPU/RAM/battery | ![](docs/en/home.png) |
 | **Music**: the player and the **full lyrics**, scrolling with the song; the current line is highlighted | ![](docs/en/music.png) |
-| **AI**: **Claude** and **Gemini** chat **right inside the island**, each on its own switch. Sign in once and you stay signed in | ![](docs/en/ai.png) |
+| **AI → Chat**: "Ask anything" **right in the island** with **your own API key**: Claude, Gemini, ChatGPT, DeepSeek or Groq. Gemini and Groq keys are free | ![](docs/en/ai-chat.png) |
+| **AI → Claude / Gemini**: the claude.ai and gemini.google.com sites inside the island, if you'd rather sign in than use a key | ![](docs/en/ai.png) |
+| **Shelf**: drop files on the island and they wait here until you drag them into another window. New downloads land here too. **Phone**: photos, files and text from your phone via a QR code over home Wi‑Fi | ![](docs/en/shelf.png) |
 | **Weather** tiles: wind with a compass, humidity, pressure, sunrise and sunset, hourly and daily forecast | ![](docs/en/weather.png) |
 | **Clipboard**: history of the last 30 texts; click to copy again, right-click to delete | ![](docs/en/clipboard.png) |
 | **Notes**: saved automatically | ![](docs/en/notes.png) |
@@ -44,14 +50,39 @@ The interface is available in **7 languages**: English, Українська, Р
 | **Appearance**: 10 themes (including **Liquid glass**) plus your own (any background and accent color), transparency, scale, a MacBook-style notch shape, weather city, interface language | ![](docs/en/look.png) |
 | **Appearance → More**: game mode, desktop widgets, reach-for-cursor, New Year mode, FPS and Claude Code | ![](docs/en/more.png) |
 
-### Claude and Gemini (AI tab)
+### AI chat with your own key
 
-Open the **AI** tab (the sparkle icon). The panel grows taller and the chat is right there, inside the island: switch between **Claude** and **Gemini** at the top. The tray menu opens them too. Each chat keeps its conversation while you switch.
+Open **AI → Chat** (or press `Ctrl + Alt + A`). The chat runs right in the island, no browser: type a question and the answer streams in word by word. It remembers the whole conversation; **+** starts a new one.
+
+| Chat | Key |
+|---|---|
+| ![](docs/en/ai-chat.png) | ![](docs/en/ai-key.png) |
+
+1. Click the gear at the top right (or **Add key**) and pick a service: **Claude**, **Gemini**, **ChatGPT**, **DeepSeek** or **Groq**.
+2. **Get a key** opens the page where you create one. **Gemini** ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) and **Groq** ([console.groq.com/keys](https://console.groq.com/keys)) keys are free: just sign in. Claude, ChatGPT and DeepSeek are paid per use on the service's website.
+3. Paste the key and click **Save**. You can leave the model as is: the defaults are `claude-opus-5-5`, `gemini-flash-latest`, `gpt-5-mini`, `deepseek-chat` and `llama-3.3-70b-versatile`.
+
+The key is stored only on this computer, in `%APPDATA%\Kraplia\ai.ini`, encrypted for your Windows account (DPAPI). Messages go straight to the chosen service; Kraplia doesn't relay them anywhere.
+
+### Claude and Gemini websites (AI tab)
+
+Without a key, the **AI** tab also has **Claude** and **Gemini**: their websites right inside the island. The tray menu opens them too. Each chat keeps its conversation while you switch.
 
 - It uses **WebView2**, the Edge engine that comes with Windows 10 and 11, so nothing extra is installed. If your Windows lacks it, the tab offers to install it or to open the chat in a separate window.
 - You sign in on claude.ai or gemini.google.com itself. Kraplia never sees your password. The sign-in is kept in `%APPDATA%\Kraplia\chat`. Delete that folder to sign out everywhere.
 - The buttons at the top go back, reload, and open the chat in a separate Edge window. Links from answers open in your usual browser.
 - While you type in the chat, the panel stays open. Click anywhere else and it folds back.
+
+### Shelf and phone
+
+Drag a file onto the island and it goes on the **Shelf** (the tab with the box icon). From there you can drag it into any window or click to open it; right-click gives **Show in folder**, **Copy** (paste into any window) and **Remove from shelf**. New downloads show up here on their own.
+
+**Phone → Connect** shows a QR code. Point your phone's camera at it to open a page where you can:
+- send photos and files to the computer (saved to `Downloads\Kraplia` and put on the shelf);
+- send text, which goes straight to the computer's clipboard;
+- download shelf files to the phone.
+
+The phone and computer must be on the same Wi‑Fi. The first time, Windows asks for network access: allow it for **private** networks. The link carries a random key, and the connection turns itself off after 20 idle minutes.
 
 ### Screenshots with drawing
 
@@ -118,14 +149,35 @@ Works on Windows 10 and 11 (needs .NET Framework 4.8, which is already part of W
 
 | Keys | Action |
 |---|---|
+| `Alt + Space` | search and commands |
+| `Ctrl + Alt + A` | AI chat, cursor straight in the input box |
+| `Ctrl + Alt + D` | voice to text (Windows voice typing) |
+| `Ctrl + Alt + R` | screen recording (Windows Snipping Tool) |
+| `Ctrl + Alt + S` | screenshot of an area, with drawing |
+| `Ctrl + Alt + Shift + S` | full-screen screenshot |
+| `Ctrl + Alt + O` | text from screen (OCR): select an area and its text goes to the clipboard |
+| `Ctrl + Alt + V` | clipboard history |
+| `Ctrl + Alt + Shift + V` | paste as plain text |
+| `Ctrl + Alt + M` | mute or unmute the microphone |
+| `Ctrl + Alt + C` | color picker: copies the color of any point on screen (`#RRGGBB`) |
+| `Ctrl + Alt + Space` | open or close the panel |
 | `Ctrl + Alt + T` | next theme |
 | `Ctrl + Alt + I` | hide or show the island |
-| `Ctrl + Alt + Space` | open or close the panel |
-| `Alt + Space` | search |
-| `Ctrl + Alt + S` | screenshot of an area, with drawing |
-| `Ctrl + Alt + Q` | quit Kraplia. You choose these keys in the setup wizard and can change or turn them off in **Appearance → More** or the tray menu |
+| `Ctrl + Alt + Q` | quit Kraplia |
 
-The tray icon (next to the Windows clock) has a menu with search, Claude, Gemini, themes, widgets, interface language, autostart, Claude Code, FPS, the settings folder and Quit.
+**Every shortcut can be changed or turned off** in **Settings → Shortcuts**: click the keys on the right. If another app already took a combination, its row gets a red frame.
+
+Text from screen uses the recognizer built into Windows and works offline. It reads the languages whose Windows language packs include text recognition.
+
+The tray icon (next to the Windows clock) has a menu with **Settings…**, search, AI chat, Claude, Gemini, themes, widgets, interface language, autostart, Claude Code, FPS, the settings folder and Quit.
+
+### Settings window
+
+**Settings…** in the tray menu (or the gear on the Appearance tab) opens a separate window: sections on the left (General, Appearance, Home, Holidays, Shortcuts, AI, Weather, Music, Games, Shelf, About), a live preview of the collapsed island at the top, and switches with short explanations on the right. Changes are saved instantly.
+
+| General | Shortcuts |
+|---|---|
+| ![](docs/en/settings.png) | ![](docs/en/settings-keys.png) |
 
 ### FPS in games
 
@@ -180,7 +232,7 @@ The app appears in `bin\Kraplia.exe`.
 
 ## Linux
 
-The [`linux`](linux) folder contains a separate version written in Python + GTK 3. It has the same tabs, themes, languages and setup wizard. The features added in 1.2 (the Music tab, game mode and FPS, calls, search, widgets, Claude Code alerts, snow, Liquid glass) are Windows-only for now.
+The [`linux`](linux) folder contains a separate version written in Python + GTK 3. It has the same tabs, themes, languages and setup wizard. The features added in 1.2 (the Music tab, game mode and FPS, calls, search, widgets, Claude Code alerts, snow, Liquid glass) and in 1.6 (key-based AI chat, shelf and phone, the settings window, color picker, OCR) are Windows-only for now.
 
 ```sh
 cd linux
@@ -242,6 +294,8 @@ python tools/gen_lang.py
 - Settings and notes are stored locally: `%APPDATA%\Kraplia` on Windows, `~/.config/kraplia` on Linux.
 - Kraplia keeps a short log of starts, exits and errors in `%APPDATA%\Kraplia\kraplia.log`. If the island closes by itself, that file shows why.
 - Clipboard history is kept in memory only and disappears when you quit.
+- The AI chat key is stored encrypted in `%APPDATA%\Kraplia\ai.ini` and is sent only to the AI service you chose. The shelf remembers only file paths (`shelf.txt`).
+- The phone link works only on your local network, with no cloud.
 - Search, FPS, call detection and widgets work entirely on your computer. “Search the web” opens your browser.
 - Kraplia changes `~/.claude/settings.json` only when you press **Connect**, and makes a backup first.
 - Weather comes from [open-meteo.com](https://open-meteo.com) and lyrics from [lrclib.net](https://lrclib.net). Both are free and need no API keys. Only the song title and artist are sent to lrclib.net.

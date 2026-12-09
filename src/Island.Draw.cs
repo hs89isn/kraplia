@@ -23,9 +23,9 @@ namespace Kraplia
         bool interactive;
         DateTime nextBlink = DateTime.Now.AddSeconds(3);
 
-        static readonly string[] TabNames = { "Головна", "Погода", "Буфер обміну", "Нотатки", "Таймер", "Система", "Вигляд", "Музика", "ШІ" };
-        static readonly string[] TabIcons = { "", null, "", "", "", "", "", "" , null };
-        static readonly int[] TabOrder = { 0, 7, 8, 1, 2, 3, 4, 5, 6 };   // «Музика» і «ШІ» одразу після «Головної»
+        static readonly string[] TabNames = { "Головна", "Погода", "Буфер обміну", "Нотатки", "Таймер", "Система", "Вигляд", "Музика", "ШІ", "Полиця" };
+        static readonly string[] TabIcons = { "", null, "", "", "", "", "", "" , null, "" };
+        static readonly int[] TabOrder = { 0, 7, 8, 9, 1, 2, 3, 4, 5, 6 };   // «Музика» і «ШІ» одразу після «Головної»
 
         void InitDraw()
         {
@@ -256,7 +256,7 @@ namespace Kraplia
         {
             if (gameMode)
             {
-                float gw = 40 + Measure(GameRest(), fPill) + 20;
+                float gw = 40 + GameRestWidth() + 14;
                 if (gameFps >= 0) gw += Measure(Math.Round(gameFps) + " FPS", fPill) + 14;
                 return Math.Max(180, gw);
             }
@@ -404,7 +404,7 @@ namespace Kraplia
             for (int j = 0; j < TabOrder.Length; j++)
             {
                 int i = TabOrder[j], k = i;
-                var r = new RectangleF(12 + j * 36, 10, 32, 32);
+                var r = new RectangleF(12 + j * 34, 10, 32, 32);
                 bool sel = tab == i, hot = Hot("tab" + i);
                 if (sel) Fill(g, A(T.Accent, T.Light ? 45 : 60), r, 11);
                 else if (hot) Fill(g, T.Card, r, 11);
@@ -414,13 +414,21 @@ namespace Kraplia
                 else Glyph(g, TabIcons[i], 16, ic, r.X + 16, r.Y + 16);
                 Z(r, "tab" + i, () => SetTab(k));
             }
-            Txt(g, L.T(TabNames[tab]), fB, T.Fg, new RectangleF(344, 10, 104, 32), 0);
+            float tx = 12 + TabOrder.Length * 34 + 6;
+            Txt(g, L.T(TabNames[tab]), fB, T.Fg, new RectangleF(tx, 10, (tab == 0 || tab == 6 ? EXP_W - 92 : EXP_W - 52) - tx, 32), 0);
             if (tab == 0)
             {
                 var er = new RectangleF(EXP_W - 90, 10, 36, 32);
                 if (homeEdit || Hot("hedit")) Fill(g, homeEdit ? A(T.Accent, 60) : T.Card, er, 11);
                 Glyph(g, "\uE70F", 14, homeEdit ? T.Accent : T.Sub, er.X + 18, er.Y + 16);
                 Z(er, "hedit", () => { homeEdit = !homeEdit; });
+            }
+            if (tab == 6)
+            {
+                var gr = new RectangleF(EXP_W - 90, 10, 36, 32);
+                if (Hot("allset")) Fill(g, T.Card, gr, 11);
+                Glyph(g, "", 14, T.Sub, gr.X + 18, gr.Y + 16);
+                Z(gr, "allset", () => OpenSettingsWindow(1));
             }
             var pr = new RectangleF(EXP_W - 50, 10, 36, 32);
             if (pinned || Hot("pin")) Fill(g, pinned ? A(T.Accent, 60) : T.Card, pr, 11);
@@ -438,6 +446,7 @@ namespace Kraplia
                 case 6: if (lookPage == 1) DrawLook2(g); else DrawLook(g); break;
                 case 7: DrawMusic(g); break;
                 case 8: DrawAi(g); break;
+                case 9: DrawShelf(g); break;
             }
         }
 

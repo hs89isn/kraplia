@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -31,11 +32,26 @@ namespace Kraplia
             return s;
         }
 
-        string GameRest()
+        // значки замість підписів: процесор, відеокарта, оперативна пам'ять
+        List<KeyValuePair<int, float>> GameStats()
         {
-            string rest = L.T("ЦП") + " " + (int)sys.Cpu + "%";
-            if (gpu.Value >= 0) rest += "   " + L.T("ГП") + " " + (int)gpu.Value + "%";
-            return rest;
+            var l = new List<KeyValuePair<int, float>>();
+            l.Add(new KeyValuePair<int, float>(0, sys.Cpu));
+            if (gpu.Value >= 0) l.Add(new KeyValuePair<int, float>(1, gpu.Value));
+            l.Add(new KeyValuePair<int, float>(2, sys.Ram));
+            return l;
+        }
+
+        float GameRestWidth()
+        {
+            float w = 0;
+            foreach (var st in GameStats()) w += 20 + Measure((int)st.Value + "%", fPill) + 12;
+            return w;
+        }
+
+        static Color LoadColor(float v)
+        {
+            return v < 60 ? Color.FromArgb(255, 48, 209, 88) : v < 85 ? Color.FromArgb(255, 255, 214, 10) : Color.FromArgb(255, 255, 69, 58);
         }
 
         void DrawGamePill(Graphics g)
@@ -50,8 +66,52 @@ namespace Kraplia
                 Txt(g, f, fPill, fc, new RectangleF(x, 0, 90, PILL_H), 0);
                 x += Measure(f, fPill) + 14;
             }
-            string rest = GameRest();
-            Txt(g, rest, fPill, T.Fg, new RectangleF(x, 0, cw - x - 12, PILL_H), 0);
+            foreach (var st in GameStats())
+            {
+                HwIcon(g, st.Key, x + 8, cy, T.Sub);
+                x += 20;
+                string v = (int)st.Value + "%";
+                Txt(g, v, fPill, st.Value >= 60 ? LoadColor(st.Value) : T.Fg, new RectangleF(x, 0, 60, PILL_H), 0);
+                x += Measure(v, fPill) + 12;
+            }
+        }
+
+        /// Маленькі значки «залізa»: 0 процесор, 1 відеокарта, 2 оперативна пам'ять.
+        void HwIcon(Graphics g, int kind, float cx, float cy, Color c)
+        {
+            using (var pen = new Pen(c, 1.4f))
+            {
+                if (kind == 0)
+                {
+                    var r = new RectangleF(cx - 5, cy - 5, 10, 10);
+                    using (var p = RR(r, 2)) g.DrawPath(pen, p);
+                    using (var b = new SolidBrush(c)) g.FillRectangle(b, cx - 2, cy - 2, 4, 4);
+                    for (int i = -1; i <= 1; i++)
+                    {
+                        float o = i * 3.2f;
+                        g.DrawLine(pen, cx + o, cy - 5, cx + o, cy - 8);
+                        g.DrawLine(pen, cx + o, cy + 5, cx + o, cy + 8);
+                        g.DrawLine(pen, cx - 5, cy + o, cx - 8, cy + o);
+                        g.DrawLine(pen, cx + 5, cy + o, cx + 8, cy + o);
+                    }
+                }
+                else if (kind == 1)
+                {
+                    var r = new RectangleF(cx - 8, cy - 5, 15, 10);
+                    using (var p = RR(r, 2)) g.DrawPath(pen, p);
+                    g.DrawEllipse(pen, cx - 4.5f, cy - 3, 6, 6);
+                    g.DrawLine(pen, cx + 3.5f, cy - 2, cx + 3.5f, cy + 2);
+                    g.DrawLine(pen, cx - 6, cy + 5, cx - 6, cy + 8);
+                    g.DrawLine(pen, cx - 6, cy + 8, cx + 2, cy + 8);
+                }
+                else
+                {
+                    var r = new RectangleF(cx - 8, cy - 4, 16, 7);
+                    using (var p = RR(r, 1.5f)) g.DrawPath(pen, p);
+                    for (int i = 0; i < 3; i++) using (var b = new SolidBrush(c)) g.FillRectangle(b, cx - 6 + i * 4.5f, cy - 2, 2.6f, 3);
+                    for (int i = 0; i < 5; i++) g.DrawLine(pen, cx - 6.5f + i * 3.2f, cy + 3, cx - 6.5f + i * 3.2f, cy + 6);
+                }
+            }
         }
 
         // ───────────── значок Claude (помаранчева «зірочка») ─────────────
@@ -287,23 +347,28 @@ namespace Kraplia
 
         void DrawAi(Graphics g)
         {
-            int k = S.AiChat == 1 ? 1 : 0;
-            // перемикач Claude / Gemini
-            var seg = new RectangleF(16, 52, 252, 34);
+            int view = S.AiView < 0 || S.AiView > 2 ? 0 : S.AiView;
+            // перемикач: чат за ключем / Claude / Gemini
+            string[] names = { L.T("Чат"), "Claude", "Gemini" };
+            var seg = new RectangleF(16, 52, 330, 34);
             Fill(g, T.Card, seg, 12);
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 3; i++)
             {
                 int ii = i;
-                var r = new RectangleF(seg.X + 3 + i * 123, seg.Y + 3, 123, 28);
-                bool sel = i == k, hot = Hot("aiseg" + i);
+                var r = new RectangleF(seg.X + 3 + i * 108, seg.Y + 3, 108, 28);
+                bool sel = i == view, hot = Hot("aiseg" + i);
                 if (sel) Fill(g, A(T.Accent, T.Light ? 45 : 70), r, 10);
                 else if (hot) Fill(g, A(T.Fg, T.Light ? 14 : 22), r, 10);
-                float icx = r.X + 24, icy = r.Y + 14;
-                if (i == 0) ClaudeMark(g, icx, icy, 7, ClaudeOrange);
+                float icx = r.X + 22, icy = r.Y + 14;
+                if (i == 0) Sparkle(g, icx, icy, 8, T.Light ? T.Accent : Color.White, false);
+                else if (i == 1) ClaudeMark(g, icx, icy, 7, ClaudeOrange);
                 else Sparkle(g, icx, icy, 8, Color.White, true);
-                Txt(g, AiWindows.Names[i], fS, sel ? (T.Light ? T.Fg : Color.White) : T.Fg, new RectangleF(r.X + 40, r.Y, r.Width - 44, r.Height), 0);
-                Z(r, "aiseg" + i, () => { S.AiChat = ii; S.Save(); });
+                Txt(g, names[i], fS, sel ? (T.Light ? T.Fg : Color.White) : T.Fg, new RectangleF(r.X + 36, r.Y, r.Width - 38, r.Height), 0);
+                Z(r, "aiseg" + i, () => { S.AiView = ii; S.Save(); });
             }
+
+            if (view == 0) { DrawAiOwn(g); return; }
+            int k = view - 1;
             // праворуч: назад, оновити, відкрити в окремому вікні
             string[] gl = { "\uE72B", "\uE72C", "\uE8A7" };
             string[] ids = { "aiback", "aireload", "aiwin" };
@@ -346,6 +411,43 @@ namespace Kraplia
                 else Chip(g, b1, L.T("Встановити WebView2"), "aiget", () => { try { System.Diagnostics.Process.Start("https://developer.microsoft.com/microsoft-edge/webview2/"); } catch { } }, true);
                 Chip(g, b2, L.T("Відкрити у вікні"), "aiopen", () => OpenAi(k));
             }
+        }
+
+        /// Вкладка «Чат»: власне вікно чату лежить поверх; тут кнопки й те, що видно до його появи.
+        void DrawAiOwn(Graphics g)
+        {
+            string[] gl = { "\uE710", "\uE713" };
+            string[] ids = { "ainew", "aikey" };
+            for (int i = 0; i < 2; i++)
+            {
+                int ii = i;
+                var r = new RectangleF(EXP_W - 16 - 38 * (2 - i) + 4, 52, 34, 34);
+                Fill(g, Hot(ids[i]) ? A(T.Fg, T.Light ? 26 : 40) : T.Card, r, 12);
+                Glyph(g, gl[i], 14, T.Fg, r.X + 17, r.Y + 17);
+                Z(r, ids[i], () =>
+                {
+                    if (ai == null) return;
+                    if (ii == 0) ai.NewChat(); else ai.ToggleSettings();
+                    ai.FocusInput();
+                });
+            }
+            var cr = ChatRect;
+            Fill(g, Theme.Mix(T.Bg1, T.Bg2, 0.5f), cr, 16);
+            Fill(g, T.Card, cr, 16);
+            if (!shotMode) return;
+            if (shotChat != null) { Img(g, shotChat, cr, 16); return; }
+            // у режимі знімків вікна чату немає: малюємо порожній чат
+            float cx = cr.X + cr.Width / 2, cy = cr.Y + cr.Height / 2 - 60;
+            Fill(g, A(T.Accent, 60), new RectangleF(cx - 26, cy - 26, 52, 52), 16);
+            Sparkle(g, cx, cy, 15, T.Light ? T.Accent : Color.White, false);
+            Txt(g, L.T("Спитайте що завгодно"), fH, T.Fg, new RectangleF(cr.X + 20, cy + 36, cr.Width - 40, 26), 1);
+            Txt(g, "Gemini · gemini-flash-latest", fXS, T.Sub, new RectangleF(cr.X + 20, cy + 64, cr.Width - 40, 18), 1);
+            Txt(g, L.T("пам'ятає всю розмову") + " · Shift+Enter — " + L.T("новий рядок"), fXS, T.Sub, new RectangleF(cr.X + 20, cy + 82, cr.Width - 40, 18), 1);
+            var ir = new RectangleF(cr.X + 14, cr.Bottom - 56, cr.Width - 28, 42);
+            Fill(g, A(T.Fg, T.Light ? 18 : 22), ir, 18);
+            Txt(g, L.T("Напишіть повідомлення…"), fS, T.Sub, new RectangleF(ir.X + 16, ir.Y, ir.Width - 70, ir.Height), 0);
+            Fill(g, T.Accent, new RectangleF(ir.Right - 40, ir.Y + 4, 34, 34), 17);
+            Glyph(g, "\uE724", 14, Color.White, ir.Right - 23, ir.Y + 21);
         }
     }
 }

@@ -90,8 +90,10 @@ namespace Kraplia
         public int WLoadX = -1, WLoadY = -1, WClockX = -1, WClockY = -1;
         public bool StretchToCursor = true; // «живий» острів тягнеться до курсора
         public string QuitHotkey = "Ctrl+Alt+Q"; // закрити Краплю; порожньо — вимкнено
-        public int AiChat = 0;             // вкладка «ШІ»: 0 Claude, 1 Gemini
+        public string HotkeyMap = "";     // свої клавіші для дій: id=Ctrl+Alt+X;…
+        public int AiView = 0;             // вкладка «ШІ»: 0 чат за ключем, 1 Claude, 2 Gemini
         public string Home = "player,apps,shots,volume"; // блоки головної вкладки, по порядку
+        public bool Downloads = true;      // показувати нові завантаження й класти їх на полицю
         public string Apps = "";           // програми швидкого запуску через «|»; порожньо — стандартний набір
         public string City = "Київ";
         public double Lat = 50.4501, Lon = 30.5234;

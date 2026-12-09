@@ -44,6 +44,7 @@ namespace Kraplia
         const float AI_MAX = 640;   // найбільша висота панелі з чатом ШІ
         // вкладка «ШІ»: чат Claude / Gemini прямо в острові
         WebChat chat;
+        AiChatForm ai;
         /// Висота розгорнутої панелі: для чату — вища, але не більша за екран.
         float ExpH
         {
@@ -192,6 +193,8 @@ namespace Kraplia
             Native.AddClipboardFormatListener(Handle);
             if (!shotMode)
             {
+                InitDrop();
+                InitDownloads();
                 RegisterHotkeys();
                 // якщо Windows закриє Краплю для оновлення (Restart Manager), вона сама запустить її знову
                 try { Native.RegisterApplicationRestart("", 1 | 2 | 8); } catch { } // не після збою, зависання чи перезавантаження
@@ -202,14 +205,10 @@ namespace Kraplia
 
         void RegisterHotkeys()
         {
-            const uint ALT = 1, CTRL = 2, NOREPEAT = 0x4000;
-            for (int i = 1; i <= 6; i++) Native.UnregisterHotKey(Handle, i);
-            Native.RegisterHotKey(Handle, 1, CTRL | ALT | NOREPEAT, (uint)Keys.T);
-            Native.RegisterHotKey(Handle, 6, CTRL | ALT | NOREPEAT, (uint)Keys.S);   // знімок області з малюванням
-            Native.RegisterHotKey(Handle, 2, CTRL | ALT | NOREPEAT, (uint)Keys.I);
-            Native.RegisterHotKey(Handle, 3, CTRL | ALT | NOREPEAT, (uint)Keys.Space);
-            Native.RegisterHotKey(Handle, 4, ALT | NOREPEAT, (uint)Keys.Space);
-            // клавіші, щоб закрити Краплю (обирають у майстрі або у «Вигляд → Ще»)
+            const uint NOREPEAT = 0x4000;
+            UnregisterAllKeys();
+            RegisterActionKeys();
+            // клавіші, щоб закрити Краплю (обирають у майстрі або в налаштуваннях)
             uint mods; Keys key;
             quitKeyOk = true;
             if (Hotkeys.Parse(S.QuitHotkey, out mods, out key))
@@ -223,13 +222,16 @@ namespace Kraplia
         {
             if (expanded) Collapse();
             // поки вікно відкрите, наші гарячі клавіші не перехоплюють натискання
-            for (int i = 1; i <= 6; i++) Native.UnregisterHotKey(Handle, i);
+            UnregisterAllKeys();
+            var taken = new List<string>();
+            foreach (var o in HkActions()) taken.Add(KeyOf(o));
+            Hotkeys.Taken = taken;
             try
             {
                 using (var d = new HotkeyDialog(S.QuitHotkey))
                     if (FrontDialog.Show(d) == DialogResult.OK) { S.QuitHotkey = d.Result ?? ""; S.Save(); }
             }
-            finally { RegisterHotkeys(); BuildTrayMenu(); }
+            finally { Hotkeys.Taken = null; RegisterHotkeys(); BuildTrayMenu(); }
         }
 
         protected override void WndProc(ref Message m)
@@ -239,15 +241,12 @@ namespace Kraplia
             if (m.Msg == 0x0011) Log.Write("Windows asks to close (WM_QUERYENDSESSION, flags 0x" + m.LParam.ToInt64().ToString("X") + ")");
             if (m.Msg == 0x0016 && m.WParam != IntPtr.Zero) Log.Write("session ending (WM_ENDSESSION, flags 0x" + m.LParam.ToInt64().ToString("X") + ")");
             if (m.Msg == Native.WM_CLIPBOARDUPDATE) { OnClipboard(); return; }
+            if (m.Msg == 0x0233) { OnDropFiles(m.WParam); return; } // WM_DROPFILES: файли кинули на острів
             if (m.Msg == Native.WM_HOTKEY)
             {
                 int id = m.WParam.ToInt32();
-                if (id == 1) CycleTheme();
-                else if (id == 2) ToggleHidden();
-                else if (id == 3) { if (expanded) Collapse(); else { Expand(); pinned = true; } }
-                else if (id == 4) { if (searchMode) CloseSearch(); else OpenSearch(); }
-                else if (id == 5) { Log.Write("quit by hotkey " + S.QuitHotkey); ExitApp(); }
-                else if (id == 6) StartSnip(false);
+                if (id == 5) { Log.Write("quit by hotkey " + S.QuitHotkey); ExitApp(); }
+                else RunHotkey(id);
                 return;
             }
             if (m.Msg == 0x004A) // WM_COPYDATA: сповіщення від Claude Code та інших програм
@@ -380,6 +379,7 @@ namespace Kraplia
         {
             if (!shotMode) Rescue.Check(Handle, Bounds.Contains(Cursor.Position));
             sys.UpdateCpuRam();
+            if (!shotMode) CheckDownloads(now);
             bool needGpu = gameMode || wLoad != null || (expanded && tab == 5);
             if (needGpu) gpu.Update();
             cpuHist[histPos] = sys.Cpu; gpuHist[histPos] = Math.Max(0, gpu.Value); histPos = (histPos + 1) % cpuHist.Length;
@@ -450,7 +450,7 @@ namespace Kraplia
         bool IsFullscreenForeground()
         {
             var fg = Native.GetForegroundWindow();
-            if (fg == IntPtr.Zero || fg == Handle || fg == overlay.Handle || (chat != null && fg == chat.Handle) || fg == Native.GetShellWindow() || fg == Native.GetDesktopWindow()) return false;
+            if (fg == IntPtr.Zero || fg == Handle || fg == overlay.Handle || (chat != null && fg == chat.Handle) || (ai != null && fg == ai.Handle) || fg == Native.GetShellWindow() || fg == Native.GetDesktopWindow()) return false;
             string cls = Native.ClassOf(fg);
             if (cls == "WorkerW" || cls == "Progman" || cls == "Shell_TrayWnd") return false;
             Native.RECT r;
@@ -470,13 +470,17 @@ namespace Kraplia
                 if (inside && !S.ClickToOpen && !alarm && !gameMode)
                 {
                     if (hoverStart == DateTime.MinValue) hoverStart = now;
-                    else if ((now - hoverStart).TotalMilliseconds > 160) Expand();
+                    else if ((now - hoverStart).TotalMilliseconds > 160)
+                    {
+                        Expand();
+                        if (Control.MouseButtons == MouseButtons.Left) SetTab(SHELF_TAB);  // тягнуть файл на острів
+                    }
                 }
                 else hoverStart = DateTime.MinValue;
             }
             else if (!pinned)
             {
-                bool keep = inside || (overlay.Visible && overlay.ContainsFocus) || dragZone != null || dialogOpen || searchMode || (chat != null && chat.IsForeground);
+                bool keep = inside || (overlay.Visible && overlay.ContainsFocus) || dragZone != null || dialogOpen || searchMode || (chat != null && chat.IsForeground) || (ai != null && ai.IsForeground);
                 if (keep) leaveStart = DateTime.MinValue;
                 else if (leaveStart == DateTime.MinValue) leaveStart = now;
                 else if ((now - leaveStart).TotalMilliseconds > 450) Collapse();
@@ -490,6 +494,7 @@ namespace Kraplia
             media.Fast = true;
             trimAt = DateTime.MaxValue;
             if (tab == 5) { sys.UpdateNet(); }
+            if (ActActive && actKind == "download") SetTab(SHELF_TAB);
         }
 
         void Collapse()
@@ -499,6 +504,7 @@ namespace Kraplia
             editingCity = false; searchMode = false; lookPage = 0;
             if (overlay.Visible) overlay.Hide();
             if (chat != null) chat.HideChat();
+            if (ai != null) ai.HideChat();
             homeEdit = false;
             if (notesDirty) SaveNotes();
             trimAt = DateTime.Now.AddSeconds(3);
@@ -516,7 +522,7 @@ namespace Kraplia
         // ───────────────────────────── активності ─────────────────────────────
         void Activity(string icon, string text, string sub, float bar, Color color, int ms)
         {
-            actIcon = icon; actText = text; actSub = sub; actBar = bar; actColor = color; actArt = null;
+            actIcon = icon; actText = text; actSub = sub; actBar = bar; actColor = color; actArt = null; actKind = null;
             actUntil = DateTime.Now.AddMilliseconds(ms);
         }
 
@@ -665,26 +671,38 @@ namespace Kraplia
         /// Вікно чату лежить точно над областю чату на вкладці «ШІ», коли панель повністю розгорнута.
         void UpdateChat()
         {
-            bool want = !shotMode && shownNow && expanded && tab == 8 && !searchMode && WebChat.Available
+            bool open = !shotMode && shownNow && expanded && tab == 8 && !searchMode
                         && Math.Abs(cw - EXP_W) < 1 && Math.Abs(ch - ExpH) < 1;
-            if (want)
+            Rectangle sr = Rectangle.Empty;
+            if (open)
+            {
+                RectangleF r = ChatRect;
+                sr = new Rectangle((int)Math.Round(winX + (OX + r.X) * scale), (int)Math.Round(winY + (TopGap + r.Y) * scale),
+                                   (int)Math.Round(r.Width * scale), (int)Math.Round(r.Height * scale));
+            }
+            if (open && S.AiView > 0 && WebChat.Available)
             {
                 if (chat == null) { chat = new WebChat(); chat.Owner = this; }
-                RectangleF r = ChatRect;
-                var sr = new Rectangle((int)Math.Round(winX + (OX + r.X) * scale), (int)Math.Round(winY + (TopGap + r.Y) * scale),
-                                       (int)Math.Round(r.Width * scale), (int)Math.Round(r.Height * scale));
-                chat.ShowAt(sr, S.AiChat == 1 ? 1 : 0, (int)(16 * scale), Theme.Mix(T.Bg1, T.Bg2, 0.5f));
+                chat.ShowAt(sr, S.AiView == 2 ? 1 : 0, (int)(16 * scale), Theme.Mix(T.Bg1, T.Bg2, 0.5f));
             }
             else if (chat != null && chat.Visible) chat.HideChat();
+            if (open && S.AiView == 0)
+            {
+                if (ai == null) { ai = new AiChatForm(); ai.Owner = this; }
+                ai.ShowAt(sr, (int)(16 * scale), scale, T);
+                if (pendingAiKey >= 0) { ai.OpenKey(pendingAiKey); pendingAiKey = -1; ai.FocusInput(); }
+                else if (pendingAiFocus) { pendingAiFocus = false; ai.FocusInput(); }
+            }
+            else if (ai != null && ai.Visible) ai.HideChat();
         }
 
         RectangleF ChatRect { get { return new RectangleF(14, 94, EXP_W - 28, ExpH - 108); } }
 
-        /// Відкриває острів одразу на чаті Claude (0) або Gemini (1).
+        /// Відкриває острів одразу на чаті: 0 — за ключем, 1 — Claude, 2 — Gemini.
         void OpenChat(int k)
         {
             userHidden = false;
-            S.AiChat = k; S.Save();
+            S.AiView = k; S.Save();
             if (searchMode) CloseSearch();
             SetTab(8);
             if (!expanded) Expand();
@@ -756,6 +774,12 @@ namespace Kraplia
                 if (int.TryParse(z.Id.Substring(4), out idx) && idx < clips.Count) clips.RemoveAt(idx);
                 return;
             }
+            if (e.Button == MouseButtons.Right && z.Id != null && z.Id.StartsWith("shelf") && z.Id != "shelfclear")
+            {
+                int si;
+                if (int.TryParse(z.Id.Substring(5), out si)) ShelfMenu(si);
+                return;
+            }
             if (e.Button == MouseButtons.Right && z.Id != null && z.Id.StartsWith("app") && z.Id != "appadd")
             {
                 int ai;
@@ -768,7 +792,7 @@ namespace Kraplia
             if (z.Click != null) z.Click();
         }
 
-        protected override void OnMouseUp(MouseEventArgs e) { dragZone = null; }
+        protected override void OnMouseUp(MouseEventArgs e) { dragZone = null; ShelfMouseUp(); }
 
         protected override void OnMouseWheel(MouseEventArgs e)
         {
@@ -878,12 +902,14 @@ namespace Kraplia
                 langs.MenuItems.Add(mi);
             }
             menu.MenuItems.Add(langs);
+            menu.MenuItems.Add(L.T("Налаштування…"), delegate { OpenSettingsWindow(0); });
             menu.MenuItems.Add(L.T("Пошук") + "  (Alt+Space)", delegate { userHidden = false; OpenSearch(); });
             var wi = new MenuItem(L.T("Віджети на робочому столі"), delegate { S.Widgets = !S.Widgets; S.Save(); UpdateWidgets(); BuildTrayMenu(); });
             wi.Checked = S.Widgets;
             menu.MenuItems.Add(wi);
-            menu.MenuItems.Add("Claude", delegate { OpenChat(AiWindows.Claude); });
-            menu.MenuItems.Add("Gemini", delegate { OpenChat(AiWindows.Gemini); });
+            menu.MenuItems.Add(L.T("Чат із ШІ"), delegate { OpenChat(0); });
+            menu.MenuItems.Add("Claude", delegate { OpenChat(1); });
+            menu.MenuItems.Add("Gemini", delegate { OpenChat(2); });
             menu.MenuItems.Add(L.T("Підключити Claude Code"), delegate { ConnectClaude(); });
             if (!FpsMonitor.IsAdmin) menu.MenuItems.Add(L.T("Увімкнути FPS (перезапуск від адміністратора)"), delegate { RestartAsAdmin(); });
             var auto = new MenuItem(L.T("Запускати разом з Windows"), delegate { Settings.Autostart = !Settings.Autostart; autoCache = Settings.Autostart; BuildTrayMenu(); });
@@ -926,7 +952,7 @@ namespace Kraplia
         {
             SaveNotes();
             S.Save();
-            try { Native.RemoveClipboardFormatListener(Handle); for (int i = 1; i <= 6; i++) Native.UnregisterHotKey(Handle, i); } catch { }
+            try { Native.RemoveClipboardFormatListener(Handle); UnregisterAllKeys(); } catch { }
             try { fpsMon.Stop(); } catch { }
             if (wLoad != null) wLoad.Close();
             if (wClock != null) wClock.Close();
@@ -1037,7 +1063,8 @@ namespace Kraplia
             if (L.Cur != 0 && S.City == "Київ") S.City = "Kyiv";  // лише для знімків, не зберігається
             int saveTheme = S.Theme; S.Theme = 3; T = S.CurrentTheme;
             int saveSnow = S.Snow; S.Snow = 2;  // на звичайних знімках — без новорічного режиму  // знімки завжди в темі «Океан», як у README
-            for (int t = 0; t < 9; t++) Shot(Path.Combine(dir, "tab" + t + ".png"), true, t);
+            shelfLoaded = true; AiApi.NoFile = true;
+            for (int t = 0; t < 10; t++) Shot(Path.Combine(dir, "tab" + t + ".png"), true, t);
             Shot(Path.Combine(dir, "pill.png"), false, 0);
             ShotsExtra(dir);
             for (int i = 0; i < Theme.Presets.Length; i++)

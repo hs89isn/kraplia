@@ -47,9 +47,12 @@ namespace Kraplia
             return s + key.ToString();
         }
 
+        /// Поки людина міняє одну комбінацію — усі інші, вже зайняті Краплею.
+        public static System.Collections.Generic.List<string> Taken;
+
         public static bool IsOwn(string s)
         {
-            foreach (var o in Own) if (string.Equals(o, s, StringComparison.OrdinalIgnoreCase)) return true;
+            foreach (var o in Taken != null ? Taken.ToArray() : Own) if (string.Equals(o, s, StringComparison.OrdinalIgnoreCase)) return true;
             return false;
         }
 

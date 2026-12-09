@@ -559,7 +559,7 @@ namespace Kraplia
             searchQ = "(12+8)*3"; BuildResults(); Shot(Path.Combine(dir, "search-calc.png"), true, 0);
             searchMode = false;
             // ігровий режим
-            gameMode = true; gameFps = 143; gpu.Value = 85; sys.Cpu = 38;
+            gameMode = true; gameFps = 143; gpu.Value = 85; sys.Cpu = 38; sys.Ram = 62;
             Shot(Path.Combine(dir, "game.png"), false, 0);
             gameMode = false;
             // дзвінок
@@ -580,6 +580,47 @@ namespace Kraplia
             ShotWide(Path.Combine(dir, "snow.png"), true);
             S.Snow = snowSave; flakes.Clear();
             for (int i = 0; i < cap.Length; i++) cap[i] = 0;
+            // полиця й телефон
+            shelfLoaded = true; shelf.Clear();
+            bool uk = L.Cur == 0;
+            shelf.AddRange(new[] { @"C:\Demo\" + (uk ? "Звіт за грудень" : "December report") + ".pdf", @"C:\Demo\IMG_2048.jpg",
+                                   @"C:\Demo\" + (uk ? "Презентація" : "Slides") + ".pptx", @"C:\Demo\" + (uk ? "Нотатки" : "Notes") + ".txt" });
+            shelfDemo = new[] { "1.2 " + L.T("МБ") + " · " + L.T("Завантажено"), "3.4 " + L.T("МБ") + " · " + L.T("З телефона"), "8.9 " + L.T("МБ"), "2 " + L.T("КБ") };
+            phone = new PhoneLink { Running = true, Clients = 1 };
+            phoneQr = QrCode.Render("http://192.168.1.20:8765/kraplia-demo");
+            Shot(Path.Combine(dir, "shelf.png"), true, SHELF_TAB);
+            phone = null; phoneQr = null; shelfDemo = null; shelf.Clear();
+            // завантаження в пілюлі
+            Activity("\uE896", L.T("Завантажено"), (uk ? "Звіт за грудень" : "December report") + ".pdf · 1.2 " + L.T("МБ"), -1, T.Accent, 60000);
+            actArt = ExtIcon("x.pdf");
+            Shot(Path.Combine(dir, "download.png"), false, 0);
+            actUntil = DateTime.MinValue;
+            // чат за ключем
+            int viewSave = S.AiView; S.AiView = 0;
+            expanded = true; tab = 8; cw = EXP_W; ch = ExpH;
+            var cr = ChatRect;
+            using (var f = new AiChatForm())
+            {
+                var sz = new Size((int)(cr.Width * scale), (int)(cr.Height * scale));
+                f.Demo(uk ? "Як швидко зробити скріншот у Windows?" : "How do I take a quick screenshot on Windows?",
+                       uk ? "Є кілька способів:\n\n- **Win + Shift + S** — виділити область, знімок піде в буфер обміну.\n- **PrtScn** — весь екран.\n- У Краплі: **Ctrl + Alt + S**, і можна одразу малювати.\n\nЩоб зберегти файл, вставте знімок у Paint і натисніть `Ctrl + S`."
+                          : "There are a few ways:\n\n- **Win + Shift + S** selects an area and copies it to the clipboard.\n- **PrtScn** takes the whole screen.\n- In Kraplia: **Ctrl + Alt + S**, and you can draw on it right away.\n\nTo save a file, paste it into Paint and press `Ctrl + S`.");
+                shotChat = f.Snapshot(sz, scale, T);
+                Shot(Path.Combine(dir, "ai-chat.png"), true, 8);
+                shotChat.Dispose();
+                f.ShowSettingsDemo();
+                shotChat = f.Snapshot(sz, scale, T);
+                Shot(Path.Combine(dir, "ai-key.png"), true, 8);
+                shotChat.Dispose(); shotChat = null;
+            }
+            S.AiView = viewSave;
+            // вікно налаштувань
+            using (var sf = new SettingsForm(BuildSettings, PillPreview, () => T.Accent, () => { }, 0))
+            {
+                sf.RenderTo(Path.Combine(dir, "settings.png"), 0, new Size(900, 680));
+                sf.RenderTo(Path.Combine(dir, "settings-ai.png"), 5, new Size(900, 680));
+                sf.RenderTo(Path.Combine(dir, "settings-keys.png"), 4, new Size(900, 680));
+            }
             // віджети
             for (int i = 0; i < cpuHist.Length; i++)
             {
