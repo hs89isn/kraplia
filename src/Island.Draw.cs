@@ -162,7 +162,7 @@ namespace Kraplia
         Zone Z(RectangleF r, string id, Action click)
         {
             if (!interactive) return new Zone();
-            var z = new Zone { R = r, Id = id, Click = click };
+            var z = new Zone { R = new RectangleF(r.X, r.Y + zoneDY, r.Width, r.Height), Id = id, Click = click };
             zones.Add(z);
             return z;
         }
@@ -203,7 +203,7 @@ namespace Kraplia
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
-            float p = Clamp01((ch - PILL_H) / (EXP_H - PILL_H));
+            float p = Clamp01((ch - PILL_H) / ((expanded ? ExpH : EXP_H) - PILL_H));
             float r = S.Notch ? Lerp(16, 28, p) : Math.Min(ch / 2, Lerp(PILL_H / 2, 30, p));
             alpha = 1;
 
@@ -243,6 +243,11 @@ namespace Kraplia
                 interactive = false;
                 alpha = 1;
                 g.ResetClip();
+            }
+            if (Festive)
+            {
+                DrawGarland(g, r);
+                if (!S.Notch) DrawSnowCap(g, r);
             }
         }
 
@@ -410,6 +415,13 @@ namespace Kraplia
                 Z(r, "tab" + i, () => SetTab(k));
             }
             Txt(g, L.T(TabNames[tab]), fB, T.Fg, new RectangleF(344, 10, 104, 32), 0);
+            if (tab == 0)
+            {
+                var er = new RectangleF(EXP_W - 90, 10, 36, 32);
+                if (homeEdit || Hot("hedit")) Fill(g, homeEdit ? A(T.Accent, 60) : T.Card, er, 11);
+                Glyph(g, "\uE70F", 14, homeEdit ? T.Accent : T.Sub, er.X + 18, er.Y + 16);
+                Z(er, "hedit", () => { homeEdit = !homeEdit; });
+            }
             var pr = new RectangleF(EXP_W - 50, 10, 36, 32);
             if (pinned || Hot("pin")) Fill(g, pinned ? A(T.Accent, 60) : T.Card, pr, 11);
             Glyph(g, pinned ? "" : "", 15, pinned ? T.Accent : T.Sub, pr.X + 18, pr.Y + 16);
@@ -430,6 +442,36 @@ namespace Kraplia
         }
 
         void DrawHome(Graphics g)
+        {
+            if (homeEdit) { DrawHomeEdit(g); return; }
+            var blocks = HomeBlocks();
+            if (blocks.Count == 0)
+            {
+                Txt(g, L.T("Головна порожня. Натисніть олівець угорі, щоб додати блоки."), fS, T.Sub, new RectangleF(16, 52, 468, 60), 1);
+                return;
+            }
+            float y = 52;
+            foreach (int b in blocks)
+            {
+                var st = g.Save();
+                float dy = y - HomeBaseY[b];
+                g.TranslateTransform(0, dy);
+                zoneDY = dy;
+                switch (b)
+                {
+                    case 0: DrawHomePlayer(g); break;
+                    case 1: DrawHomeApps(g); break;
+                    case 2: DrawHomeShots(g); break;
+                    case 3: DrawHomeVolume(g); break;
+                    case 4: DrawHomeStats(g); break;
+                }
+                g.Restore(st);
+                zoneDY = 0;
+                y += HomeBlockH[b] + 10;
+            }
+        }
+
+        void DrawHomePlayer(Graphics g)
         {
             var m = media.Info;
             var card = new RectangleF(16, 52, 300, 166);
@@ -492,7 +534,10 @@ namespace Kraplia
                 Txt(g, wd.City, fXS, T.Sub, new RectangleF(340, 194, 136, 16), 0);
             }
             else Txt(g, weather.Error ?? L.T("Погода…"), fS, T.Sub, wc, 1);
+        }
 
+        void DrawHomeVolume(Graphics g)
+        {
             // гучність
             var vc = new RectangleF(16, 228, 468, 34);
             Fill(g, T.Card, vc, 17);
@@ -510,7 +555,10 @@ namespace Kraplia
             var vz = Z(new RectangleF(54, 230, 376, 30), "vol", null);
             vz.Drag = (x, y) => { float nv = Clamp01((x - 60) / 364f); vol.Level = nv; lastVol = nv; volQuietUntil = DateTime.Now.AddMilliseconds(600); };
             vz.Wheel = d => { volQuietUntil = DateTime.Now.AddMilliseconds(600); ChangeVolume(d * 0.02f); };
+        }
 
+        void DrawHomeStats(Graphics g)
+        {
             // показники
             var ps = SystemInformation.PowerStatus;
             bool bat = ps.BatteryChargeStatus != BatteryChargeStatus.NoSystemBattery;
@@ -882,7 +930,7 @@ namespace Kraplia
                 {
                     switch (i)
                     {
-                        case 0: Process.Start("ms-screenclip:"); break;
+                        case 0: BeginInvoke(new Action(() => OpenSnip(false))); break;
                         case 1: Native.PressKeys(0x5B, 0x10, 0x52); break; // Win+Shift+R — запис у «Ножицях» Windows 11
                         case 2: Process.Start("ms-availablenetworks:"); break;
                         case 3: Process.Start("ms-settings:bluetooth"); break;

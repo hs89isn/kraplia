@@ -11,7 +11,7 @@ namespace Kraplia
         public const uint ALT = 1, CTRL = 2, SHIFT = 4, WIN = 8;
 
         // комбінації, які Крапля вже використовує
-        static readonly string[] Own = { "Ctrl+Alt+T", "Ctrl+Alt+I", "Ctrl+Alt+Space", "Alt+Space" };
+        static readonly string[] Own = { "Ctrl+Alt+T", "Ctrl+Alt+I", "Ctrl+Alt+Space", "Alt+Space", "Ctrl+Alt+S" };
 
         [DllImport("user32.dll")] static extern short GetKeyState(int vk);
 

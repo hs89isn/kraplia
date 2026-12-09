@@ -247,6 +247,14 @@
 "Portapapeles",
 "Schowek"
 ],
+"Весь екран": [
+"Full screen",
+"Весь экран",
+"Plein écran",
+"Ganzer Bildschirm",
+"Pantalla completa",
+"Cały ekran"
+],
 "Вигляд": [
 "Appearance",
 "Внешний вид",
@@ -254,6 +262,14 @@
 "Aussehen",
 "Apariencia",
 "Wygląd"
+],
+"Виділіть область для знімка · Esc — вийти": [
+"Select an area to capture · Esc to exit",
+"Выделите область для снимка · Esc — выйти",
+"Sélectionnez une zone · Échap pour quitter",
+"Bereich auswählen · Esc zum Beenden",
+"Selecciona un área · Esc para salir",
+"Zaznacz obszar · Esc, aby wyjść"
 ],
 "Вийти": [
 "Quit",
@@ -271,6 +287,14 @@
 "Desactivar",
 "Wyłącz"
 ],
+"Вліво": [
+"Move left",
+"Влево",
+"Vers la gauche",
+"Nach links",
+"A la izquierda",
+"W lewo"
+],
 "Вологість": [
 "Humidity",
 "Влажность",
@@ -279,6 +303,14 @@
 "Humedad",
 "Wilgotność"
 ],
+"Вправо": [
+"Move right",
+"Вправо",
+"Vers la droite",
+"Nach rechts",
+"A la derecha",
+"W prawo"
+],
 "Встановити": [
 "Install",
 "Установить",
@@ -286,6 +318,14 @@
 "Installieren",
 "Instalar",
 "Zainstaluj"
+],
+"Встановити WebView2": [
+"Get WebView2",
+"Установить WebView2",
+"Installer WebView2",
+"WebView2 holen",
+"Instalar WebView2",
+"Zainstaluj WebView2"
 ],
 "Встановлення": [
 "Setup",
@@ -351,6 +391,14 @@
 "Abrir la isla",
 "Otwórz wyspę"
 ],
+"Відкрити у вікні": [
+"Open in a window",
+"Открыть в окне",
+"Ouvrir dans une fenêtre",
+"Im Fenster öffnen",
+"Abrir en ventana",
+"Otwórz w oknie"
+],
 "Відкрито під островом": [
 "Open under the island",
 "Открыто под островом",
@@ -407,6 +455,22 @@
 "Inicio",
 "Start"
 ],
+"Головна порожня. Натисніть олівець угорі, щоб додати блоки.": [
+"Home is empty. Click the pencil at the top to add blocks.",
+"Главная пуста. Нажмите карандаш вверху, чтобы добавить блоки.",
+"L'accueil est vide. Cliquez sur le crayon en haut pour ajouter des blocs.",
+"Die Startseite ist leer. Klicken Sie oben auf den Stift, um Blöcke hinzuzufügen.",
+"Inicio está vacío. Pulsa el lápiz de arriba para añadir bloques.",
+"Strona główna jest pusta. Kliknij ołówek u góry, aby dodać bloki."
+],
+"Готово": [
+"Done",
+"Готово",
+"Terminé",
+"Fertig",
+"Listo",
+"Gotowe"
+],
 "Готово — Claude чекає на вас": [
 "Done — Claude is waiting for you",
 "Готово — Claude ждёт вас",
@@ -455,6 +519,22 @@
 "Administrador",
 "Menedżer"
 ],
+"Для чату потрібен WebView2 від Microsoft": [
+"The chat needs Microsoft WebView2",
+"Для чата нужен WebView2 от Microsoft",
+"Le chat nécessite Microsoft WebView2",
+"Der Chat braucht Microsoft WebView2",
+"El chat necesita Microsoft WebView2",
+"Czat wymaga Microsoft WebView2"
+],
+"Додати програму": [
+"Add an app",
+"Добавить программу",
+"Ajouter une application",
+"App hinzufügen",
+"Añadir app",
+"Dodaj aplikację"
+],
 "Дощ": [
 "Rain",
 "Дождь",
@@ -478,6 +558,14 @@
 "Sperren",
 "Bloquear",
 "Zablokuj"
+],
+"Завантаження…": [
+"Loading…",
+"Загрузка…",
+"Chargement…",
+"Wird geladen…",
+"Cargando…",
+"Ładowanie…"
 ],
 "Завантажую погоду…": [
 "Loading weather…",
@@ -639,6 +727,22 @@
 "Buscar «{0}» en la web",
 "Szukaj „{0}” w internecie"
 ],
+"Знімки екрана": [
+"Screenshots",
+"Снимки экрана",
+"Captures d'écran",
+"Screenshots",
+"Capturas de pantalla",
+"Zrzuty ekranu"
+],
+"Знімок": [
+"Screenshot",
+"Снимок",
+"Capture",
+"Screenshot",
+"Captura",
+"Zrzut"
+],
 "Знімок екрана": [
 "Screenshot",
 "Снимок экрана",
@@ -647,6 +751,22 @@
 "Captura",
 "Zrzut ekranu"
 ],
+"Знімок збережено в «Зображення»": [
+"Screenshot saved to Pictures",
+"Снимок сохранён в «Изображения»",
+"Capture enregistrée dans Images",
+"Screenshot in „Bilder“ gespeichert",
+"Captura guardada en Imágenes",
+"Zrzut zapisany w Obrazach"
+],
+"Знімок скопійовано": [
+"Screenshot copied",
+"Снимок скопирован",
+"Capture copiée",
+"Screenshot kopiert",
+"Captura copiada",
+"Zrzut skopiowany"
+],
 "Зх": [
 "W",
 "З",
@@ -654,6 +774,14 @@
 "W",
 "O",
 "Z"
+],
+"Його можна встановити безкоштовно або відкрити чат в окремому вікні.": [
+"Install it for free, or open the chat in a separate window.",
+"Его можно установить бесплатно или открыть чат в отдельном окне.",
+"Installez-le gratuitement ou ouvrez le chat dans une fenêtre séparée.",
+"Installieren Sie es kostenlos oder öffnen Sie den Chat in einem eigenen Fenster.",
+"Instálalo gratis o abre el chat en una ventana aparte.",
+"Zainstaluj go za darmo lub otwórz czat w osobnym oknie."
 ],
 "Калькулятор": [
 "Calculator",
@@ -751,6 +879,14 @@
 "Bosque",
 "Las"
 ],
+"Маркер": [
+"Highlighter",
+"Маркер",
+"Surligneur",
+"Textmarker",
+"Marcador",
+"Zakreślacz"
+],
 "Масштаб ": [
 "Scale ",
 "Масштаб ",
@@ -798,6 +934,14 @@
 "Musik",
 "Música",
 "Muzyka"
+],
+"Музика, годинник і погода": [
+"Music, clock and weather",
+"Музыка, часы и погода",
+"Musique, horloge et météo",
+"Musik, Uhr und Wetter",
+"Música, reloj y tiempo",
+"Muzyka, zegar i pogoda"
 ],
 "Мікрофон": [
 "Microphone",
@@ -887,6 +1031,22 @@
 "Error de instalación: ",
 "Instalacja nie powiodła się: "
 ],
+"Не вдалося запустити": [
+"Couldn't start",
+"Не удалось запустить",
+"Impossible de lancer",
+"Start fehlgeschlagen",
+"No se pudo abrir",
+"Nie udało się uruchomić"
+],
+"Не вдалося запустити чат": [
+"Couldn't start the chat",
+"Не удалось запустить чат",
+"Impossible de lancer le chat",
+"Chat konnte nicht gestartet werden",
+"No se pudo iniciar el chat",
+"Nie udało się uruchomić czatu"
+],
 "Не вдалося підключити Claude Code": [
 "Couldn't connect Claude Code",
 "Не удалось подключить Claude Code",
@@ -918,6 +1078,30 @@
 "Akku schwach",
 "Batería baja",
 "Niski poziom baterii"
+],
+"Новий рік: авто": [
+"New Year: auto",
+"Новый год: авто",
+"Nouvel An : auto",
+"Neujahr: auto",
+"Año Nuevo: auto",
+"Nowy Rok: auto"
+],
+"Новий рік: вимкнено": [
+"New Year: off",
+"Новый год: выключен",
+"Nouvel An : désactivé",
+"Neujahr: aus",
+"Año Nuevo: desactivado",
+"Nowy Rok: wyłączony"
+],
+"Новий рік: завжди": [
+"New Year: always",
+"Новый год: всегда",
+"Nouvel An : toujours",
+"Neujahr: immer",
+"Año Nuevo: siempre",
+"Nowy Rok: zawsze"
 ],
 "Нотатки": [
 "Notes",
@@ -959,6 +1143,14 @@
 "Elige una carpeta de instalación",
 "Wybierz folder instalacji"
 ],
+"Область": [
+"Area",
+"Область",
+"Zone",
+"Bereich",
+"Área",
+"Obszar"
+],
 "Океан": [
 "Ocean",
 "Океан",
@@ -966,6 +1158,14 @@
 "Ozean",
 "Océano",
 "Ocean"
+],
+"Олівець": [
+"Pen",
+"Карандаш",
+"Crayon",
+"Stift",
+"Lápiz",
+"Ołówek"
 ],
 "Оновити": [
 "Refresh",
@@ -1006,6 +1206,22 @@
 "Einstellungsordner",
 "Carpeta de ajustes",
 "Folder ustawień"
+],
+"Папка знімків": [
+"Screenshots folder",
+"Папка снимков",
+"Dossier des captures",
+"Screenshot-Ordner",
+"Carpeta de capturas",
+"Folder zrzutów"
+],
+"Параметри": [
+"Settings",
+"Параметры",
+"Paramètres",
+"Einstellungen",
+"Configuración",
+"Ustawienia"
 ],
 "Параметри Windows": [
 "Windows Settings",
@@ -1135,6 +1351,14 @@
 "Mostrar la isla",
 "Pokaż wyspę"
 ],
+"Показники системи": [
+"System stats",
+"Показатели системы",
+"Indicateurs système",
+"Systemwerte",
+"Datos del sistema",
+"Wskaźniki systemu"
+],
 "Порожньо": [
 "Empty",
 "Пусто",
@@ -1159,6 +1383,14 @@
 "Buscar",
 "Szukaj"
 ],
+"Прибрати з головної": [
+"Remove from Home",
+"Убрать с главной",
+"Retirer de l'accueil",
+"Von Startseite entfernen",
+"Quitar de Inicio",
+"Usuń ze strony głównej"
+],
 "Програма": [
 "App",
 "Программа",
@@ -1174,6 +1406,22 @@
 "App, Timer, 2+2…",
 "App, temporizador, 2+2…",
 "Aplikacja, minutnik, 2+2…"
+],
+"Програми": [
+"Programs",
+"Программы",
+"Programmes",
+"Programme",
+"Programas",
+"Programy"
+],
+"Програми швидкого запуску": [
+"Quick-launch apps",
+"Программы быстрого запуска",
+"Applications à lancement rapide",
+"Schnellstart-Apps",
+"Apps de inicio rápido",
+"Aplikacje szybkiego uruchamiania"
 ],
 "Програму не знайдено": [
 "App not found",
@@ -1214,6 +1462,14 @@
 "Claude Code verbinden",
 "Conectar Claude Code",
 "Połącz Claude Code"
+],
+"Рамка": [
+"Box",
+"Рамка",
+"Cadre",
+"Rahmen",
+"Marco",
+"Ramka"
 ],
 "Рядок пісні в пілюлі": [
 "Lyric line in the pill",
@@ -1351,6 +1607,14 @@
 "Archivos copiados: ",
 "Skopiowano plików: "
 ],
+"Скопіювати": [
+"Copy",
+"Копировать",
+"Copier",
+"Kopieren",
+"Copiar",
+"Kopiuj"
+],
 "Скопіюйте текст — він з'явиться тут": [
 "Copy some text — it will appear here",
 "Скопируйте текст — он появится здесь",
@@ -1407,6 +1671,14 @@
 "Avisos de Claude Code en la isla",
 "Powiadomienia Claude Code na wyspie"
 ],
+"Спробувати ще": [
+"Try again",
+"Попробовать ещё",
+"Réessayer",
+"Erneut versuchen",
+"Reintentar",
+"Spróbuj ponownie"
+],
 "Старт": [
 "Start",
 "Старт",
@@ -1414,6 +1686,14 @@
 "Start",
 "Iniciar",
 "Start"
+],
+"Стрілка": [
+"Arrow",
+"Стрелка",
+"Flèche",
+"Pfeil",
+"Flecha",
+"Strzałka"
 ],
 "Сх": [
 "E",
@@ -1430,6 +1710,14 @@
 "Widgets ausblenden",
 "Ocultar widgets",
 "Ukryj widżety"
+],
+"Сховати зайве": [
+"Hide details",
+"Скрыть лишнее",
+"Masquer",
+"Verpixeln",
+"Ocultar",
+"Ukryj"
 ],
 "Сховати острів  (Ctrl+Alt+I)": [
 "Hide island  (Ctrl+Alt+I)",
@@ -1478,6 +1766,14 @@
 "{0}-Minuten-Timer",
 "Temporizador de {0} min",
 "Minutnik na {0} min"
+],
+"Текст": [
+"Text",
+"Текст",
+"Texte",
+"Text",
+"Texto",
+"Tekst"
 ],
 "Текст не знайдено": [
 "No lyrics found",
@@ -1559,6 +1855,14 @@
 "Sigue al cursor",
 "Sięga do kursora"
 ],
+"Увійдіть в акаунт прямо в чаті. Крапля не бачить ваших паролів.": [
+"Sign in right in the chat. Kraplia never sees your passwords.",
+"Войдите в аккаунт прямо в чате. Крапля не видит ваших паролей.",
+"Connectez-vous directement dans le chat. Kraplia ne voit pas vos mots de passe.",
+"Melden Sie sich direkt im Chat an. Kraplia sieht Ihre Passwörter nicht.",
+"Inicia sesión dentro del chat. Kraplia no ve tus contraseñas.",
+"Zaloguj się prosto w czacie. Kraplia nie widzi Twoich haseł."
+],
 "Увійдіть в акаунт прямо на сайті. Крапля не бачить ваших паролів.": [
 "Sign in right on the website. Kraplia never sees your passwords.",
 "Войдите в аккаунт прямо на сайте. Крапля не видит ваших паролей.",
@@ -1582,6 +1886,14 @@
 "Alles lässt sich später im Tab „Aussehen“ ändern.",
 "Puedes cambiarlo todo luego en la pestaña Apariencia.",
 "Wszystko to zmienisz później na karcie „Wygląd”."
+],
+"Усі файли": [
+"All files",
+"Все файлы",
+"Tous les fichiers",
+"Alle Dateien",
+"Todos los archivos",
+"Wszystkie pliki"
 ],
 "Файли": [
 "Files",
@@ -1639,6 +1951,14 @@
 "¡Se acabó el tiempo!",
 "Czas minął!"
 ],
+"Чат прямо в острові. Увійдіть в акаунт один раз — вхід зберігається.": [
+"Chat right in the island. Sign in once, and you stay signed in.",
+"Чат прямо в острове. Войдите в аккаунт один раз — вход сохраняется.",
+"Le chat directement dans l'île. Connectez-vous une fois, la session est gardée.",
+"Chat direkt in der Insel. Einmal anmelden, die Anmeldung bleibt.",
+"Chat dentro de la isla. Inicia sesión una vez y se mantiene.",
+"Czat prosto w wyspie. Zaloguj się raz, a logowanie zostanie zapamiętane."
+],
 "Чат із ШІ від Anthropic": [
 "AI chat by Anthropic",
 "Чат с ИИ от Anthropic",
@@ -1694,6 +2014,22 @@
 "Weitere Einstellungen",
 "Más ajustes",
 "Więcej ustawień"
+],
+"Що показувати на головній": [
+"What to show on Home",
+"Что показывать на главной",
+"Quoi afficher sur l'accueil",
+"Was auf der Startseite angezeigt wird",
+"Qué mostrar en Inicio",
+"Co pokazywać na stronie głównej"
+],
+"Як було": [
+"Reset",
+"Как было",
+"Réinitialiser",
+"Zurücksetzen",
+"Restablecer",
+"Przywróć"
 ],
 "Яндекс Музика": [
 "Yandex Music",

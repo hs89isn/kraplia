@@ -438,6 +438,9 @@ namespace Kraplia
         [PreserveSig] int GetMute([MarshalAs(UnmanagedType.Bool)] out bool mute);
     }
 
+    [ComImport, Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioMeterInformation { [PreserveSig] int GetPeakValue(out float peak); }
+
     class VolumeService
     {
         readonly int flow; // 0 — динаміки, 1 — мікрофон
@@ -473,6 +476,41 @@ namespace Kraplia
                     acquired = DateTime.Now;
                 }
                 return ep;
+            }
+        }
+
+        IAudioMeterInformation meter;
+        DateTime meterAt = DateTime.MinValue;
+
+        /// Поточна гучність звуку, що грає (0..1) — для гірлянди, яка світиться в такт.
+        public float Peak
+        {
+            get
+            {
+                try
+                {
+                    if (meter == null || (DateTime.Now - meterAt).TotalSeconds > 5)
+                    {
+                        if (meter != null) Marshal.ReleaseComObject(meter);
+                        meter = null;
+                        var en = (IMMDeviceEnumerator)new MMDeviceEnumeratorCom();
+                        IMMDevice dev;
+                        if (en.GetDefaultAudioEndpoint(flow, 1, out dev) == 0)
+                        {
+                            var iid = typeof(IAudioMeterInformation).GUID;
+                            object o;
+                            dev.Activate(ref iid, 23, IntPtr.Zero, out o);
+                            meter = o as IAudioMeterInformation;
+                            Marshal.ReleaseComObject(dev);
+                        }
+                        Marshal.ReleaseComObject(en);
+                        meterAt = DateTime.Now;
+                    }
+                    float v = 0;
+                    if (meter != null) meter.GetPeakValue(out v);
+                    return v;
+                }
+                catch { meter = null; return 0; }
             }
         }
 

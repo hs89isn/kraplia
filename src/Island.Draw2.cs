@@ -221,7 +221,7 @@ namespace Kraplia
             });
             Toggle(g, 20, y0 + 26, 226, L.T("Віджети на робочому столі"), S.Widgets, "g2", () => { S.Widgets = !S.Widgets; S.Save(); UpdateWidgets(); BuildTrayMenu(); });
             Toggle(g, 258, y0, 226, L.T("Тягнеться до курсора"), S.StretchToCursor, "g3", () => { S.StretchToCursor = !S.StretchToCursor; S.Save(); });
-            string[] snow = { L.T("Сніг: авто (грудень–січень)"), L.T("Сніг: завжди"), L.T("Сніг: вимкнено") };
+            string[] snow = { L.T("Новий рік: авто"), L.T("Новий рік: завжди"), L.T("Новий рік: вимкнено") };
             Toggle(g, 258, y0 + 26, 226, snow[Math.Max(0, Math.Min(2, S.Snow))], SnowSeason, "g4", () => { S.Snow = (S.Snow + 1) % 3; S.Save(); });
 
             // FPS потребує прав адміністратора
@@ -287,35 +287,65 @@ namespace Kraplia
 
         void DrawAi(Graphics g)
         {
-            string[] about = { L.T("Чат із ШІ від Anthropic"), L.T("Чат із ШІ від Google") };
-            for (int k = 0; k < 2; k++)
+            int k = S.AiChat == 1 ? 1 : 0;
+            // перемикач Claude / Gemini
+            var seg = new RectangleF(16, 52, 252, 34);
+            Fill(g, T.Card, seg, 12);
+            for (int i = 0; i < 2; i++)
             {
-                int kk = k;
-                var r = new RectangleF(16 + k * 240, 52, 228, 178);
-                Fill(g, T.Card, r, 20);
-                float icx = r.X + 34, icy = r.Y + 36;
-                if (k == 0) { Fill(g, A(ClaudeOrange, 45), new RectangleF(icx - 18, icy - 18, 36, 36), 12); ClaudeMark(g, icx, icy, 10, ClaudeOrange); }
-                else { Fill(g, A(Theme.Hex("#6C7CFF"), 40), new RectangleF(icx - 18, icy - 18, 36, 36), 12); Sparkle(g, icx, icy, 12, Color.White, true); }
-                Txt(g, AiWindows.Names[k], fH, T.Fg, new RectangleF(r.X + 62, r.Y + 16, 150, 24), 0);
-                Txt(g, AiWindows.Hosts[k], fXS, T.Sub, new RectangleF(r.X + 62, r.Y + 38, 150, 18), 0);
-
-                bool open = AiWindows.IsOpen(k), wait = AiWindows.IsWaiting(k);
-                string st = wait ? L.T("Відкривається…") : open ? L.T("Відкрито під островом") : about[k];
-                Txt(g, st, fS, open || wait ? T.Accent : T.Sub, new RectangleF(r.X + 18, r.Y + 70, 196, 40), 0);
-
-                if (open)
+                int ii = i;
+                var r = new RectangleF(seg.X + 3 + i * 123, seg.Y + 3, 123, 28);
+                bool sel = i == k, hot = Hot("aiseg" + i);
+                if (sel) Fill(g, A(T.Accent, T.Light ? 45 : 70), r, 10);
+                else if (hot) Fill(g, A(T.Fg, T.Light ? 14 : 22), r, 10);
+                float icx = r.X + 24, icy = r.Y + 14;
+                if (i == 0) ClaudeMark(g, icx, icy, 7, ClaudeOrange);
+                else Sparkle(g, icx, icy, 8, Color.White, true);
+                Txt(g, AiWindows.Names[i], fS, sel ? (T.Light ? T.Fg : Color.White) : T.Fg, new RectangleF(r.X + 40, r.Y, r.Width - 44, r.Height), 0);
+                Z(r, "aiseg" + i, () => { S.AiChat = ii; S.Save(); });
+            }
+            // праворуч: назад, оновити, відкрити в окремому вікні
+            string[] gl = { "\uE72B", "\uE72C", "\uE8A7" };
+            string[] ids = { "aiback", "aireload", "aiwin" };
+            for (int i = 0; i < 3; i++)
+            {
+                int ii = i;
+                var r = new RectangleF(EXP_W - 16 - 38 * (3 - i) + 4, 52, 34, 34);
+                Fill(g, Hot(ids[i]) ? A(T.Fg, T.Light ? 26 : 40) : T.Card, r, 12);
+                Glyph(g, gl[i], 14, T.Fg, r.X + 17, r.Y + 17);
+                Z(r, ids[i], () =>
                 {
-                    Chip(g, new RectangleF(r.X + 16, r.Y + 126, 112, 34), L.T("Показати"), "ai" + k, () => OpenAi(kk), true);
-                    Chip(g, new RectangleF(r.X + 134, r.Y + 126, 78, 34), L.T("Закрити"), "aic" + k, () => AiWindows.Close(kk));
-                }
-                else Chip(g, new RectangleF(r.X + 16, r.Y + 126, 196, 34), L.T("Відкрити"), "ai" + k, () => OpenAi(kk), true);
+                    if (ii == 2) { OpenAi(k); return; }
+                    if (chat == null) return;
+                    if (ii == 0) chat.Back(k); else chat.Reload(k);
+                });
             }
 
-            var ir = new RectangleF(16, 240, 468, 52);
-            Fill(g, T.Card, ir, 16);
-            Glyph(g, "\uE72E", 15, T.Accent, ir.X + 24, ir.Y + 26);
-            Txt(g, L.T("Увійдіть в акаунт прямо на сайті. Крапля не бачить ваших паролів."), fXS, T.Fg, new RectangleF(ir.X + 46, ir.Y + 7, 410, 20), 0);
-            Txt(g, L.T("Вікно відкривається під островом, а вхід зберігається."), fXS, T.Sub, new RectangleF(ir.X + 46, ir.Y + 26, 410, 20), 0);
+            // область чату: саме вікно чату лежить поверх неї; тут — те, що видно до його появи
+            var cr = ChatRect;
+            Fill(g, Theme.Mix(T.Bg1, T.Bg2, 0.5f), cr, 16);
+            Fill(g, T.Card, cr, 16);
+            float cx = cr.X + cr.Width / 2, cy = cr.Y + cr.Height / 2 - 40;
+            if (k == 0) { Fill(g, A(ClaudeOrange, 45), new RectangleF(cx - 26, cy - 26, 52, 52), 16); ClaudeMark(g, cx, cy, 14, ClaudeOrange); }
+            else { Fill(g, A(Theme.Hex("#6C7CFF"), 40), new RectangleF(cx - 26, cy - 26, 52, 52), 16); Sparkle(g, cx, cy, 17, Color.White, true); }
+
+            string title, sub = null;
+            bool failed = chat != null && chat.Error[k] != null;
+            if (shotMode) { title = AiWindows.Names[k]; sub = L.T("Чат прямо в острові. Увійдіть в акаунт один раз — вхід зберігається."); }
+            else if (!WebChat.Available) { title = L.T("Для чату потрібен WebView2 від Microsoft"); sub = L.T("Його можна встановити безкоштовно або відкрити чат в окремому вікні."); }
+            else if (failed) { title = L.T("Не вдалося запустити чат"); sub = chat.Error[k]; }
+            else { title = L.T("Завантаження…"); sub = L.T("Увійдіть в акаунт прямо в чаті. Крапля не бачить ваших паролів."); }
+            Txt(g, title, fH, T.Fg, new RectangleF(cr.X + 20, cy + 36, cr.Width - 40, 26), 1);
+            if (sub != null) Txt(g, sub, fXS, T.Sub, new RectangleF(cr.X + 30, cy + 64, cr.Width - 60, 34), 1);
+
+            if (!shotMode && (!WebChat.Available || failed))
+            {
+                var b1 = new RectangleF(cx - 150, cy + 108, 144, 34);
+                var b2 = new RectangleF(cx + 6, cy + 108, 144, 34);
+                if (failed) Chip(g, b1, L.T("Спробувати ще"), "airetry", () => chat.Reload(k), true);
+                else Chip(g, b1, L.T("Встановити WebView2"), "aiget", () => { try { System.Diagnostics.Process.Start("https://developer.microsoft.com/microsoft-edge/webview2/"); } catch { } }, true);
+                Chip(g, b2, L.T("Відкрити у вікні"), "aiopen", () => OpenAi(k));
+            }
         }
     }
 }

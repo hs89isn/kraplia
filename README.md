@@ -23,7 +23,7 @@ The interface is available in **7 languages**: English, Українська, Р
 - **calls**: when an app uses the microphone (Telegram, Discord, Teams, Zoom…), a green bubble with a call timer appears next to the pill; click it to mute or unmute the microphone;
 - **Claude Code alerts**: when Claude Code needs your attention or finishes a task, the island tells you;
 - the island **reaches toward your cursor** when you move close, like a drop of liquid;
-- **snow** falls from the island in December and January (or always, or never).
+- **New Year mode**: snow falls from the island and **piles up on top of it** as a snow cap, and a **garland** hangs underneath, blinking and flashing to the music (15 December to 15 January, or always, or never).
 
 | Game mode | Call | Claude Code |
 |---|---|---|
@@ -33,24 +33,41 @@ The interface is available in **7 languages**: English, Українська, Р
 
 | | |
 |---|---|
-| **Home**: music from any player (Spotify, YouTube in a browser, AIMP, Apple Music…) with cover art, seeking and lyrics; clock, weather, volume, CPU/RAM/battery | ![](docs/en/home.png) |
+| **Home, your way**: press the pencil to choose and reorder blocks: music with cover art, seeking and lyrics plus clock and weather; **quick-launch apps** (press **+** to add any program, right-click to move or remove); **screenshots**; volume; CPU/RAM/battery | ![](docs/en/home.png) |
 | **Music**: the player and the **full lyrics**, scrolling with the song; the current line is highlighted | ![](docs/en/music.png) |
-| **AI**: **Claude** and **Gemini** in a compact window under the island. Sign in once on the website and you stay signed in | ![](docs/en/ai.png) |
+| **AI**: **Claude** and **Gemini** chat **right inside the island**, each on its own switch. Sign in once and you stay signed in | ![](docs/en/ai.png) |
 | **Weather** tiles: wind with a compass, humidity, pressure, sunrise and sunset, hourly and daily forecast | ![](docs/en/weather.png) |
 | **Clipboard**: history of the last 30 texts; click to copy again, right-click to delete | ![](docs/en/clipboard.png) |
 | **Notes**: saved automatically | ![](docs/en/notes.png) |
 | **Timer and stopwatch** with quick presets | ![](docs/en/timer.png) |
 | **System**: CPU, memory, disk, network speed; **real toggles** for Wi‑Fi, Bluetooth, dark mode and the microphone; screenshot, screen recording, calculator, lock | ![](docs/en/system.png) |
 | **Appearance**: 10 themes (including **Liquid glass**) plus your own (any background and accent color), transparency, scale, a MacBook-style notch shape, weather city, interface language | ![](docs/en/look.png) |
-| **Appearance → More**: game mode, desktop widgets, reach-for-cursor, snow, FPS and Claude Code | ![](docs/en/more.png) |
+| **Appearance → More**: game mode, desktop widgets, reach-for-cursor, New Year mode, FPS and Claude Code | ![](docs/en/more.png) |
 
 ### Claude and Gemini (AI tab)
 
-Open the **AI** tab (the sparkle icon) and press **Open** under Claude or Gemini. The tray menu has them too. The site opens in a compact Microsoft Edge window with no address bar or tabs, right under the island.
+Open the **AI** tab (the sparkle icon). The panel grows taller and the chat is right there, inside the island: switch between **Claude** and **Gemini** at the top. The tray menu opens them too. Each chat keeps its conversation while you switch.
 
-- You sign in on claude.ai or gemini.google.com itself. Kraplia never sees your password.
-- The window uses its own Edge profile in `%APPDATA%\Kraplia\ai`, so you stay signed in after the first time. Delete that folder to sign out everywhere.
-- If Edge is not installed, Kraplia uses Chrome, and if neither is found, your default browser.
+- It uses **WebView2**, the Edge engine that comes with Windows 10 and 11, so nothing extra is installed. If your Windows lacks it, the tab offers to install it or to open the chat in a separate window.
+- You sign in on claude.ai or gemini.google.com itself. Kraplia never sees your password. The sign-in is kept in `%APPDATA%\Kraplia\chat`. Delete that folder to sign out everywhere.
+- The buttons at the top go back, reload, and open the chat in a separate Edge window. Links from answers open in your usual browser.
+- While you type in the chat, the panel stays open. Click anywhere else and it folds back.
+
+### Screenshots with drawing
+
+Press `Ctrl + Alt + S`, or **Area** on Home, and drag over part of the screen. **Full screen** takes the whole screen at once. Then draw right on the picture:
+
+- **pen**, **arrow**, **box**, **highlighter**, **hide details** (pixelates what's under it) and **text**, keys `1`–`6`;
+- six colors, `Ctrl + Z` undoes;
+- `Enter` or `Ctrl + C` copies the picture, `Ctrl + S` also saves it to **Pictures\Kraplia**, `Esc` closes.
+
+![Screenshot with drawing](docs/en/snip.png)
+
+### Home, your way
+
+Press the **pencil** at the top of Home. Turn blocks on or off and move them with the arrows. **Reset** brings back the default set. The panel grows or shrinks to fit what you chose.
+
+![Home settings](docs/en/home-edit.png)
 
 ### Search (Alt+Space)
 
@@ -105,6 +122,7 @@ Works on Windows 10 and 11 (needs .NET Framework 4.8, which is already part of W
 | `Ctrl + Alt + I` | hide or show the island |
 | `Ctrl + Alt + Space` | open or close the panel |
 | `Alt + Space` | search |
+| `Ctrl + Alt + S` | screenshot of an area, with drawing |
 | `Ctrl + Alt + Q` | quit Kraplia. You choose these keys in the setup wizard and can change or turn them off in **Appearance → More** or the tray menu |
 
 The tray icon (next to the Windows clock) has a menu with search, Claude, Gemini, themes, widgets, interface language, autostart, Claude Code, FPS, the settings folder and Quit.

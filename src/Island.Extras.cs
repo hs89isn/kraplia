@@ -168,11 +168,140 @@ namespace Kraplia
             while (flakes.Count < 26)
                 flakes.Add(new float[] { (float)rnd.NextDouble() * W, (float)rnd.NextDouble() * SNOW_H - SNOW_H, 10 + (float)rnd.NextDouble() * 18,
                                          (float)rnd.NextDouble() * 6.28f, 1.2f + (float)rnd.NextDouble() * 1.8f });
+            float left = PAD + SIDE;
             foreach (var f in flakes)
             {
+                float y0 = f[1];
                 f[1] += f[2] * dt;
                 f[3] += dt * 1.3f;
+                // сніжинка сіла на острів — шапка снігу трохи росте
+                if (!S.Notch && y0 < TopGap && f[1] >= TopGap)
+                {
+                    float u = (f[0] + (float)Math.Sin(f[3]) * 6 - left) / cw;
+                    if (u > 0.04f && u < 0.96f && rnd.NextDouble() < 0.7)
+                    {
+                        int i = Math.Min(cap.Length - 1, (int)(u * cap.Length));
+                        cap[i] = Math.Min(1, cap[i] + 0.09f);
+                        f[0] = (float)rnd.NextDouble() * W; f[1] = -6;
+                        continue;
+                    }
+                }
                 if (f[1] > SNOW_H + 4) { f[0] = (float)rnd.NextDouble() * W; f[1] = -6; }
+            }
+        }
+
+        // ───────────── новорічний режим: шапка снігу зверху і гірлянда знизу ─────────────
+        readonly float[] cap = new float[48];   // товщина снігу на верхньому краї острова, 0..1
+        float beat;                             // «удар» музики для гірлянди
+        bool Festive { get { return SnowSeason && shownNow && !gameMode; } }
+
+        void UpdateFestive(float dt)
+        {
+            if (!Festive)
+            {
+                for (int i = 0; i < cap.Length; i++) cap[i] = Math.Max(0, cap[i] - dt * 0.5f);  // тане
+                beat = 0;
+                return;
+            }
+            // сніг потроху налипає й сам, а сусідні ділянки вирівнюються, як справжній замет
+            for (int i = 0; i < cap.Length; i++) cap[i] = Math.Min(1, cap[i] + dt * 0.003f);
+            for (int i = 1; i < cap.Length - 1; i++)
+            {
+                float avg = (cap[i - 1] + cap[i + 1]) / 2;
+                cap[i] += (avg - cap[i]) * Math.Min(1, dt * 0.6f);
+            }
+            float pk = media.Info.Playing ? vol.Peak : 0;
+            beat = Math.Max(pk, beat - dt * 2.2f);
+        }
+
+        float CapAt(float u)
+        {
+            float x = Clamp01(u) * (cap.Length - 1);
+            int i = (int)x; float k = x - i;
+            return i >= cap.Length - 1 ? cap[cap.Length - 1] : cap[i] * (1 - k) + cap[i + 1] * k;
+        }
+
+        void DrawSnowCap(Graphics g, float r)
+        {
+            float x0 = r * 0.55f, x1 = cw - r * 0.55f;
+            if (x1 - x0 < 20) return;
+            int n = 28;
+            var top = new PointF[n + 1];
+            for (int i = 0; i <= n; i++)
+            {
+                float u = i / (float)n;
+                float taper = Clamp01(Math.Min(u, 1 - u) * 7);
+                taper = taper * taper * (3 - 2 * taper);
+                float h = (1.9f + 5.0f * CapAt(u) + 0.8f * (float)Math.Sin(i * 1.9 + 0.7)) * taper;
+                top[i] = new PointF(x0 + (x1 - x0) * u, 2.2f - h);
+            }
+            using (var p = new GraphicsPath())
+            {
+                p.AddCurve(top, 0.5f);
+                p.AddLine(x1, 2.2f, x0, 2.2f);
+                p.CloseFigure();
+                using (var lg = new LinearGradientBrush(new RectangleF(x0, -6, x1 - x0, 9), F(Color.FromArgb(250, 255, 255, 255)), F(Color.FromArgb(240, 214, 228, 245)), 90f))
+                    g.FillPath(lg, p);
+            }
+            // краплі снігу, що звисають через край
+            for (int i = 0; i < 5; i++)
+            {
+                float u = 0.13f + i * 0.185f + 0.03f * (float)Math.Sin(i * 3.1);
+                float d = (1.2f + 1.6f * CapAt(u)) * (i % 2 == 0 ? 1 : 0.75f);
+                float x = x0 + (x1 - x0) * u;
+                br.Color = F(Color.FromArgb(235, 236, 243, 252));
+                g.FillEllipse(br, x - d, 1.2f, d * 2, d * 2.2f);
+            }
+            // іскорки на снігу
+            double t = DateTime.Now.TimeOfDay.TotalSeconds;
+            for (int i = 0; i < 4; i++)
+            {
+                float a = (float)Math.Max(0, Math.Sin(t * 1.7 + i * 2.3));
+                if (a < 0.2f) continue;
+                float u = 0.2f + i * 0.2f;
+                float x = x0 + (x1 - x0) * u, y = 2.2f - (1.9f + 5.0f * CapAt(u)) * 0.6f;
+                br.Color = F(Color.FromArgb((int)(200 * a), 255, 255, 255));
+                g.FillEllipse(br, x - 1.1f, y - 1.1f, 2.2f, 2.2f);
+            }
+        }
+
+        static readonly Color[] BulbColors = { Theme.Hex("#FF3B30"), Theme.Hex("#FFD60A"), Theme.Hex("#30D158"), Theme.Hex("#0A84FF"), Theme.Hex("#FF9F0A"), Theme.Hex("#BF5AF2") };
+
+        void DrawGarland(Graphics g, float r)
+        {
+            float x0 = r * 0.8f, x1 = cw - r * 0.8f, y = ch - 1.5f;
+            if (x1 - x0 < 40) return;
+            int loops = Math.Max(2, (int)Math.Round((x1 - x0) / 78));
+            float seg = (x1 - x0) / loops, sag = 6.5f;
+            double t = DateTime.Now.TimeOfDay.TotalSeconds;
+            pen.Width = 1.2f; pen.Color = F(Color.FromArgb(230, 34, 92, 52));
+            int bi = 0;
+            for (int l = 0; l < loops; l++)
+            {
+                float a = x0 + l * seg;
+                var p0 = new PointF(a, y); var p1 = new PointF(a + seg / 3, y + sag * 1.33f);
+                var p2 = new PointF(a + seg * 2 / 3, y + sag * 1.33f); var p3 = new PointF(a + seg, y);
+                g.DrawBezier(pen, p0, p1, p2, p3);
+                foreach (float k in new[] { 0.22f, 0.5f, 0.78f })
+                {
+                    float m = 1 - k;
+                    float bx = m * m * m * p0.X + 3 * m * m * k * p1.X + 3 * m * k * k * p2.X + k * k * k * p3.X;
+                    float by = m * m * m * p0.Y + 3 * m * m * k * p1.Y + 3 * m * k * k * p2.Y + k * k * k * p3.Y;
+                    Color c = BulbColors[bi % BulbColors.Length];
+                    // без музики — повільне «перебігання» вогників; з музикою — спалахують у такт
+                    float b = beat > 0.02f
+                        ? Clamp01(0.25f + beat * 1.7f * (0.55f + 0.45f * (float)Math.Sin(bi * 2.1 + t * 7)))
+                        : 0.45f + 0.55f * (float)Math.Max(0, Math.Sin(t * 2.4 - bi * 0.9));
+                    float cy = by + 3.4f;
+                    br.Color = F(Color.FromArgb((int)(80 * b), c));
+                    g.FillEllipse(br, bx - 5.2f, cy - 5.2f, 10.4f, 10.4f);
+                    br.Color = F(Theme.Mix(Theme.Mix(c, Color.Black, 0.55f), c, b));
+                    g.FillEllipse(br, bx - 1.9f, cy - 2.4f, 3.8f, 4.8f);
+                    if (b > 0.6f) { br.Color = F(Color.FromArgb((int)(170 * (b - 0.6f) / 0.4f), 255, 255, 255)); g.FillEllipse(br, bx - 0.8f, cy - 1.6f, 1.4f, 1.6f); }
+                    br.Color = F(Color.FromArgb(230, 40, 60, 44));
+                    g.FillRectangle(br, bx - 1.1f, by + 0.2f, 2.2f, 1.4f);
+                    bi++;
+                }
             }
         }
 
@@ -441,12 +570,16 @@ namespace Kraplia
             Notify("Claude Code", L.T("Claude потребує вашої уваги"), "kraplia", "claude");
             Shot(Path.Combine(dir, "claude.png"), false, 0);
             actUntil = DateTime.MinValue;
+            // налаштування «Головної»
+            homeEdit = true; Shot(Path.Combine(dir, "home-edit.png"), true, 0); homeEdit = false;
             // сніг
             int snowSave = S.Snow; S.Snow = 1; shownNow = true;
             cw = PillTargetWidth(); ch = PILL_H;
+            for (int i = 0; i < cap.Length; i++) cap[i] = 0.55f + 0.3f * (float)Math.Sin(i * 0.45);
             for (int i = 0; i < 160; i++) UpdateSnow(0.03f);
             ShotWide(Path.Combine(dir, "snow.png"), true);
             S.Snow = snowSave; flakes.Clear();
+            for (int i = 0; i < cap.Length; i++) cap[i] = 0;
             // віджети
             for (int i = 0; i < cpuHist.Length; i++)
             {

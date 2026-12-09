@@ -41,6 +41,21 @@ namespace Kraplia
         public const float PAD = 14, PILL_H = 34, EXP_W = 500, EXP_H = 310;
         const float SIDE = 100;     // запас з боків вікна: бульбашка дзвінка, «тягнеться до курсора»
         const float SNOW_H = 120;   // висота вікна, коли падає сніг
+        const float AI_MAX = 640;   // найбільша висота панелі з чатом ШІ
+        // вкладка «ШІ»: чат Claude / Gemini прямо в острові
+        WebChat chat;
+        /// Висота розгорнутої панелі: для чату — вища, але не більша за екран.
+        float ExpH
+        {
+            get
+            {
+                if (searchMode) return EXP_H;
+                if (tab == 0) return Math.Max(150, HomeHeight());
+                if (tab != 8) return EXP_H;
+                float scr = Screen.PrimaryScreen.WorkingArea.Height / scale - TopGap - 24;
+                return Math.Max(EXP_H, Math.Min(AI_MAX, scr));
+            }
+        }
         float originX = PAD + SIDE;
         float OX { get { return originX; } }
 
@@ -188,8 +203,9 @@ namespace Kraplia
         void RegisterHotkeys()
         {
             const uint ALT = 1, CTRL = 2, NOREPEAT = 0x4000;
-            for (int i = 1; i <= 5; i++) Native.UnregisterHotKey(Handle, i);
+            for (int i = 1; i <= 6; i++) Native.UnregisterHotKey(Handle, i);
             Native.RegisterHotKey(Handle, 1, CTRL | ALT | NOREPEAT, (uint)Keys.T);
+            Native.RegisterHotKey(Handle, 6, CTRL | ALT | NOREPEAT, (uint)Keys.S);   // знімок області з малюванням
             Native.RegisterHotKey(Handle, 2, CTRL | ALT | NOREPEAT, (uint)Keys.I);
             Native.RegisterHotKey(Handle, 3, CTRL | ALT | NOREPEAT, (uint)Keys.Space);
             Native.RegisterHotKey(Handle, 4, ALT | NOREPEAT, (uint)Keys.Space);
@@ -207,7 +223,7 @@ namespace Kraplia
         {
             if (expanded) Collapse();
             // поки вікно відкрите, наші гарячі клавіші не перехоплюють натискання
-            for (int i = 1; i <= 5; i++) Native.UnregisterHotKey(Handle, i);
+            for (int i = 1; i <= 6; i++) Native.UnregisterHotKey(Handle, i);
             try
             {
                 using (var d = new HotkeyDialog(S.QuitHotkey))
@@ -231,6 +247,7 @@ namespace Kraplia
                 else if (id == 3) { if (expanded) Collapse(); else { Expand(); pinned = true; } }
                 else if (id == 4) { if (searchMode) CloseSearch(); else OpenSearch(); }
                 else if (id == 5) { Log.Write("quit by hotkey " + S.QuitHotkey); ExitApp(); }
+                else if (id == 6) StartSnip(false);
                 return;
             }
             if (m.Msg == 0x004A) // WM_COPYDATA: сповіщення від Claude Code та інших програм
@@ -273,7 +290,7 @@ namespace Kraplia
             if ((now - lastFast).TotalMilliseconds >= 200) { lastFast = now; PollFast(now); }
             if ((now - lastSlow).TotalMilliseconds >= 1000) { lastSlow = now; PollSlow(now); }
 
-            bool hidden = userHidden || hiddenFs;
+            bool hidden = userHidden || hiddenFs || SnipOpen;
             if (hidden != !shownNow)
             {
                 shownNow = !hidden;
@@ -285,9 +302,10 @@ namespace Kraplia
             HoverLogic(now);
             StretchLogic(dt);
             UpdateSnow(dt);
+            UpdateFestive(dt);
 
             float tw = expanded ? EXP_W : PillTargetWidth() + pullW;
-            float th = expanded ? EXP_H : PILL_H + pullH;
+            float th = expanded ? ExpH : PILL_H + pullH;
             // «рідка» пружина: ширина й висота мають різну жорсткість
             vw += (240 * (tw - cw) - 22 * vw) * dt; cw += vw * dt;
             vh += (200 * (th - ch) - 23 * vh) * dt; ch += vh * dt;
@@ -301,11 +319,12 @@ namespace Kraplia
             if (Math.Abs(stretchV) > 0.3f || pullW > 0.2f) anim = true;
 
             UpdateOverlay();
+            UpdateChat();
             Render();
 
             var m = media.Info;
             bool live = alarm || ActActive || (m.HasSession && m.Playing) || (S.Eyes && !expanded) || tmRun || swRun || micApp != null;
-            timer.Interval = anim || dragZone != null ? 15 : snowing ? 40 : expanded ? 80 : live ? 70 : (S.Seconds ? 250 : 500);
+            timer.Interval = anim || dragZone != null ? 15 : snowing || (Festive && beat > 0.02f) ? 40 : expanded ? 80 : live ? 70 : (S.Seconds ? 250 : 500);
         }
 
         void PollFast(DateTime now)
@@ -431,7 +450,7 @@ namespace Kraplia
         bool IsFullscreenForeground()
         {
             var fg = Native.GetForegroundWindow();
-            if (fg == IntPtr.Zero || fg == Handle || fg == overlay.Handle || fg == Native.GetShellWindow() || fg == Native.GetDesktopWindow()) return false;
+            if (fg == IntPtr.Zero || fg == Handle || fg == overlay.Handle || (chat != null && fg == chat.Handle) || fg == Native.GetShellWindow() || fg == Native.GetDesktopWindow()) return false;
             string cls = Native.ClassOf(fg);
             if (cls == "WorkerW" || cls == "Progman" || cls == "Shell_TrayWnd") return false;
             Native.RECT r;
@@ -457,7 +476,7 @@ namespace Kraplia
             }
             else if (!pinned)
             {
-                bool keep = inside || (overlay.Visible && overlay.ContainsFocus) || dragZone != null || dialogOpen || searchMode;
+                bool keep = inside || (overlay.Visible && overlay.ContainsFocus) || dragZone != null || dialogOpen || searchMode || (chat != null && chat.IsForeground);
                 if (keep) leaveStart = DateTime.MinValue;
                 else if (leaveStart == DateTime.MinValue) leaveStart = now;
                 else if ((now - leaveStart).TotalMilliseconds > 450) Collapse();
@@ -479,6 +498,8 @@ namespace Kraplia
             expanded = false; pinned = false; hoverId = null; dragZone = null;
             editingCity = false; searchMode = false; lookPage = 0;
             if (overlay.Visible) overlay.Hide();
+            if (chat != null) chat.HideChat();
+            homeEdit = false;
             if (notesDirty) SaveNotes();
             trimAt = DateTime.Now.AddSeconds(3);
         }
@@ -537,7 +558,7 @@ namespace Kraplia
                     }
                     else if (Clipboard.ContainsImage() || Clipboard.ContainsData(DataFormats.Bitmap))
                     {
-                        if (!expanded) Activity("", L.T("Скопійовано зображення"), null, -1, T.Accent, 1300);
+                        if (!expanded && DateTime.Now > quietClipUntil) Activity("", L.T("Скопійовано зображення"), null, -1, T.Accent, 1300);
                     }
                     else if (Clipboard.ContainsFileDropList())
                     {
@@ -641,6 +662,35 @@ namespace Kraplia
             else if (overlay.Visible) overlay.Hide();
         }
 
+        /// Вікно чату лежить точно над областю чату на вкладці «ШІ», коли панель повністю розгорнута.
+        void UpdateChat()
+        {
+            bool want = !shotMode && shownNow && expanded && tab == 8 && !searchMode && WebChat.Available
+                        && Math.Abs(cw - EXP_W) < 1 && Math.Abs(ch - ExpH) < 1;
+            if (want)
+            {
+                if (chat == null) { chat = new WebChat(); chat.Owner = this; }
+                RectangleF r = ChatRect;
+                var sr = new Rectangle((int)Math.Round(winX + (OX + r.X) * scale), (int)Math.Round(winY + (TopGap + r.Y) * scale),
+                                       (int)Math.Round(r.Width * scale), (int)Math.Round(r.Height * scale));
+                chat.ShowAt(sr, S.AiChat == 1 ? 1 : 0, (int)(16 * scale), Theme.Mix(T.Bg1, T.Bg2, 0.5f));
+            }
+            else if (chat != null && chat.Visible) chat.HideChat();
+        }
+
+        RectangleF ChatRect { get { return new RectangleF(14, 94, EXP_W - 28, ExpH - 108); } }
+
+        /// Відкриває острів одразу на чаті Claude (0) або Gemini (1).
+        void OpenChat(int k)
+        {
+            userHidden = false;
+            S.AiChat = k; S.Save();
+            if (searchMode) CloseSearch();
+            SetTab(8);
+            if (!expanded) Expand();
+            pinned = true;
+        }
+
         void CommitCity(string name)
         {
             editingCity = false;
@@ -704,6 +754,12 @@ namespace Kraplia
                 // правий клік — видалити запис
                 int idx;
                 if (int.TryParse(z.Id.Substring(4), out idx) && idx < clips.Count) clips.RemoveAt(idx);
+                return;
+            }
+            if (e.Button == MouseButtons.Right && z.Id != null && z.Id.StartsWith("app") && z.Id != "appadd")
+            {
+                int ai;
+                if (int.TryParse(z.Id.Substring(3), out ai)) AppMenu(ai);
                 return;
             }
             if (e.Button != MouseButtons.Left) return;
@@ -826,8 +882,8 @@ namespace Kraplia
             var wi = new MenuItem(L.T("Віджети на робочому столі"), delegate { S.Widgets = !S.Widgets; S.Save(); UpdateWidgets(); BuildTrayMenu(); });
             wi.Checked = S.Widgets;
             menu.MenuItems.Add(wi);
-            menu.MenuItems.Add("Claude", delegate { OpenAi(AiWindows.Claude); });
-            menu.MenuItems.Add("Gemini", delegate { OpenAi(AiWindows.Gemini); });
+            menu.MenuItems.Add("Claude", delegate { OpenChat(AiWindows.Claude); });
+            menu.MenuItems.Add("Gemini", delegate { OpenChat(AiWindows.Gemini); });
             menu.MenuItems.Add(L.T("Підключити Claude Code"), delegate { ConnectClaude(); });
             if (!FpsMonitor.IsAdmin) menu.MenuItems.Add(L.T("Увімкнути FPS (перезапуск від адміністратора)"), delegate { RestartAsAdmin(); });
             var auto = new MenuItem(L.T("Запускати разом з Windows"), delegate { Settings.Autostart = !Settings.Autostart; autoCache = Settings.Autostart; BuildTrayMenu(); });
@@ -870,7 +926,7 @@ namespace Kraplia
         {
             SaveNotes();
             S.Save();
-            try { Native.RemoveClipboardFormatListener(Handle); for (int i = 1; i <= 5; i++) Native.UnregisterHotKey(Handle, i); } catch { }
+            try { Native.RemoveClipboardFormatListener(Handle); for (int i = 1; i <= 6; i++) Native.UnregisterHotKey(Handle, i); } catch { }
             try { fpsMon.Stop(); } catch { }
             if (wLoad != null) wLoad.Close();
             if (wClock != null) wClock.Close();
@@ -892,7 +948,7 @@ namespace Kraplia
         void EnsureBuffer()
         {
             int w = (int)Math.Ceiling((EXP_W + (PAD + SIDE) * 2 + 24) * scale) + 4;
-            int h = (int)Math.Ceiling((Math.Max(EXP_H + 8, SNOW_H) + PAD) * scale) + 4;
+            int h = (int)Math.Ceiling((Math.Max(AI_MAX + 8, SNOW_H) + PAD) * scale) + 4;
             if (buf != null && bufW == w && bufH == h) return;
             FreeBuffer();
             var bi = new Native.BITMAPINFOHEADER();
@@ -979,7 +1035,8 @@ namespace Kraplia
             if (notes.Length == 0) notes = L.Cur == 0 ? "Купити: молоко, хліб, каву\nПодзвонити мамі ☎\nДоробити презентацію до п'ятниці"
                                                       : "Buy: milk, bread, coffee\nCall mom ☎\nFinish the slides by Friday";
             if (L.Cur != 0 && S.City == "Київ") S.City = "Kyiv";  // лише для знімків, не зберігається
-            int saveTheme = S.Theme; S.Theme = 3; T = S.CurrentTheme;  // знімки завжди в темі «Океан», як у README
+            int saveTheme = S.Theme; S.Theme = 3; T = S.CurrentTheme;
+            int saveSnow = S.Snow; S.Snow = 2;  // на звичайних знімках — без новорічного режиму  // знімки завжди в темі «Океан», як у README
             for (int t = 0; t < 9; t++) Shot(Path.Combine(dir, "tab" + t + ".png"), true, t);
             Shot(Path.Combine(dir, "pill.png"), false, 0);
             ShotsExtra(dir);
@@ -989,12 +1046,13 @@ namespace Kraplia
                 Shot(Path.Combine(dir, "theme" + i + ".png"), true, 0);
             }
             S.Theme = saveTheme; T = S.CurrentTheme;
+            S.Snow = saveSnow;
         }
 
         void Shot(string path, bool exp, int t)
         {
             expanded = exp; tab = t;
-            cw = exp ? EXP_W : PillTargetWidth(); ch = exp ? EXP_H : PILL_H;
+            cw = exp ? EXP_W : PillTargetWidth(); ch = exp ? ExpH : PILL_H;
             int w = (int)Math.Ceiling((cw + PAD * 2) * scale), h = (int)Math.Ceiling((ch + TopGap + PAD) * scale);
             using (var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb))
             using (var g = Graphics.FromImage(bmp))
