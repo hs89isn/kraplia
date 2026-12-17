@@ -20,7 +20,8 @@ The interface is available in **7 languages**: English, Українська, Р
 - scroll over the pill to change the volume; middle-click pauses the music;
 - the **icon of the app that is playing** (Spotify, a browser, a media player…) next to the cover art;
 - **game mode**: in a game from **Steam**, **Epic Games** (Fortnite and others), **Xbox / PC Game Pass**, **Roblox** or **Minecraft** (Java or Bedrock) the pill shows **FPS** and **CPU, GPU and RAM** load, with icons instead of labels. Other apps, such as Zoom or a browser in fullscreen, never turn it on (FPS needs administrator rights, see below);
-- **calls**: when an app uses the microphone (Telegram, Discord, Teams, Zoom…), a green bubble with a call timer appears next to the pill; click it to mute or unmute the microphone;
+- **calls**: when an app uses the microphone (Telegram, Discord, Teams, Zoom…), a green bubble with a call timer appears next to the pill; click it to mute or unmute **every microphone** on the computer, so no app can hear you;
+- **new downloads**: when a file finishes downloading, a bubble with its icon, name and size slides out to the left of the pill for a few seconds. The music, clock, weather or game stats stay where they are, and the bubble shows up even over a full-screen video. Click it to open the Shelf, where the file already is;
 - **Claude Code alerts**: when Claude Code needs your attention or finishes a task, the island tells you;
 - the island **reaches toward your cursor** when you move close, like a drop of liquid;
 - **New Year mode**: snow falls from the island and **piles up on top of it** as a snow cap, and a **garland** hangs underneath, blinking and flashing to the music (15 December to 15 January, or always, or never).
@@ -29,9 +30,9 @@ The interface is available in **7 languages**: English, Українська, Р
 |---|---|---|
 | ![](docs/en/game.png) | ![](docs/en/call.png) | ![](docs/en/claude.png) |
 
-| Download |
-|---|
-| ![](docs/en/download.png) |
+| Download while music plays | Download in a game |
+|---|---|
+| ![](docs/en/download.png) | ![](docs/en/download-game.png) |
 
 **The panel (expanded)**
 

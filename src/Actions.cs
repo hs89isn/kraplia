@@ -143,10 +143,17 @@ namespace Kraplia
             t.Start();
         }
 
+        /// Вимикає (чи вмикає) всі мікрофони, а не лише типовий.
+        bool FlipMic()
+        {
+            bool m = !mic.Muted;
+            if (MicMute.SetAll(m) == 0) mic.Muted = m;
+            return m;
+        }
+
         void ToggleMic()
         {
-            mic.Muted = !mic.Muted;
-            micMuted = mic.Muted;
+            micMuted = FlipMic();
             Activity(micMuted ? "" : "", L.T("Мікрофон"), micMuted ? L.T("вимкнено") : L.T("увімкнено"), -1, micMuted ? Red : Green, 1500);
         }
 

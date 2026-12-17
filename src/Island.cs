@@ -64,6 +64,9 @@ namespace Kraplia
         bool gameMode; int gamePid; float gameFps = -1;
         // дзвінок: хтось пише з мікрофона
         string micApp; DateTime micSince; float bubbleT, bubbleV; bool micMuted;
+        // бульбашка нового завантаження ліворуч від пілюлі
+        string dlName, dlSize; Bitmap dlIcon; DateTime dlUntil = DateTime.MinValue; float dlT, dlV;
+        bool DlActive { get { return dlName != null && DateTime.Now < dlUntil; } }
         // «живий» острів тягнеться до курсора
         float stretchX, stretchV, pullW, pullH;
         // пошук (Alt+Space)
@@ -315,6 +318,11 @@ namespace Kraplia
             bubbleV += (260 * (bt - bubbleT) - 24 * bubbleV) * dt; bubbleT += bubbleV * dt;
             if (Math.Abs(bt - bubbleT) < 0.003f && Math.Abs(bubbleV) < 0.01f) { bubbleT = bt; bubbleV = 0; }
             else anim = true;
+            // бульбашка завантаження: у будь-якому режимі, поруч із музикою, часом чи показниками гри
+            float dg = DlActive && !expanded && !userHidden ? 1 : 0;
+            dlV += (230 * (dg - dlT) - 22 * dlV) * dt; dlT += dlV * dt;
+            if (Math.Abs(dg - dlT) < 0.003f && Math.Abs(dlV) < 0.01f) { dlT = dg; dlV = 0; }
+            else anim = true;
             if (Math.Abs(stretchV) > 0.3f || pullW > 0.2f) anim = true;
 
             UpdateOverlay();
@@ -322,7 +330,7 @@ namespace Kraplia
             Render();
 
             var m = media.Info;
-            bool live = alarm || ActActive || (m.HasSession && m.Playing) || (S.Eyes && !expanded) || tmRun || swRun || micApp != null;
+            bool live = alarm || ActActive || (m.HasSession && m.Playing) || (S.Eyes && !expanded) || tmRun || swRun || micApp != null || dlT > 0;
             timer.Interval = anim || dragZone != null ? 15 : snowing || (Festive && beat > 0.02f) ? 40 : expanded ? 80 : live ? 70 : (S.Seconds ? 250 : 500);
         }
 
@@ -432,7 +440,7 @@ namespace Kraplia
                 gameFps = fpsMon.Running ? fpsMon.FpsOf(gamePid) : -1;
                 if (expanded) Collapse();
             }
-            hiddenFs = fs && S.HideFullscreen && !gameMode && micApp == null;  // під час дзвінка не ховаємося
+            hiddenFs = fs && S.HideFullscreen && !gameMode && micApp == null && !DlActive;  // під час дзвінка не ховаємося
 
             // тримаємося поверх інших вікон
             if ((now - lastTopmost).TotalSeconds > 3 && shownNow)
@@ -494,7 +502,7 @@ namespace Kraplia
             media.Fast = true;
             trimAt = DateTime.MaxValue;
             if (tab == 5) { sys.UpdateNet(); }
-            if (ActActive && actKind == "download") SetTab(SHELF_TAB);
+            if (DlActive) { SetTab(SHELF_TAB); dlUntil = DateTime.MinValue; }
         }
 
         void Collapse()
@@ -758,7 +766,8 @@ namespace Kraplia
             if (alarm) { alarm = false; return; }
             if (!expanded)
             {
-                if (l.X > cw + 2 && bubbleT > 0.5f) { mic.Muted = !mic.Muted; micMuted = mic.Muted; return; } // клік по бульбашці дзвінка
+                if (l.X < -2 && dlT > 0.5f) { OpenDownloadBubble(); return; } // клік по бульбашці завантаження
+                if (l.X > cw + 2 && bubbleT > 0.5f) { micMuted = FlipMic(); return; } // клік по бульбашці дзвінка
                 if (e.Button == MouseButtons.Right) { ShowTrayMenu(); return; }
                 if (e.Button == MouseButtons.Middle) { media.Toggle(); return; }
                 Expand();
@@ -973,7 +982,7 @@ namespace Kraplia
         // ───────────────────────────── буфер малювання ─────────────────────────────
         void EnsureBuffer()
         {
-            int w = (int)Math.Ceiling((EXP_W + (PAD + SIDE) * 2 + 24) * scale) + 4;
+            int w = (int)Math.Ceiling((EXP_W + (PAD + SIDE) * 2 + 24 + 420) * scale) + 4;
             int h = (int)Math.Ceiling((Math.Max(AI_MAX + 8, SNOW_H) + PAD) * scale) + 4;
             if (buf != null && bufW == w && bufH == h) return;
             FreeBuffer();
@@ -1001,7 +1010,7 @@ namespace Kraplia
         void Render()
         {
             EnsureBuffer();
-            int w = Math.Min(bufW, (int)Math.Ceiling((cw + (PAD + SIDE) * 2 + Math.Abs(stretchX) * 2) * scale));
+            int w = Math.Min(bufW, (int)Math.Ceiling((cw + (PAD + SIDE) * 2 + Math.Abs(stretchX) * 2 + DlExtra() * 2) * scale));
             int h = Math.Min(bufH, (int)Math.Ceiling((Math.Max(ch + TopGap + PAD, snowing ? SNOW_H : 0)) * scale));
             if (w % 2 == 1) w++;
             var g = bg;
@@ -1018,6 +1027,7 @@ namespace Kraplia
             zones.Clear();
             DrawIsland(g);
             if (bubbleT > 0.02f) DrawCallBubble(g);
+            if (dlT > 0.02f) DrawDlBubble(g);
             g.Flush(System.Drawing.Drawing2D.FlushIntention.Sync);
 
             var scr = Screen.PrimaryScreen.Bounds;

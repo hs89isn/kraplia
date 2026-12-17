@@ -259,7 +259,7 @@ namespace Kraplia
                 case 0: ToggleRadio(RadioKind.WiFi); break;
                 case 1: ToggleRadio(RadioKind.Bluetooth); break;
                 case 2: darkCache = !darkCache; bool d = darkCache; System.Threading.ThreadPool.QueueUserWorkItem(delegate { Toggles.DarkMode = d; }); break;
-                case 3: mic.Muted = !mic.Muted; micMuted = mic.Muted; break;
+                case 3: micMuted = FlipMic(); break;
                 case 4: QuickAction(0); break;
                 case 5: QuickAction(1); break;
                 case 6: QuickAction(5); break;

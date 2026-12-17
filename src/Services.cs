@@ -420,6 +420,58 @@ namespace Kraplia
         [PreserveSig] int Activate(ref Guid iid, int clsCtx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object iface);
     }
 
+    [ComImport, Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDeviceCollection
+    {
+        [PreserveSig] int GetCount(out uint count);
+        [PreserveSig] int Item(uint index, out IMMDevice device);
+    }
+
+    /// Вимикає чи вмикає всі підключені мікрофони одразу: Telegram, Discord, Zoom часто пишуть
+    /// не з «типового» мікрофона, а з «типового для зв'язку» чи з вибраного вручну.
+    static class MicMute
+    {
+        public static int SetAll(bool mute)
+        {
+            int n = 0;
+            try
+            {
+                var en = (IMMDeviceEnumerator)new MMDeviceEnumeratorCom();
+                IntPtr pc;
+                if (en.EnumAudioEndpoints(1, 1, out pc) == 0 && pc != IntPtr.Zero)   // мікрофони, лише активні
+                {
+                    var col = (IMMDeviceCollection)Marshal.GetObjectForIUnknown(pc);
+                    Marshal.Release(pc);
+                    uint count;
+                    col.GetCount(out count);
+                    for (uint i = 0; i < count; i++)
+                    {
+                        IMMDevice dev;
+                        if (col.Item(i, out dev) != 0 || dev == null) continue;
+                        try
+                        {
+                            var iid = typeof(IAudioEndpointVolume).GUID;
+                            object o;
+                            if (dev.Activate(ref iid, 23, IntPtr.Zero, out o) == 0)
+                            {
+                                var ep = o as IAudioEndpointVolume;
+                                var g = Guid.Empty;
+                                if (ep != null && ep.SetMute(mute, ref g) >= 0) n++;   // S_FALSE — стан уже такий
+                                if (o != null) Marshal.ReleaseComObject(o);
+                            }
+                        }
+                        catch { }
+                        Marshal.ReleaseComObject(dev);
+                    }
+                    Marshal.ReleaseComObject(col);
+                }
+                Marshal.ReleaseComObject(en);
+            }
+            catch { }
+            return n;
+        }
+    }
+
     [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IAudioEndpointVolume
     {

@@ -236,13 +236,29 @@ namespace Kraplia
                     using (fi.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { }
                     dlShown.Add(p);
                     AddToShelf(p);
-                    if (gameMode || hidden) continue;
-                    Activity("", L.T("Завантажено"), ShortName(fi.Name, 30) + " · " + SizeText(fi.Length), -1, T.Accent, 6000);
-                    actArt = FileIcon(p);
-                    actKind = "download";
+                    if (userHidden) continue;
+                    ShowDownload(fi);
                 }
                 catch { }
             }
+        }
+
+        void ShowDownload(FileInfo fi)
+        {
+            dlName = ShortName(fi.Name, 34);
+            dlSize = SizeText(fi.Length);
+            dlIcon = FileIcon(fi.FullName);
+            dlUntil = DateTime.Now.AddSeconds(7);
+        }
+
+        void OpenDownloadBubble()
+        {
+            userHidden = false;
+            if (searchMode) CloseSearch();
+            SetTab(SHELF_TAB);
+            dlUntil = DateTime.MinValue;
+            if (!expanded) Expand();
+            pinned = true;
         }
 
         bool hidden { get { return userHidden || hiddenFs || SnipOpen; } }

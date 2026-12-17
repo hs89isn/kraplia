@@ -322,6 +322,46 @@ namespace Kraplia
         }
 
         // ───────────── бульбашка дзвінка ─────────────
+        float DlBubbleW()
+        {
+            if (dlName == null) return 0;
+            return Math.Min(320, 40 + Measure(dlName, fPill) + 10 + Measure(dlSize, fXS) + 14);
+        }
+
+        /// Наскільки бульбашка завантаження виходить за запас вікна з кожного боку.
+        float DlExtra() { return dlT <= 0 ? 0 : Math.Max(0, (DlBubbleW() + 12) * Clamp01(dlT) - SIDE + 6); }
+
+        /// Бульбашка «Завантажено» ліворуч від пілюлі: значок файлу, назва й розмір.
+        void DrawDlBubble(Graphics g)
+        {
+            float t = Clamp01(dlT);
+            float full = DlBubbleW();
+            float w = 34 + (full - 34) * t, x = -8 * t - w;
+            alpha = t;
+            var r = new RectangleF(x, 0, w, PILL_H);
+            using (var path = RR(r, PILL_H / 2))
+            using (var lg = new LinearGradientBrush(new RectangleF(x, -1, w, PILL_H + 2), A(T.Bg1, (int)(255 * T.Alpha)), A(T.Bg2, (int)(255 * T.Alpha)), 90f))
+            {
+                lg.WrapMode = WrapMode.TileFlipXY;
+                g.FillPath(lg, path);
+            }
+            if (dlIcon != null) Img(g, dlIcon, new RectangleF(x + 6, 6, 22, 22), 6);
+            else Glyph(g, "\uE896", 14, T.Accent, x + 17, PILL_H / 2);
+            // зелена позначка «готово»
+            Fill(g, Green, new RectangleF(x + 20, 19, 11, 11), 6);
+            Glyph(g, "\uE73E", 7, Color.White, x + 25.5f, 24.5f);
+            if (t > 0.55f)
+            {
+                var st = g.Save();
+                using (var clip = RR(r, PILL_H / 2)) g.SetClip(clip, CombineMode.Intersect);
+                float sw = Measure(dlSize, fXS) + 4;
+                Txt(g, dlSize, fXS, T.Sub, new RectangleF(x + w - 12 - sw, 0, sw, PILL_H), 2);
+                Txt(g, dlName, fPill, T.Fg, new RectangleF(x + 36, 0, w - 36 - sw - 16, PILL_H), 0);
+                g.Restore(st);
+            }
+            alpha = 1;
+        }
+
         void DrawCallBubble(Graphics g)
         {
             float t = Clamp01(bubbleT);
@@ -590,11 +630,14 @@ namespace Kraplia
             phoneQr = QrCode.Render("http://192.168.1.20:8765/kraplia-demo");
             Shot(Path.Combine(dir, "shelf.png"), true, SHELF_TAB);
             phone = null; phoneQr = null; shelfDemo = null; shelf.Clear();
-            // завантаження в пілюлі
-            Activity("\uE896", L.T("Завантажено"), (uk ? "Звіт за грудень" : "December report") + ".pdf · 1.2 " + L.T("МБ"), -1, T.Accent, 60000);
-            actArt = ExtIcon("x.pdf");
-            Shot(Path.Combine(dir, "download.png"), false, 0);
-            actUntil = DateTime.MinValue;
+            // бульбашка завантаження: звичайний режим, музика й гра
+            dlName = (uk ? "Звіт за грудень" : "December report") + ".pdf"; dlSize = "1.2 " + L.T("МБ");
+            dlIcon = ExtIcon("x.pdf"); dlUntil = DateTime.Now.AddMinutes(5); dlT = 1;
+            ShotWide(Path.Combine(dir, "download.png"), false);
+            gameMode = true; gameFps = 143; gpu.Value = 85; sys.Cpu = 38; sys.Ram = 62;
+            ShotWide(Path.Combine(dir, "download-game.png"), false);
+            gameMode = false;
+            dlName = null; dlIcon = null; dlT = 0; dlUntil = DateTime.MinValue;
             // чат за ключем
             int viewSave = S.AiView; S.AiView = 0;
             expanded = true; tab = 8; cw = EXP_W; ch = ExpH;
@@ -636,7 +679,8 @@ namespace Kraplia
         {
             expanded = false;
             cw = PillTargetWidth(); ch = PILL_H;
-            float W = cw + (PAD + SIDE) * 2;
+            float ex = DlExtra();
+            float W = cw + (PAD + SIDE + ex) * 2;
             int w = (int)Math.Ceiling(W * scale), h = (int)Math.Ceiling((snow ? SNOW_H : ch + TopGap + PAD) * scale);
             using (var bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
             using (var g = Graphics.FromImage(bmp))
@@ -644,11 +688,12 @@ namespace Kraplia
                 using (var lg = new LinearGradientBrush(new Rectangle(0, 0, w, h), Color.FromArgb(255, 58, 96, 150), Color.FromArgb(255, 150, 110, 160), 20f))
                     g.FillRectangle(lg, 0, 0, w, h);
                 if (snow) DrawSnow(g, w, h);
-                g.TranslateTransform((PAD + SIDE) * scale, TopGap * scale);
+                g.TranslateTransform((PAD + SIDE + ex) * scale, TopGap * scale);
                 g.ScaleTransform(scale, scale);
                 zones.Clear();
                 DrawIsland(g);
                 if (bubbleT > 0.02f) DrawCallBubble(g);
+                if (dlT > 0.02f) DrawDlBubble(g);
                 bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
             }
         }
