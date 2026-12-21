@@ -305,9 +305,10 @@ namespace Kraplia
             StretchLogic(dt);
             UpdateSnow(dt);
             UpdateFestive(dt);
+            UpdatePulse(dt);
 
-            float tw = expanded ? EXP_W : PillTargetWidth() + pullW;
-            float th = expanded ? ExpH : PILL_H + pullH;
+            float tw = expanded ? EXP_W : PillTargetWidth() + pullW + pulse * 16;
+            float th = expanded ? ExpH : PILL_H + pullH + pulse * 3;
             // «рідка» пружина: ширина й висота мають різну жорсткість
             vw += (240 * (tw - cw) - 22 * vw) * dt; cw += vw * dt;
             vh += (200 * (th - ch) - 23 * vh) * dt; ch += vh * dt;
@@ -331,7 +332,7 @@ namespace Kraplia
 
             var m = media.Info;
             bool live = alarm || ActActive || (m.HasSession && m.Playing) || (S.Eyes && !expanded) || tmRun || swRun || micApp != null || dlT > 0;
-            timer.Interval = anim || dragZone != null ? 15 : snowing || (Festive && beat > 0.02f) ? 40 : expanded ? 80 : live ? 70 : (S.Seconds ? 250 : 500);
+            timer.Interval = anim || dragZone != null ? 15 : snowing || (Festive && beat > 0.02f) || PulseOn ? 40 : expanded ? 80 : live ? 70 : (S.Seconds ? 250 : 500);
         }
 
         void PollFast(DateTime now)
@@ -388,6 +389,7 @@ namespace Kraplia
             if (!shotMode) Rescue.Check(Handle, Bounds.Contains(Cursor.Position));
             sys.UpdateCpuRam();
             if (!shotMode) CheckDownloads(now);
+            CheckUpdatesTick(now);
             bool needGpu = gameMode || wLoad != null || (expanded && tab == 5);
             if (needGpu) gpu.Update();
             cpuHist[histPos] = sys.Cpu; gpuHist[histPos] = Math.Max(0, gpu.Value); histPos = (histPos + 1) % cpuHist.Length;
@@ -912,6 +914,7 @@ namespace Kraplia
             }
             menu.MenuItems.Add(langs);
             menu.MenuItems.Add(L.T("Налаштування…"), delegate { OpenSettingsWindow(0); });
+            menu.MenuItems.Add(L.T("Перевірити оновлення"), delegate { CheckUpdates(true); });
             menu.MenuItems.Add(L.T("Пошук") + "  (Alt+Space)", delegate { userHidden = false; OpenSearch(); });
             var wi = new MenuItem(L.T("Віджети на робочому столі"), delegate { S.Widgets = !S.Widgets; S.Save(); UpdateWidgets(); BuildTrayMenu(); });
             wi.Checked = S.Widgets;

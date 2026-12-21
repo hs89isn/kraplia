@@ -23,7 +23,8 @@ The interface is available in **7 languages**: English, Українська, Р
 - **calls**: when an app uses the microphone (Telegram, Discord, Teams, Zoom…), a green bubble with a call timer appears next to the pill; click it to mute or unmute **every microphone** on the computer, so no app can hear you;
 - **new downloads**: when a file finishes downloading, a bubble with its icon, name and size slides out to the left of the pill for a few seconds. The music, clock, weather or game stats stay where they are, and the bubble shows up even over a full-screen video. Click it to open the Shelf, where the file already is;
 - **Claude Code alerts**: when Claude Code needs your attention or finishes a task, the island tells you;
-- the island **reaches toward your cursor** when you move close, like a drop of liquid;
+- the island **reaches toward your cursor** when you move close, like a drop of liquid, and **breathes to the music** (both can be turned off in Settings);
+- **updates**: when a new version is out on GitHub, a window shows what changed. **Update now** downloads and installs it for you, **Open GitHub** opens the release page;
 - **New Year mode**: snow falls from the island and **piles up on top of it** as a snow cap, and a **garland** hangs underneath, blinking and flashing to the music (15 December to 15 January, or always, or never).
 
 | Game mode | Call | Claude Code |

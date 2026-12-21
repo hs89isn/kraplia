@@ -93,7 +93,10 @@ namespace Kraplia
         public string HotkeyMap = "";     // свої клавіші для дій: id=Ctrl+Alt+X;…
         public int AiView = 0;             // вкладка «ШІ»: 0 чат за ключем, 1 Claude, 2 Gemini
         public string Home = "player,apps,shots,volume"; // блоки головної вкладки, по порядку
-        public bool Downloads = true;      // показувати нові завантаження й класти їх на полицю
+        public bool Downloads = true;
+        public bool MusicPulse = true;     // острів «дихає» в такт музиці
+        public bool AutoUpdate = true;     // перевіряти нові версії на GitHub
+        public string SkipVersion = "";    // версія, яку людина вирішила пропустити      // показувати нові завантаження й класти їх на полицю
         public string Apps = "";           // програми швидкого запуску через «|»; порожньо — стандартний набір
         public string City = "Київ";
         public double Lat = 50.4501, Lon = 30.5234;

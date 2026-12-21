@@ -327,6 +327,14 @@
 "Portapapeles",
 "Schowek"
 ],
+"Ваша версія": [
+"Your version",
+"Ваша версия",
+"Votre version",
+"Ihre Version",
+"Tu versión",
+"Twoja wersja"
+],
 "Великий": [
 "Large",
 "Большой",
@@ -575,6 +583,14 @@
 "Abrir",
 "Otwórz"
 ],
+"Відкрити GitHub": [
+"Open GitHub",
+"Открыть GitHub",
+"Ouvrir GitHub",
+"GitHub öffnen",
+"Abrir GitHub",
+"Otwórz GitHub"
+],
 "Відкрити острів": [
 "Open island",
 "Открыть остров",
@@ -775,6 +791,14 @@
 "Añadir app",
 "Dodaj aplikację"
 ],
+"Доступна нова версія": [
+"New version available",
+"Доступна новая версия",
+"Nouvelle version disponible",
+"Neue Version verfügbar",
+"Nueva versión disponible",
+"Dostępna nowa wersja"
+],
 "Дощ": [
 "Rain",
 "Дождь",
@@ -823,6 +847,14 @@
 "Bloquear",
 "Zablokuj"
 ],
+"Завантажений файл пошкоджений": [
+"The downloaded file is damaged",
+"Загруженный файл повреждён",
+"Le fichier téléchargé est endommagé",
+"Die heruntergeladene Datei ist beschädigt",
+"El archivo descargado está dañado",
+"Pobrany plik jest uszkodzony"
+],
 "Завантаження…": [
 "Loading…",
 "Загрузка…",
@@ -838,6 +870,14 @@
 "Heruntergeladen",
 "Descargado",
 "Pobrano"
+],
+"Завантажено не ту версію": [
+"The wrong version was downloaded",
+"Загружена не та версия",
+"La mauvaise version a été téléchargée",
+"Falsche Version heruntergeladen",
+"Se descargó una versión incorrecta",
+"Pobrano niewłaściwą wersję"
 ],
 "Завантажувати синхронний текст для пісні, що грає": [
 "Load synced lyrics for the song that's playing",
@@ -1246,6 +1286,22 @@
 "Klick: erneut kopieren · Rechtsklick: löschen",
 "Clic: volver a copiar · clic derecho: borrar",
 "Klik — skopiuj ponownie · prawy klik — usuń"
+],
+"Коли вийде нова версія, з'явиться вікно: оновити одразу в програмі чи відкрити GitHub": [
+"When a new version comes out, a window lets you update in the app or open GitHub",
+"Когда выйдет новая версия, появится окно: обновить прямо в программе или открыть GitHub",
+"Quand une nouvelle version sort, une fenêtre propose de mettre à jour dans l'appli ou d'ouvrir GitHub",
+"Erscheint eine neue Version, können Sie im Fenster direkt aktualisieren oder GitHub öffnen",
+"Cuando salga una versión nueva, una ventana te deja actualizar en la app o abrir GitHub",
+"Gdy wyjdzie nowa wersja, okno pozwoli zaktualizować w aplikacji lub otworzyć GitHub"
+],
+"Коли грає музика, острів трохи «дихає» на кожен удар": [
+"When music plays, the island gently \"breathes\" on every beat",
+"Когда играет музыка, остров слегка «дышит» на каждый удар",
+"Quand la musique joue, l'île « respire » à chaque temps",
+"Wenn Musik läuft, „atmet“ die Insel bei jedem Schlag",
+"Cuando suena música, la isla «respira» con cada golpe",
+"Gdy gra muzyka, wyspa lekko „oddycha” na każdy takt"
 ],
 "Коли файл завантажився, острів покаже його назву й розмір, а файл ляже на полицю": [
 "When a file finishes downloading, the island shows its name and size and puts it on the shelf",
@@ -1687,6 +1743,22 @@
 "No se pudo iniciar el chat",
 "Nie udało się uruchomić czatu"
 ],
+"Не вдалося оновити": [
+"Couldn't update",
+"Не удалось обновить",
+"Échec de la mise à jour",
+"Aktualisierung fehlgeschlagen",
+"No se pudo actualizar",
+"Nie udało się zaktualizować"
+],
+"Не вдалося перевірити оновлення": [
+"Couldn't check for updates",
+"Не удалось проверить обновления",
+"Impossible de vérifier les mises à jour",
+"Updates konnten nicht geprüft werden",
+"No se pudieron buscar actualizaciones",
+"Nie udało się sprawdzić aktualizacji"
+],
 "Не вдалося підключити Claude Code": [
 "Couldn't connect Claude Code",
 "Не удалось подключить Claude Code",
@@ -1710,6 +1782,14 @@
 "Text konnte nicht erkannt werden",
 "No se pudo leer el texto",
 "Nie udało się rozpoznać tekstu"
+],
+"Немає доступу до папки програми. Завантажте нову версію з GitHub.": [
+"No access to the app folder. Download the new version from GitHub.",
+"Нет доступа к папке программы. Скачайте новую версию с GitHub.",
+"Pas d'accès au dossier de l'appli. Téléchargez la nouvelle version sur GitHub.",
+"Kein Zugriff auf den Programmordner. Laden Sie die neue Version von GitHub.",
+"No hay acceso a la carpeta de la app. Descarga la nueva versión desde GitHub.",
+"Brak dostępu do folderu aplikacji. Pobierz nową wersję z GitHub."
 ],
 "Немає з'єднання": [
 "No connection",
@@ -1854,6 +1934,38 @@
 "Aktualisieren",
 "Actualizar",
 "Odśwież"
+],
+"Оновити зараз": [
+"Update now",
+"Обновить сейчас",
+"Mettre à jour",
+"Jetzt aktualisieren",
+"Actualizar ahora",
+"Aktualizuj teraz"
+],
+"Оновлення": [
+"Updates",
+"Обновления",
+"Mises à jour",
+"Updates",
+"Actualizaciones",
+"Aktualizacje"
+],
+"Оновлення Краплі": [
+"Kraplia update",
+"Обновление Крапли",
+"Mise à jour de Kraplia",
+"Kraplia-Update",
+"Actualización de Kraplia",
+"Aktualizacja Kraplii"
+],
+"Опис змін — на сторінці випуску на GitHub.": [
+"The changes are listed on the release page on GitHub.",
+"Описание изменений — на странице выпуска на GitHub.",
+"Les changements sont sur la page de la version sur GitHub.",
+"Die Änderungen stehen auf der Release-Seite auf GitHub.",
+"Los cambios están en la página de la versión en GitHub.",
+"Opis zmian jest na stronie wydania na GitHub."
 ],
 "Острів відкривається на вкладці «Чат», курсор одразу в полі введення": [
 "The island opens on the Chat tab with the cursor in the input box",
@@ -2030,6 +2142,46 @@
 "Überwiegend klar",
 "Mayormente despejado",
 "Przeważnie pogodnie"
+],
+"Перевірити зараз": [
+"Check now",
+"Проверить сейчас",
+"Vérifier maintenant",
+"Jetzt prüfen",
+"Comprobar ahora",
+"Sprawdź teraz"
+],
+"Перевірити оновлення": [
+"Check for updates",
+"Проверить обновления",
+"Rechercher des mises à jour",
+"Nach Updates suchen",
+"Buscar actualizaciones",
+"Sprawdź aktualizacje"
+],
+"Перевіряти оновлення": [
+"Check for updates automatically",
+"Проверять обновления",
+"Rechercher les mises à jour automatiquement",
+"Automatisch nach Updates suchen",
+"Buscar actualizaciones automáticamente",
+"Sprawdzaj aktualizacje automatycznie"
+],
+"Перевіряю оновлення…": [
+"Checking for updates…",
+"Проверяю обновления…",
+"Recherche de mises à jour…",
+"Suche nach Updates…",
+"Buscando actualizaciones…",
+"Sprawdzam aktualizacje…"
+],
+"Перезапускаю Краплю…": [
+"Restarting Kraplia…",
+"Перезапускаю Краплю…",
+"Redémarrage de Kraplia…",
+"Kraplia wird neu gestartet…",
+"Reiniciando Kraplia…",
+"Ponowne uruchamianie Kraplii…"
 ],
 "Перезапустити": [
 "Restart",
@@ -2319,6 +2471,14 @@
 "Transparencia ",
 "Przezroczyst. "
 ],
+"Пропустити цю версію": [
+"Skip this version",
+"Пропустить эту версию",
+"Ignorer cette version",
+"Diese Version überspringen",
+"Omitir esta versión",
+"Pomiń tę wersję"
+],
 "Процесор": [
 "CPU",
 "Процессор",
@@ -2342,6 +2502,14 @@
 "Claude Code verbinden",
 "Conectar Claude Code",
 "Połącz Claude Code"
+],
+"Пізніше": [
+"Later",
+"Позже",
+"Plus tard",
+"Später",
+"Más tarde",
+"Później"
 ],
 "Піпетка": [
 "Color picker",
@@ -2374,6 +2542,14 @@
 "Text wird erkannt…",
 "Leyendo texto…",
 "Rozpoznaję tekst…"
+],
+"Рухається в такт музиці": [
+"Moves to the music",
+"Двигается в такт музыке",
+"Bouge au rythme de la musique",
+"Bewegt sich zur Musik",
+"Se mueve al ritmo de la música",
+"Rusza się w rytm muzyki"
 ],
 "Рядок пісні в пілюлі": [
 "Lyric line in the pill",
@@ -2887,6 +3063,22 @@
 "No hay texto en el portapapeles",
 "Brak tekstu w schowku"
 ],
+"У вас версія": [
+"You have version",
+"У вас версия",
+"Vous avez la version",
+"Sie haben Version",
+"Tienes la versión",
+"Masz wersję"
+],
+"У вас найновіша версія": [
+"You have the latest version",
+"У вас самая новая версия",
+"Vous avez la dernière version",
+"Sie haben die neueste Version",
+"Tienes la versión más reciente",
+"Masz najnowszą wersję"
+],
 "У грі острів показує FPS, навантаження процесора, відеокарти й пам'яті": [
 "In games the island shows FPS and CPU, GPU and RAM load",
 "В игре остров показывает FPS, загрузку процессора, видеокарты и памяти",
@@ -2894,6 +3086,14 @@
 "Im Spiel zeigt die Insel FPS sowie CPU-, GPU- und RAM-Last",
 "En juegos la isla muestra FPS y la carga de CPU, GPU y RAM",
 "W grach wyspa pokazuje FPS oraz obciążenie CPU, GPU i RAM"
+],
+"У цьому випуску немає файлу для Windows: оновіть з GitHub": [
+"This release has no Windows file: update from GitHub",
+"В этом выпуске нет файла для Windows: обновите с GitHub",
+"Cette version n'a pas de fichier Windows : mettez à jour depuis GitHub",
+"Dieses Release hat keine Windows-Datei: von GitHub aktualisieren",
+"Esta versión no tiene archivo para Windows: actualiza desde GitHub",
+"To wydanie nie ma pliku dla Windows: zaktualizuj z GitHub"
 ],
 "Увійдіть в акаунт прямо в чаті. Крапля не бачить ваших паролів.": [
 "Sign in right in the chat. Kraplia never sees your passwords.",
@@ -3143,6 +3343,14 @@
 "Qué abre la pestaña IA",
 "Co otwiera karta AI"
 ],
+"Що нового": [
+"What's new",
+"Что нового",
+"Nouveautés",
+"Was ist neu",
+"Novedades",
+"Co nowego"
+],
 "Що показувати на головній": [
 "What to show on Home",
 "Что показывать на главной",
@@ -3358,6 +3566,14 @@
 "keine",
 "ninguno",
 "brak"
+],
+"немає з'єднання з GitHub": [
+"no connection to GitHub",
+"нет соединения с GitHub",
+"pas de connexion à GitHub",
+"keine Verbindung zu GitHub",
+"sin conexión con GitHub",
+"brak połączenia z GitHub"
 ],
 "новий рядок": [
 "new line",

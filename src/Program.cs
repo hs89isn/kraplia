@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Kraplia")]
 [assembly: AssemblyDescription("Kraplia — Dynamic Island-style widget for Windows")]
 [assembly: AssemblyProduct("Kraplia")]
-[assembly: AssemblyVersion("1.6.1.0")]
-[assembly: AssemblyFileVersion("1.6.1.0")]
+[assembly: AssemblyVersion("1.6.2.0")]
+[assembly: AssemblyFileVersion("1.6.2.0")]
 
 namespace Kraplia
 {
@@ -97,6 +97,7 @@ namespace Kraplia
                     if (!w.Done) return;
                     relaunch = w.LaunchPath;
                 }
+                Updater.Cleanup();   // після оновлення прибираємо стару копію
                 if (relaunch == null) { Application.Run(new Island(open)); Log.Write("exit"); }
             }
             // встановили в іншу папку — запускаємо вже звідти (після звільнення м'ютекса)

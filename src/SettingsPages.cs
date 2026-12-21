@@ -71,6 +71,8 @@ namespace Kraplia
                        () => S.ClickToOpen, v => { S.ClickToOpen = v; S.Save(); });
             gen.Toggle(L.T("Тягнеться до курсора"), L.T("Острів трохи витягується, як крапля, коли курсор поруч"),
                        () => S.StretchToCursor, v => { S.StretchToCursor = v; S.Save(); });
+            gen.Toggle(L.T("Рухається в такт музиці"), L.T("Коли грає музика, острів трохи «дихає» на кожен удар"),
+                       () => S.MusicPulse, v => { S.MusicPulse = v; S.Save(); });
             gen.Toggle(L.T("Персонаж «Очі»"), L.T("Очі в пілюлі стежать за курсором і кліпають"), () => S.Eyes, v => { S.Eyes = v; S.Save(); });
             gen.Toggle(L.T("Секунди в годиннику"), null, () => S.Seconds, v => { S.Seconds = v; S.Save(); });
             gen.Toggle(L.T("Погода в пілюлі"), null, () => S.WeatherInPill, v => { S.WeatherInPill = v; S.Save(); });
@@ -153,6 +155,9 @@ namespace Kraplia
 
             var about = new SSection(L.T("Про програму"), "");
             about.Info(L.T("Крапля") + " " + Application.ProductVersion, L.T("Острів у стилі Dynamic Island для Windows і Linux"));
+            about.Toggle(L.T("Перевіряти оновлення"), L.T("Коли вийде нова версія, з'явиться вікно: оновити одразу в програмі чи відкрити GitHub"),
+                         () => S.AutoUpdate, v => { S.AutoUpdate = v; S.Save(); });
+            about.Button(L.T("Оновлення"), L.T("Ваша версія") + " " + Updater.Current.ToString(3), L.T("Перевірити зараз"), () => CheckUpdates(true));
             about.Button("GitHub", "github.com/hs89isn/kraplia", L.T("Відкрити"), () => { try { Process.Start("https://github.com/hs89isn/kraplia"); } catch { } });
             about.Button(L.T("Папка з налаштуваннями"), "%APPDATA%\\Kraplia", L.T("Відкрити"), () => { try { Process.Start(Settings.Dir); } catch { } });
             list.Add(about);
