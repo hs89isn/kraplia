@@ -481,10 +481,13 @@ namespace Kraplia
                     }
                     catch { }
                 }
+                list.Sort((a, b) => string.Compare(a.Key, b.Key, StringComparison.CurrentCultureIgnoreCase));
                 apps = list;
                 loading = false;
             });
         }
+
+        public static List<KeyValuePair<string, string>> All() { return apps ?? new List<KeyValuePair<string, string>>(); }
 
         public static List<KeyValuePair<string, string>> Find(string q, int max)
         {

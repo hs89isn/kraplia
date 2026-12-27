@@ -11,18 +11,22 @@ namespace Kraplia
     {
         readonly Island owner;
         readonly int kind;
-        const float W = 230, H0 = 176, H1 = 156;
+        const float W = 230;
+        readonly float size;
+        public int Kind { get { return kind; } }
+        public bool Dirty;
         bool dragging; Point dragFrom, winFrom;
 
-        public DesktopWidget(Island owner, int kind, int x, int y)
+        public DesktopWidget(Island owner, int kind, int x, int y, int sz)
         {
             this.owner = owner; this.kind = kind;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
             Text = "Kraplia.Widget";
-            float s = owner.WidgetScale;
-            Bounds = new Rectangle(x, y, (int)Math.Ceiling(W * s), (int)Math.Ceiling((kind == 0 ? H0 : H1) * s));
+            size = Island.WSize(sz);
+            float s = owner.WidgetScale * size;
+            Bounds = new Rectangle(x, y, (int)Math.Ceiling(W * s), (int)Math.Ceiling(Island.WHeights[kind] * s));
         }
 
         protected override CreateParams CreateParams
@@ -48,13 +52,13 @@ namespace Kraplia
 
         void ToBottom()
         {
-            Native.SetWindowPos(Handle, Native.HWND_BOTTOM, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+            Native.SetWindowPos(Handle, owner.WidgetsTop ? Native.HWND_TOPMOST : Native.HWND_BOTTOM, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
         }
 
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == Native.WM_MOUSEACTIVATE) { m.Result = (IntPtr)Native.MA_NOACTIVATE; return; }
-            if (m.Msg == 0x0046 && !dragging) // WM_WINDOWPOSCHANGING: тримаємося під іншими вікнами
+            if (m.Msg == 0x0046 && !dragging && !owner.WidgetsTop) // WM_WINDOWPOSCHANGING: тримаємося під іншими вікнами
             {
                 // WINDOWPOS: hwnd, hwndInsertAfter, x, y, cx, cy, flags
                 Marshal.WriteIntPtr(m.LParam, IntPtr.Size, Native.HWND_BOTTOM);
@@ -67,7 +71,7 @@ namespace Kraplia
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
-            if (e.Button == MouseButtons.Right) { owner.WidgetMenu(); return; }
+            if (e.Button == MouseButtons.Right) { owner.WidgetMenu(kind); return; }
             if (e.Button != MouseButtons.Left) return;
             dragging = true; dragFrom = Cursor.Position; winFrom = Location;
             Capture = true;
@@ -85,14 +89,20 @@ namespace Kraplia
         {
             if (!dragging) return;
             dragging = false; Capture = false;
-            owner.WidgetMoved(kind, Left, Top);
+            if (Math.Abs(Left - winFrom.X) + Math.Abs(Top - winFrom.Y) < 5)
+            {
+                Location = winFrom;
+                float s = owner.WidgetScale * size;
+                owner.WidgetClick(kind, e.X / s, e.Y / s); Dirty = true; Redraw();
+            }
+            else owner.WidgetMoved(kind, Left, Top);
             ToBottom();
         }
 
         public void Redraw()
         {
             if (!IsHandleCreated || IsDisposed) return;
-            float s = owner.WidgetScale;
+            float s = owner.WidgetScale * size;
             int w = Width, h = Height;
             var bi = new Native.BITMAPINFOHEADER();
             bi.biSize = Marshal.SizeOf(typeof(Native.BITMAPINFOHEADER));

@@ -38,7 +38,8 @@ namespace Kraplia
             try
             {
                 expanded = false; interactive = false; searchMode = false;
-                cw = PillTargetWidth(); ch = PILL_H;
+                mediaOff = settingsWin != null && settingsWin.Section >= 2 && settingsWin.Section <= 4;
+                cw = PillTargetWidth(); ch = PILL;
                 const float k = 2;
                 int w = (int)Math.Ceiling((cw + PAD * 2) * k), h = (int)Math.Ceiling((ch + TopGap + PAD + 8) * k);
                 var bmp = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
@@ -52,11 +53,11 @@ namespace Kraplia
             }
             finally
             {
-                expanded = e0; interactive = i0; searchMode = s0; tab = t0; cw = cw0; ch = ch0; alpha = a0;
+                mediaOff = false; expanded = e0; interactive = i0; searchMode = s0; tab = t0; cw = cw0; ch = ch0; alpha = a0;
             }
         }
 
-        static string[] Opt(params string[] s) { for (int i = 0; i < s.Length; i++) s[i] = L.T(s[i]); return s; }
+        static string[] Opt(params string[] s) { var r = new string[s.Length]; for (int i = 0; i < s.Length; i++) r[i] = L.T(s[i]); return r; }
 
         List<SSection> BuildSettings()
         {
@@ -92,7 +93,11 @@ namespace Kraplia
                         i => { S.Opacity = 100 - i * 10; S.Save(); });
             look.Toggle(L.T("Форма «виріз» (як MacBook)"), L.T("Острів прилягає до верхнього краю екрана"), () => S.Notch, v => { S.Notch = v; S.Save(); });
             look.Toggle(L.T("Віджети на робочому столі"), L.T("Навантаження системи й годинник прямо на робочому столі"), () => S.Widgets, v => { S.Widgets = v; S.Save(); UpdateWidgets(); BuildTrayMenu(); });
+            look.Choice(L.T("Місце на екрані"), null, () => Opt(PosNames), () => S.Position, i => { S.Position = i; S.Save(); });
             list.Add(look);
+            list.Add(IdleSection());
+            list.Add(GlowSection());
+            list.Add(CursorSection());
 
             var home = new SSection(L.T("Головна"), "");
             home.Button(L.T("Блоки головної"), L.T("Музика, програми, знімки, гучність, показники — що показувати і в якому порядку"), L.T("Налаштувати"),
@@ -141,6 +146,13 @@ namespace Kraplia
 
             var game = new SSection(L.T("Ігри"), "");
             game.Toggle(L.T("Ігровий режим"), L.T("У грі острів показує FPS, навантаження процесора, відеокарти й пам'яті"), () => S.GameMode, v => { S.GameMode = v; S.Save(); });
+            game.Choice(L.T("Місце острова у грі"), L.T("Щоб не закривав важливе на екрані"), () =>
+            {
+                var n = new string[PosNames.Length + 1]; n[0] = L.T("Там само, де завжди");
+                for (int i = 0; i < PosNames.Length; i++) n[i + 1] = L.T(PosNames[i]);
+                return n;
+            }, () => S.GamePos, i => { S.GamePos = i; S.Save(); });
+            game.Toggle(L.T("Менший острів у грі"), null, () => S.GameSmall, v => { S.GameSmall = v; S.Save(); });
             if (!FpsMonitor.IsAdmin)
                 game.Button(L.T("FPS"), L.T("Щоб рахувати кадри, Крапля має працювати від адміністратора"), L.T("Перезапустити"), () => RestartAsAdmin());
             else game.Info(L.T("FPS"), L.T("Увімкнено: Крапля працює від адміністратора"));

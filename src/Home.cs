@@ -12,8 +12,8 @@ namespace Kraplia
     partial class Island
     {
         static readonly string[] HomeIds = { "player", "apps", "shots", "volume", "stats" };
-        static readonly string[] HomeNames = { "Музика, годинник і погода", "Програми швидкого запуску", "Знімки екрана", "Гучність", "Показники системи" };
-        static readonly float[] HomeBlockH = { 166, 44, 44, 34, 32 };
+        static readonly string[] HomeNames = { "Музика й годинник", "Програми швидкого запуску", "Знімки екрана", "Гучність", "Показники системи" };
+        static readonly float[] HomeBlockH = { 86, 44, 38, 34, 32 };
         static readonly float[] HomeBaseY = { 52, 0, 0, 228, 270 };   // де блок малювався у старій «Головній»
         const string DefaultHome = "player,apps,shots,volume";
 
@@ -62,8 +62,8 @@ namespace Kraplia
             {
                 int b = all[n];
                 bool en = on.Contains(b);
-                Fill(g, T.Card, new RectangleF(16, y, 468, 34), 12);
-                Toggle(g, 26, y + 5, 330, L.T(HomeNames[b]), en, "he" + b, () =>
+                Fill(g, T.Card, new RectangleF(16, y, 588, 34), 12);
+                Toggle(g, 26, y + 5, 450, L.T(HomeNames[b]), en, "he" + b, () =>
                 {
                     var list = HomeBlocks();
                     if (list.Contains(b)) list.Remove(b); else list.Add(b);
@@ -72,8 +72,8 @@ namespace Kraplia
                 if (en)
                 {
                     int pos = on.IndexOf(b);
-                    if (pos > 0) BtnIcon(g, "", 12, 424, y + 17, "heu" + b, () => { var l = HomeBlocks(); int q = l.IndexOf(b); l.RemoveAt(q); l.Insert(q - 1, b); SetHomeBlocks(l); });
-                    if (pos < on.Count - 1) BtnIcon(g, "", 12, 458, y + 17, "hed" + b, () => { var l = HomeBlocks(); int q = l.IndexOf(b); l.RemoveAt(q); l.Insert(q + 1, b); SetHomeBlocks(l); });
+                    if (pos > 0) BtnIcon(g, "", 12, 544, y + 17, "heu" + b, () => { var l = HomeBlocks(); int q = l.IndexOf(b); l.RemoveAt(q); l.Insert(q - 1, b); SetHomeBlocks(l); });
+                    if (pos < on.Count - 1) BtnIcon(g, "", 12, 578, y + 17, "hed" + b, () => { var l = HomeBlocks(); int q = l.IndexOf(b); l.RemoveAt(q); l.Insert(q + 1, b); SetHomeBlocks(l); });
                 }
                 y += 38;
             }
@@ -153,7 +153,7 @@ namespace Kraplia
 
         void DrawHomeApps(Graphics g)
         {
-            var row = new RectangleF(16, 0, 468, 44);
+            var row = new RectangleF(16, 0, 588, 44);
             Fill(g, T.Card, row, 14);
             var list = Apps;
             const float s = 36, gap = 4;
@@ -186,7 +186,12 @@ namespace Kraplia
         {
             pinned = false;
             Collapse();
-            try { Process.Start(new ProcessStartInfo(a) { UseShellExecute = true }); }
+            try
+            {
+                // Крапля від адміністратора не передає свої права програмам: файли відкриває Провідник, як звичайний користувач
+                if (FpsMonitor.IsAdmin && ResolveApp(a) != null) Process.Start("explorer.exe", "\"" + ResolveApp(a) + "\"");
+                else Process.Start(new ProcessStartInfo(a) { UseShellExecute = true });
+            }
             catch (Exception ex) { Activity("", L.T("Не вдалося запустити"), Path.GetFileName(a), -1, Theme.Hex("#FF453A"), 1800); Log.Write("launch " + a + ": " + ex.Message); }
         }
 
@@ -226,15 +231,15 @@ namespace Kraplia
         {
             string[] gl = { "", "", "" };
             string[] tx = { L.T("Область") + "  Ctrl+Alt+S", L.T("Весь екран"), L.T("Папка знімків") };
-            float[] w = { 196, 134, 130 };
+            float[] w = { 236, 172, 172 };
             float x = 16;
             for (int i = 0; i < 3; i++)
             {
                 int ii = i;
-                var r = new RectangleF(x, 0, w[i], 44);
+                var r = new RectangleF(x, 0, w[i], 38);
                 string id = "shot" + i;
                 Fill(g, Hot(id) ? A(T.Fg, T.Light ? 22 : 34) : T.Card, r, 14);
-                Glyph(g, gl[i], 15, i == 0 ? T.Accent : T.Fg, r.X + 22, r.Y + 22);
+                Glyph(g, gl[i], 13, i == 0 ? T.Accent : T.Fg, r.X + 22, r.Y + 19);
                 Txt(g, tx[i], fS, T.Fg, new RectangleF(r.X + 40, r.Y, r.Width - 44, r.Height), 0);
                 Z(r, id, () =>
                 {

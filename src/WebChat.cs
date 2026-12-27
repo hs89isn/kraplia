@@ -73,8 +73,8 @@ namespace Kraplia
         void _executeScript();
         void _capturePreview();
         void Reload();
-        void _postWebMessageAsJson(); void _postWebMessageAsString();
-        void _addWebMessageReceived(); void _removeWebMessageReceived();
+        void PostWebMessageAsJson([MarshalAs(UnmanagedType.LPWStr)] string json); void _postWebMessageAsString();
+        void add_WebMessageReceived(IWvMessageHandler handler, out long token); void _removeWebMessageReceived();
         void _callDevToolsProtocolMethod();
         uint get_BrowserProcessId();
         int get_CanGoBack();
@@ -315,21 +315,26 @@ namespace Kraplia
             catch (Exception ex) { starting[k] = false; Error[k] = ex.Message; Log.Write("WebView2 controller error: " + ex.Message); }
         }
 
+        /// Запускає рушій WebView2 зі своєю папкою профілю; результат приходить у h.
+        public static void CreateEnv(string udf, IWvEnvCompleted h)
+        {
+            IntPtr lib = LoadLibraryExW(RuntimeDll, IntPtr.Zero, 0x8 /* LOAD_WITH_ALTERED_SEARCH_PATH */);
+            if (lib == IntPtr.Zero) throw new Exception("LoadLibrary " + Marshal.GetLastWin32Error());
+            IntPtr fn = GetProcAddress(lib, "CreateWebViewEnvironmentWithOptionsInternal");
+            if (fn == IntPtr.Zero) throw new Exception("no entry point");
+            var create = (CreateEnvInternal)Marshal.GetDelegateForFunctionPointer(fn, typeof(CreateEnvInternal));
+            Directory.CreateDirectory(udf);
+            int r = create(true, 0, udf, IntPtr.Zero, h);
+            if (r < 0) throw new Exception("0x" + r.ToString("X8"));
+        }
+
         void StartEnv()
         {
             if (envStarting || env != null) return;
-            string dll = RuntimeDll;
-            if (dll == null) { Error[0] = Error[1] = "no runtime"; return; }
+            if (RuntimeDll == null) { Error[0] = Error[1] = "no runtime"; return; }
             envStarting = true;
             try
             {
-                IntPtr lib = LoadLibraryExW(dll, IntPtr.Zero, 0x8 /* LOAD_WITH_ALTERED_SEARCH_PATH */);
-                if (lib == IntPtr.Zero) throw new Exception("LoadLibrary " + Marshal.GetLastWin32Error());
-                IntPtr fn = GetProcAddress(lib, "CreateWebViewEnvironmentWithOptionsInternal");
-                if (fn == IntPtr.Zero) throw new Exception("no entry point");
-                var create = (CreateEnvInternal)Marshal.GetDelegateForFunctionPointer(fn, typeof(CreateEnvInternal));
-                string udf = Path.Combine(Settings.Dir, "chat");
-                Directory.CreateDirectory(udf);
                 var h = new WvEnvCompleted((hr, e) =>
                 {
                     envStarting = false;
@@ -339,8 +344,7 @@ namespace Kraplia
                     if (cur >= 0) Ensure(cur);
                 });
                 keepAlive.Add(h);
-                int r = create(true, 0, udf, IntPtr.Zero, h);
-                if (r < 0) throw new Exception("0x" + r.ToString("X8"));
+                CreateEnv(Path.Combine(Settings.Dir, "chat"), h);
             }
             catch (Exception ex)
             {

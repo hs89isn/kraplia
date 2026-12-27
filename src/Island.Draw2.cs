@@ -39,13 +39,16 @@ namespace Kraplia
             l.Add(new KeyValuePair<int, float>(0, sys.Cpu));
             if (gpu.Value >= 0) l.Add(new KeyValuePair<int, float>(1, gpu.Value));
             l.Add(new KeyValuePair<int, float>(2, sys.Ram));
+            l.Add(new KeyValuePair<int, float>(3, sens.Ping));   // пінг, мс; −1 — немає відповіді
             return l;
         }
+
+        static string GameText(KeyValuePair<int, float> st) { return st.Key != 3 ? (int)st.Value + "%" : st.Value < 0 ? "—" : (int)st.Value + " " + L.T("мс"); }
 
         float GameRestWidth()
         {
             float w = 0;
-            foreach (var st in GameStats()) w += 20 + Measure((int)st.Value + "%", fPill) + 12;
+            foreach (var st in GameStats()) w += 18 + Measure(GameText(st), fPill) + 6;
             return w;
         }
 
@@ -57,22 +60,23 @@ namespace Kraplia
         void DrawGamePill(Graphics g)
         {
             const float cy = PILL_H / 2;
-            Glyph(g, "", 15, T.Accent, 22, cy);
-            float x = 40;
+            Glyph(g, "", 15, T.Accent, 19, cy);
+            float x = 34;
             if (gameFps >= 0)
             {
                 string f = (int)Math.Round(gameFps) + " FPS";
                 Color fc = gameFps >= 55 ? Green : gameFps >= 30 ? Color.FromArgb(255, 255, 214, 10) : Red;
                 Txt(g, f, fPill, fc, new RectangleF(x, 0, 90, PILL_H), 0);
-                x += Measure(f, fPill) + 14;
+                x += Measure(f, fPill) + 8;
             }
             foreach (var st in GameStats())
             {
-                HwIcon(g, st.Key, x + 8, cy, T.Sub);
-                x += 20;
-                string v = (int)st.Value + "%";
-                Txt(g, v, fPill, st.Value >= 60 ? LoadColor(st.Value) : T.Fg, new RectangleF(x, 0, 60, PILL_H), 0);
-                x += Measure(v, fPill) + 12;
+                if (st.Key == 3) Glyph(g, "\uE701", 14, T.Sub, x + 8, cy); else HwIcon(g, st.Key, x + 8, cy, T.Sub);
+                x += 18;
+                string v = GameText(st);
+                float load = st.Key == 3 ? st.Value * 0.7f : st.Value;   // пінг: від 86 мс жовтий, від 122 мс червоний
+                Txt(g, v, fPill, load >= 60 ? LoadColor(load) : T.Fg, new RectangleF(x, 0, 60, PILL_H), 0);
+                x += Measure(v, fPill) + 6;
             }
         }
 
@@ -129,28 +133,28 @@ namespace Kraplia
         // ───────────── пошук ─────────────
         void DrawSearch(Graphics g)
         {
-            var field = new RectangleF(14, 10, 472, 34);
+            var field = new RectangleF(14, 10, 592, 34);
             Fill(g, Theme.Mix(T.Bg1, T.Bg2, 0.5f), field, 12);
             pen.Width = 1.2f; pen.Color = F(A(T.Accent, 160));
             using (var p = RR(field, 12)) g.DrawPath(pen, p);
             Glyph(g, "", 14, T.Accent, 32, 27);
             if (!overlay.Visible)
             {
-                if (searchQ.Length == 0) Txt(g, L.T("Програма, таймер, 2+2…"), fT, T.Sub, new RectangleF(48, 10, 400, 34), 0);
-                else Txt(g, searchQ, fT, T.Fg, new RectangleF(48, 10, 400, 34), 0);
+                if (searchQ.Length == 0) Txt(g, L.T("Програма, таймер, 2+2…"), fT, T.Sub, new RectangleF(48, 10, 500, 34), 0);
+                else Txt(g, searchQ, fT, T.Fg, new RectangleF(48, 10, 500, 34), 0);
             }
-            Txt(g, "Esc", fXS, T.Sub, new RectangleF(440, 10, 38, 34), 2);
+            Txt(g, "Esc", fXS, T.Sub, new RectangleF(560, 10, 38, 34), 2);
             for (int i = 0; i < results.Count && i < 6; i++)
             {
                 int k = i;
                 var it = results[i];
-                var r = new RectangleF(14, 54 + i * 40, 472, 36);
+                var r = new RectangleF(14, 54 + i * 40, 592, 36);
                 bool sel = i == searchSel, hot = Hot("res" + i);
                 if (sel) Fill(g, A(T.Accent, T.Light ? 40 : 60), r, 10);
                 else if (hot) Fill(g, T.Card, r, 10);
                 Fill(g, sel ? A(T.Accent, 90) : T.Card, new RectangleF(r.X + 8, r.Y + 6, 24, 24), 7);
                 Glyph(g, it.Icon, 12, sel ? (T.Light ? T.Fg : Color.White) : T.Accent, r.X + 20, r.Y + 18);
-                Txt(g, it.Title, fT, T.Fg, new RectangleF(r.X + 42, r.Y, 300, r.Height), 0);
+                Txt(g, it.Title, fT, T.Fg, new RectangleF(r.X + 42, r.Y, 400, r.Height), 0);
                 if (it.Sub != null) Txt(g, it.Sub, fXS, T.Sub, new RectangleF(r.Right - 140, r.Y, 128, r.Height), 2);
                 else if (sel) Txt(g, "Enter", fXS, T.Sub, new RectangleF(r.Right - 80, r.Y, 68, r.Height), 2);
                 Z(r, "res" + i, () => RunResult(k));
@@ -208,7 +212,7 @@ namespace Kraplia
             Txt(g, mute ? L.T("вимк.") : (int)Math.Round(v * 100) + "%", fXS, T.Sub, new RectangleF(28, 278, 204, 18), 1);
 
             // текст пісні: кілька рядків, поточний — по центру й акцентом
-            var lr = new RectangleF(252, 52, 232, 250);
+            var lr = new RectangleF(252, 52, 352, 250);
             Fill(g, T.Card, lr, 20);
             if (!m.HasSession) return;
             if (!S.Lyrics) { Txt(g, L.T("Текст пісень"), fS, T.Sub, lr, 1); return; }
@@ -337,7 +341,7 @@ namespace Kraplia
         {
             var scr = Screen.FromHandle(Handle).WorkingArea;
             int w = (int)(460 * scale);
-            int top = winY + (int)((TopGap + PILL_H + 12) * scale);
+            int top = AtBottom ? scr.Top + 40 : winY + (int)((TopGap + PILL + 12) * scale);
             int h = Math.Min((int)(720 * scale), scr.Bottom - top - 12);
             int x = winX + Width / 2 - w / 2;
             x = Math.Max(scr.Left + 8, Math.Min(scr.Right - w - 8, x));

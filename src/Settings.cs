@@ -95,16 +95,39 @@ namespace Kraplia
         public string Home = "player,apps,shots,volume"; // блоки головної вкладки, по порядку
         public bool Downloads = true;
         public bool MusicPulse = true;     // острів «дихає» в такт музиці
+        public int SlotL = 0, SlotC = 3, SlotR = 5;   // рядок спокою: що ліворуч, по центру, праворуч
+        public string SlotOwn = "";
+        public bool SlotIcons = true, SlotColor = true;
+        public int BarWidth = 1, RotateEvery = 1;
+        public int EyeStyle = 0, EyeShape = 0, EyePupil = 0, EyeTop = 0;   // EyeStyle −1 — свої очі
+        public bool EyeCheeks = false;
+        public int EyeWhite = Color.White.ToArgb(), EyeColor = Color.FromArgb(255, 20, 20, 24).ToArgb(), EyeTopColor = Color.FromArgb(255, 255, 179, 207).ToArgb();
+        public int GlowMode = 0, GlowStyle = 0, GlowColor = 0, GlowSpeed = 1, GlowPower = 1;
+        public int GlowOwn = Color.FromArgb(255, 191, 90, 242).ToArgb();
+        public bool GlowBeat = false;
+        public int CursorPack = 0, CursorSize = 0;
+        public int CursorOwn = Color.FromArgb(255, 255, 55, 95).ToArgb();
+        public string CursorFile = "";
+        public int Position = 0, GamePos = 0;         // місце на екрані; GamePos 0 — там само
+        public bool GameSmall = true;
+        public string WidgetList = "";                // вид:x:y:розмір;…
+        public bool WidgetsTop = false;
+        public string Water = "";          // випита вода: день:мл
+        public int Layout = 0;             // 2 — широка панель; старим користувачам один раз ставимо чорну тему
         public bool AutoUpdate = true;     // перевіряти нові версії на GitHub
         public string SkipVersion = "";    // версія, яку людина вирішила пропустити      // показувати нові завантаження й класти їх на полицю
         public string Apps = "";           // програми швидкого запуску через «|»; порожньо — стандартний набір
+        public string TrFrom = "auto", TrTo = "";    // перекладач: мови; порожньо — мова інтерфейсу
+        public bool TrTop = false;
         public string City = "Київ";
         public double Lat = 50.4501, Lon = 30.5234;
 
+        public static string DirOverride;  // знімки для README робимо з чистим профілем, без даних людини
         public static string Dir
         {
             get
             {
+                if (DirOverride != null) { Directory.CreateDirectory(DirOverride); return DirOverride; }
                 var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Kraplia");
                 Directory.CreateDirectory(d);
                 return d;

@@ -39,6 +39,7 @@ namespace Kraplia
                 new HkAction { Id = "snip", Name = "Знімок області", Desc = "Можна одразу малювати на знімку", Def = "Ctrl+Alt+S", Run = () => StartSnip(false) },
                 new HkAction { Id = "snipfull", Name = "Знімок усього екрана", Def = "Ctrl+Alt+Shift+S", Run = () => StartSnip(true) },
                 new HkAction { Id = "ocr", Name = "Текст з екрана (OCR)", Desc = "Виділіть область — текст з неї опиниться в буфері обміну", Def = "Ctrl+Alt+O", Run = StartOcr },
+                new HkAction { Id = "translate", Name = "Перекладач", Desc = "Вкладка на панелі, перекладає без інтернету", Def = "Ctrl+Alt+L", Run = OpenTranslator },
                 new HkAction { Id = "clips", Name = "Історія буфера", Def = "Ctrl+Alt+V", Run = () => OpenTab(2) },
                 new HkAction { Id = "plain", Name = "Вставити без форматування", Desc = "Текст з Word чи сайту без шрифтів і кольорів", Def = "Ctrl+Alt+Shift+V", Run = PastePlain },
                 new HkAction { Id = "mic", Name = "Мікрофон: вимкнути / увімкнути", Def = "Ctrl+Alt+M", Run = ToggleMic },

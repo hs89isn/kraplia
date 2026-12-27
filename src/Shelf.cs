@@ -147,6 +147,7 @@ namespace Kraplia
                     DragQueryFile(hDrop, i, sb, sb.Capacity);
                     if (sb.Length > 0) paths.Add(sb.ToString());
                 }
+                if (expanded && tab == TAB_CONV) { ConvAdd(paths); return; }
                 for (int i = paths.Count - 1; i >= 0; i--) { AddToShelf(paths[i]); n++; last = paths[i]; }
             }
             finally { DragFinish(hDrop); }

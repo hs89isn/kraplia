@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Kraplia")]
 [assembly: AssemblyDescription("Kraplia — Dynamic Island-style widget for Windows")]
 [assembly: AssemblyProduct("Kraplia")]
-[assembly: AssemblyVersion("1.6.2.0")]
-[assembly: AssemblyFileVersion("1.6.2.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
+[assembly: AssemblyFileVersion("1.9.0.0")]
 
 namespace Kraplia
 {
@@ -46,6 +46,7 @@ namespace Kraplia
 
             if (shots != null || wizShots != null)
             {
+                Settings.DirOverride = System.IO.Path.Combine(System.IO.Path.GetFullPath(shots ?? wizShots), "_profile");
                 // знімки екрана не заважають уже запущеному острову: без м'ютекса, трею й гарячих клавіш
                 try { Native.SetProcessDPIAware(); } catch { }
                 try { ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)12288; } catch { }

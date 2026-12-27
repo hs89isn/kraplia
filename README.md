@@ -2,7 +2,7 @@
 
 **English** · [Українська](README.uk.md)
 
-A small pill at the top of your screen, inspired by Dynamic Island. Hover over it and it flows into a panel with music and synced lyrics, weather, clipboard history, notes, a timer, system stats and quick toggles. It also shows FPS in games, calls, Claude Code alerts, and has an Alt+Space search.
+A small pill at the top of your screen, inspired by Dynamic Island. Hover over it and it flows into a panel with music and synced lyrics, an offline translator, weather, clipboard history, notes, tasks and timers, system stats and quick toggles. It also shows FPS in games, calls, Claude Code alerts, and has an Alt+Space search.
 
 The interface is available in **7 languages**: English, Українська, Русский, Français, Deutsch, Español, Polski.
 
@@ -19,12 +19,15 @@ The interface is available in **7 languages**: English, Українська, Р
 - the timer and stopwatch tick right in the pill, with a sound when time is up;
 - scroll over the pill to change the volume; middle-click pauses the music;
 - the **icon of the app that is playing** (Spotify, a browser, a media player…) next to the cover art;
-- **game mode**: in a game from **Steam**, **Epic Games** (Fortnite and others), **Xbox / PC Game Pass**, **Roblox** or **Minecraft** (Java or Bedrock) the pill shows **FPS** and **CPU, GPU and RAM** load, with icons instead of labels. Other apps, such as Zoom or a browser in fullscreen, never turn it on (FPS needs administrator rights, see below);
+- **game mode**: in a game from **Steam**, **Epic Games** (Fortnite and others), **Xbox / PC Game Pass**, **Roblox** or **Minecraft** (Java or Bedrock) the pill shows **FPS** and **CPU, GPU, RAM and ping** in small digits, and the island itself gets smaller. You can give it its own place on the screen in games. Other apps, such as Zoom or a browser in fullscreen, never turn it on (FPS needs administrator rights, see below);
 - **calls**: when an app uses the microphone (Telegram, Discord, Teams, Zoom…), a green bubble with a call timer appears next to the pill; click it to mute or unmute **every microphone** on the computer, so no app can hear you;
 - **new downloads**: when a file finishes downloading, a bubble with its icon, name and size slides out to the left of the pill for a few seconds. The music, clock, weather or game stats stay where they are, and the bubble shows up even over a full-screen video. Click it to open the Shelf, where the file already is;
 - **Claude Code alerts**: when Claude Code needs your attention or finishes a task, the island tells you;
 - the island **reaches toward your cursor** when you move close, like a drop of liquid, and **breathes to the music** (both can be turned off in Settings);
 - **updates**: when a new version is out on GitHub, a window shows what changed. **Update now** downloads and installs it for you, **Open GitHub** opens the release page;
+- **idle bar**: choose what the island shows on the left, in the center and on the right when nothing is happening: clock, date, weather, CPU, GPU, memory, network, ping, battery, tasks, screen time, your own text and more;
+- **eyes, glow and cursor**: 12 eye characters or your own, a glow around the island in 10 styles, and custom mouse cursors;
+- **place on the screen**: top or bottom, left, center or right;
 - **New Year mode**: snow falls from the island and **piles up on top of it** as a snow cap, and a **garland** hangs underneath, blinking and flashing to the music (15 December to 15 January, or always, or never).
 
 | Game mode | Call | Claude Code |
@@ -40,6 +43,7 @@ The interface is available in **7 languages**: English, Українська, Р
 | | |
 |---|---|
 | **Home, your way**: press the pencil to choose and reorder blocks: music with cover art, seeking and lyrics plus clock and weather; **quick-launch apps** (press **+** to add any program, right-click to move or remove); **screenshots**; volume; CPU/RAM/battery | ![](docs/en/home.png) |
+| **Translator**: 11 languages, **works without internet**; opens as a separate window if you like | ![](docs/en/translator.png) |
 | **Music**: the player and the **full lyrics**, scrolling with the song; the current line is highlighted | ![](docs/en/music.png) |
 | **AI → Chat**: "Ask anything" **right in the island** with **your own API key**: Claude, Gemini, ChatGPT, DeepSeek or Groq. Gemini and Groq keys are free | ![](docs/en/ai-chat.png) |
 | **AI → Claude / Gemini**: the claude.ai and gemini.google.com sites inside the island, if you'd rather sign in than use a key | ![](docs/en/ai.png) |
@@ -47,8 +51,13 @@ The interface is available in **7 languages**: English, Українська, Р
 | **Weather** tiles: wind with a compass, humidity, pressure, sunrise and sunset, hourly and daily forecast | ![](docs/en/weather.png) |
 | **Clipboard**: history of the last 30 texts; click to copy again, right-click to delete | ![](docs/en/clipboard.png) |
 | **Notes**: saved automatically | ![](docs/en/notes.png) |
-| **Timer and stopwatch** with quick presets | ![](docs/en/timer.png) |
-| **System**: CPU, memory, disk, network speed; **real toggles** for Wi‑Fi, Bluetooth, dark mode and the microphone; screenshot, screen recording, calculator, lock | ![](docs/en/system.png) |
+| **To-do**: tasks with a time ("buy bread 18:30"), pomodoro, timer, stopwatch, countdowns, reminders, water | ![](docs/en/tasks.png) |
+| **Screen time**: how long you used each app today and over the week | ![](docs/en/screen-time.png) |
+| **Stats**: CPU, GPU, memory, video memory, ping, network, disk, FPS | ![](docs/en/stats.png) |
+| **Controls**: **real toggles** for Wi‑Fi, Bluetooth, dark mode and the microphone; volume, brightness, screenshot, recording, lock, sleep | ![](docs/en/controls.png) |
+| **Converter**: images to JPG, PNG, BMP, PDF or ICO, right on your computer | ![](docs/en/converter.png) |
+| **Speed**: internet speed test | ![](docs/en/speed.png) |
+| **Widgets**: 12 widgets for the desktop | ![](docs/en/widgets.png) |
 | **Appearance**: 10 themes (including **Liquid glass**) plus your own (any background and accent color), transparency, scale, a MacBook-style notch shape, weather city, interface language | ![](docs/en/look.png) |
 | **Appearance → More**: game mode, desktop widgets, reach-for-cursor, New Year mode, FPS and Claude Code | ![](docs/en/more.png) |
 
@@ -65,6 +74,17 @@ Open **AI → Chat** (or press `Ctrl + Alt + A`). The chat runs right in the isl
 3. Paste the key and click **Save**. You can leave the model as is: the defaults are `claude-opus-5-5`, `gemini-flash-latest`, `gpt-5-mini`, `deepseek-chat` and `llama-3.3-70b-versatile`.
 
 The key is stored only on this computer, in `%APPDATA%\Kraplia\ai.ini`, encrypted for your Windows account (DPAPI). Messages go straight to the chosen service; Kraplia doesn't relay them anywhere.
+
+### Translator
+
+Open the **Translator** tab (or press `Ctrl + Alt + L`) and type or paste text. The language is detected on its own.
+
+- Languages: English, Ukrainian, French, Polish, German, Russian, Chinese, Portuguese, Arabic, Japanese and Korean.
+- **It works without internet.** The first time you use a language, press **Download** (roughly 35–80 MB per language, plus 2 MB for the engine). After that nothing is sent anywhere: the text is translated on your computer.
+- The button with an arrow at the top right moves the translator **to a separate window**, and the same button there brings it back.
+- Everyday phrases come out well, but large online services are more accurate. Pairs without English go through English, so they are rougher.
+
+The engine is [Bergamot](https://github.com/browsermt/bergamot-translator) (MPL 2.0), and the language models come from [Firefox Translations](https://github.com/mozilla/translations) by Mozilla. Kraplia downloads both from their publishers and checks their checksums. The translator needs WebView2.
 
 ### Claude and Gemini websites (AI tab)
 
@@ -116,11 +136,9 @@ Press `Alt + Space` and type:
 
 ### Desktop widgets
 
-Turn them on in **Appearance → More** or in the tray menu. There are two: a **load graph** (CPU, GPU, RAM) and a **clock with weather**. They sit on the desktop under your windows. Drag them with the mouse; right-click for the menu.
+Open the **Widgets** tab and press **+** on the ones you want: system load, clock and weather, music, calendar, screen time, tasks, greeting, drives, countdown, water, note, network. Drag them anywhere with the mouse; right-click to resize or remove. They can sit under your windows or above them.
 
-| Load | Clock and weather |
-|---|---|
-| ![](docs/en/widget-load.png) | ![](docs/en/widget-clock.png) |
+![Desktop widgets](docs/en/widgets-desktop.png)
 
 ### Themes
 
@@ -129,6 +147,16 @@ Turn them on in **Appearance → More** or in the tray menu. There are two: a **
 | ![](docs/en/theme-liquid.png) | ![](docs/en/theme-neon.png) | ![](docs/en/theme-glass.png) | ![](docs/en/theme-light.png) | ![](docs/en/theme-sunset.png) |
 
 ![Snow](docs/en/snow.png)
+
+### Idle bar, eyes, glow and cursor
+
+All of it is in **Settings** (the gear at the top of the panel). The cursor changes only while Kraplia runs, and the normal Windows one comes back when you quit.
+
+| Idle bar | Glow |
+|---|---|
+| ![](docs/en/settings-idle.png) | ![](docs/en/settings-glow.png) |
+
+![Eyes, glow and cursors](docs/en/eyes-glow.png)
 
 ## Setup
 
@@ -153,6 +181,7 @@ Works on Windows 10 and 11 (needs .NET Framework 4.8, which is already part of W
 |---|---|
 | `Alt + Space` | search and commands |
 | `Ctrl + Alt + A` | AI chat, cursor straight in the input box |
+| `Ctrl + Alt + L` | translator |
 | `Ctrl + Alt + D` | voice to text (Windows voice typing) |
 | `Ctrl + Alt + R` | screen recording (Windows Snipping Tool) |
 | `Ctrl + Alt + S` | screenshot of an area, with drawing |
@@ -171,11 +200,11 @@ Works on Windows 10 and 11 (needs .NET Framework 4.8, which is already part of W
 
 Text from screen uses the recognizer built into Windows and works offline. It reads the languages whose Windows language packs include text recognition.
 
-The tray icon (next to the Windows clock) has a menu with **Settings…**, search, AI chat, Claude, Gemini, themes, widgets, interface language, autostart, Claude Code, FPS, the settings folder and Quit.
+The tray icon (next to the Windows clock) has a menu with **Settings…**, search, translator, AI chat, Claude, Gemini, themes, widgets, interface language, autostart, Claude Code, FPS, the settings folder and Quit.
 
 ### Settings window
 
-**Settings…** in the tray menu (or the gear on the Appearance tab) opens a separate window: sections on the left (General, Appearance, Home, Holidays, Shortcuts, AI, Weather, Music, Games, Shelf, About), a live preview of the collapsed island at the top, and switches with short explanations on the right. Changes are saved instantly.
+**Settings…** in the tray menu (or the gear at the top of the panel) opens a separate window: sections on the left (General, Appearance, Idle bar, Glow, Cursor, Home, Holidays, Shortcuts, AI, Weather, Music, Games, Shelf, About), a live preview of the collapsed island at the top, and switches with short explanations on the right. Changes are saved instantly.
 
 | General | Shortcuts |
 |---|---|
@@ -234,7 +263,7 @@ The app appears in `bin\Kraplia.exe`.
 
 ## Linux
 
-The [`linux`](linux) folder contains a separate version written in Python + GTK 3. It has the same tabs, themes, languages and setup wizard. The features added in 1.2 (the Music tab, game mode and FPS, calls, search, widgets, Claude Code alerts, snow, Liquid glass) and in 1.6 (key-based AI chat, shelf and phone, the settings window, color picker, OCR) are Windows-only for now.
+The [`linux`](linux) folder contains a separate version written in Python + GTK 3. It has the same tabs, themes, languages and setup wizard. The features added in 1.2 (the Music tab, game mode and FPS, calls, search, widgets, Claude Code alerts, snow, Liquid glass) and in 1.6 (key-based AI chat, shelf and phone, the settings window, color picker, OCR) and later (translator, screen time, converter and other new tabs) are Windows-only for now.
 
 ```sh
 cd linux
@@ -298,6 +327,9 @@ python tools/gen_lang.py
 - Clipboard history is kept in memory only and disappears when you quit.
 - The AI chat key is stored encrypted in `%APPDATA%\Kraplia\ai.ini` and is sent only to the AI service you chose. The shelf remembers only file paths (`shelf.txt`).
 - The phone link works only on your local network, with no cloud.
+- The translator works on your computer. It goes online only to download a language you asked for (from registry.npmjs.org and Mozilla's storage on storage.googleapis.com).
+- Screen time (`screentime.txt`) and tasks stay on your computer.
+- Ping is measured to `1.1.1.1` only while something on screen shows it (game mode, Stats, the idle bar, a widget). The speed test runs only when you press **Start** and uses speed.cloudflare.com.
 - Search, FPS, call detection and widgets work entirely on your computer. “Search the web” opens your browser.
 - Kraplia changes `~/.claude/settings.json` only when you press **Connect**, and makes a backup first.
 - Weather comes from [open-meteo.com](https://open-meteo.com) and lyrics from [lrclib.net](https://lrclib.net). Both are free and need no API keys. Only the song title and artist are sent to lrclib.net.

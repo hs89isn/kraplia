@@ -60,6 +60,7 @@ namespace Kraplia
         readonly Action quit;
         List<SSection> sections;
         int cur;
+        public int Section { get { return cur; } }
         float scroll, contentH;
         int hot = -1;
         readonly List<KeyValuePair<RectangleF, Action>> zones = new List<KeyValuePair<RectangleF, Action>>();
@@ -121,7 +122,7 @@ namespace Kraplia
             client = new Size((int)(client.Width * k), (int)(client.Height * k));
             ClientSize = client;
             cur = section; scroll = 0;
-            if (pill != null) pill.Dispose();
+            if (pill != null) { pill.Dispose(); pill = null; }
             pill = preview();
             using (var b = new Bitmap(client.Width, client.Height))
             {
@@ -133,7 +134,7 @@ namespace Kraplia
         void RefreshPreview()
         {
             if (!Visible) return;
-            try { var b = preview(); if (pill != null) pill.Dispose(); pill = b; } catch { }
+            try { var b = preview(); if (pill != null) { pill.Dispose(); pill = null; } pill = b; } catch { }
             Invalidate(new Rectangle((int)(SIDE * k), 0, Width, (int)((PREV_Y + PREV_H + 4) * k)));
         }
 
@@ -177,7 +178,7 @@ namespace Kraplia
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { tick.Dispose(); if (pill != null) pill.Dispose(); }
+            if (disposing) { tick.Dispose(); if (pill != null) { pill.Dispose(); pill = null; } }
             base.Dispose(disposing);
         }
 
@@ -229,18 +230,18 @@ namespace Kraplia
             Drop(g, 24 * k, 22 * k, 40 * k, acc);
             Str(g, L.T("Крапля"), fH, Fg, 76 * k, 20 * k);
             Str(g, L.T("Версія") + " " + Application.ProductVersion, fSmall, Sub, 77 * k, 48 * k);
-            float y = 92 * k;
+            float y = 92 * k, step = Math.Min(40 * k, (H - 178 * k) / sections.Count);   // розділів багато — рядки щільніші
             for (int i = 0; i < sections.Count; i++)
             {
                 int ii = i;
-                var r = new RectangleF(10 * k, y, (SIDE - 20) * k, 38 * k);
+                var r = new RectangleF(10 * k, y, (SIDE - 20) * k, step - 2 * k);
                 bool sel = i == cur;
                 bool h = Contains(oldZones, r) && hot >= 0 && hot < oldZones.Count && oldZones[hot].Key == r;
                 if (sel || h) Fill(g, sel ? Color.FromArgb(255, 44, 44, 50) : Color.FromArgb(255, 32, 32, 36), r, 9 * k);
                 Glyph(g, sections[i].Glyph, sel ? acc : Sub, new RectangleF(r.X + 6 * k, r.Y, 30 * k, r.Height));
-                Str(g, sections[i].Name, fRow, sel ? Fg : Color.FromArgb(255, 210, 210, 216), r.X + 42 * k, r.Y + 9 * k);
+                Str(g, sections[i].Name, fRow, sel ? Fg : Color.FromArgb(255, 210, 210, 216), r.X + 42 * k, r.Y + (r.Height - 20 * k) / 2);
                 Zone(r, () => ShowSection(ii));
-                y += 40 * k;
+                y += step;
             }
             Str(g, L.T("Зміни зберігаються одразу"), fSmall, Sub, 22 * k, H - 78 * k);
             var qr = new RectangleF(10 * k, H - 52 * k, (SIDE - 20) * k, 38 * k);

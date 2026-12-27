@@ -12,6 +12,7 @@ if not exist bin mkdir bin
   /out:bin\Kraplia.exe /win32icon:assets\kraplia.ico ^
   /r:"%FW%\System.Runtime.dll" /r:"%WM%\Windows.Foundation.winmd" /r:"%WM%\Windows.Media.winmd" /r:"%WM%\Windows.Storage.winmd" /r:"%WM%\Windows.Devices.winmd" /r:"%WM%\Windows.Graphics.winmd" /r:"%WM%\Windows.Globalization.winmd" ^
   /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Security.dll ^
+  /res:translator\index.html,tr.index.html /res:translator\app.js,tr.app.js /res:translator\worker.js,tr.worker.js /res:translator\models.json,tr.models.json ^
   src\*.cs
 
 if errorlevel 1 (

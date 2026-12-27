@@ -133,7 +133,7 @@ namespace Kraplia
             if (!expanded && S.StretchToCursor && !gameMode && !alarm && shownNow)
             {
                 var cp = Cursor.Position;
-                float x0 = winX + OX * scale, y0 = winY + TopGap * scale, w = cw * scale, h = ch * scale;
+                float x0 = winX + OX * scale, y0 = winY + OY * scale, w = cw * scale, h = ch * scale;
                 float dx = Math.Max(0, Math.Max(x0 - cp.X, cp.X - (x0 + w))), dy = Math.Max(0, Math.Max(y0 - cp.Y, cp.Y - (y0 + h)));
                 float dist = (float)Math.Sqrt(dx * dx + dy * dy) / scale;
                 if (dist > 0.5f && dist < 120)
@@ -162,7 +162,7 @@ namespace Kraplia
 
         void UpdateSnow(float dt)
         {
-            snowing = SnowSeason && !expanded && shownNow && !gameMode && !searchMode;
+            snowing = SnowSeason && !AtBottom && !expanded && shownNow && !gameMode && !searchMode;
             if (!snowing) { if (flakes.Count > 0) flakes.Clear(); return; }
             float W = cw + (PAD + SIDE) * 2;
             while (flakes.Count < 26)
@@ -175,7 +175,7 @@ namespace Kraplia
                 f[1] += f[2] * dt;
                 f[3] += dt * 1.3f;
                 // сніжинка сіла на острів — шапка снігу трохи росте
-                if (!S.Notch && y0 < TopGap && f[1] >= TopGap)
+                if (!NotchOn && y0 < TopGap && f[1] >= TopGap)
                 {
                     float u = (f[0] + (float)Math.Sin(f[3]) * 6 - left) / cw;
                     if (u > 0.04f && u < 0.96f && rnd.NextDouble() < 0.7)
@@ -329,7 +329,7 @@ namespace Kraplia
         }
 
         /// Наскільки бульбашка завантаження виходить за запас вікна з кожного боку.
-        float DlExtra() { return dlT <= 0 ? 0 : Math.Max(0, (DlBubbleW() + 12) * Clamp01(dlT) - SIDE + 6); }
+        float DlExtra() { return dlT <= 0 ? 0 : Math.Max(0, (DlBubbleW() + 12) * PS * Clamp01(dlT) - SIDE + 6); }
 
         /// Бульбашка «Завантажено» ліворуч від пілюлі: значок файлу, назва й розмір.
         void DrawDlBubble(Graphics g)
@@ -441,6 +441,8 @@ namespace Kraplia
                 results.Add(new SearchItem { Icon = "", Title = L.T("Секундомір"), Run = () => { swMode = true; if (!swRun) TimerStartPause(); } });
             if (Has(ql, "будильник", "alarm", "réveil", "wecker", "alarma", "budzik"))
                 results.Add(new SearchItem { Icon = "", Title = L.T("Будильник"), Sub = L.T("Годинник Windows"), Run = () => StartApp("ms-clock:") });
+            if (Has(ql, "перекла", "перевод", "translat", "tradu", "übersetz", "tłumacz"))
+                results.Add(new SearchItem { Icon = "\uE8C1", Title = L.T("Перекладач"), Sub = L.T("Працює без інтернету"), Run = OpenTranslator });
             // теми
             for (int i = 0; i < Theme.Presets.Length; i++)
             {
@@ -508,44 +510,6 @@ namespace Kraplia
         void RefreshTogglesAsync() { try { BeginInvoke(new Action(RefreshToggles)); } catch { } }
 
         // ───────────── віджети на робочому столі ─────────────
-        void UpdateWidgets()
-        {
-            if (S.Widgets)
-            {
-                var wa = Screen.PrimaryScreen.WorkingArea;
-                if (wLoad == null)
-                {
-                    wLoad = new DesktopWidget(this, 0, S.WLoadX >= 0 ? S.WLoadX : wa.Right - (int)(250 * scale), S.WLoadY >= 0 ? S.WLoadY : wa.Top + (int)(60 * scale));
-                    wLoad.Show();
-                }
-                if (wClock == null)
-                {
-                    wClock = new DesktopWidget(this, 1, S.WClockX >= 0 ? S.WClockX : wa.Right - (int)(250 * scale), S.WClockY >= 0 ? S.WClockY : wa.Top + (int)(200 * scale));
-                    wClock.Show();
-                }
-            }
-            else
-            {
-                if (wLoad != null) { wLoad.Close(); wLoad = null; }
-                if (wClock != null) { wClock.Close(); wClock = null; }
-            }
-        }
-
-        public float WidgetScale { get { return scale; } }
-
-        public void WidgetMoved(int kind, int x, int y)
-        {
-            if (kind == 0) { S.WLoadX = x; S.WLoadY = y; } else { S.WClockX = x; S.WClockY = y; }
-            S.Save();
-        }
-
-        public void WidgetMenu()
-        {
-            var m = new ContextMenu();
-            m.MenuItems.Add(L.T("Сховати віджети"), delegate { S.Widgets = false; S.Save(); UpdateWidgets(); BuildTrayMenu(); });
-            m.Show(this, PointToClient(Cursor.Position));
-        }
-
         /// Малює віджет (0 — навантаження, 1 — годинник і погода) розміром w×h логічних пікселів.
         public void PaintWidget(Graphics g, int kind, float w, float h)
         {
@@ -571,6 +535,7 @@ namespace Kraplia
                 if (gpu.Value >= 0) Row(g, y + 26, L.T("Відеокарта"), (int)gpu.Value + "%", gpu.Value / 100f, Green, w);
                 Row(g, y + 52, L.T("Пам'ять"), sys.RamUsedGb.ToString("0.0") + " / " + sys.RamTotalGb.ToString("0") + L.T(" ГБ"), sys.Ram / 100f, Color.FromArgb(255, 191, 90, 242), w);
             }
+            else if (kind > 1) PaintWidget2(g, kind, w, h);
             else
             {
                 Txt(g, DateTime.Now.ToString("HH:mm"), fClock, T.Fg, new RectangleF(14, 6, w - 28, 54), 0);
@@ -589,6 +554,23 @@ namespace Kraplia
         }
 
         /// Знімки нових станів для README і перевірки (режим --shots).
+        /// Вигадані дані для знімків у README.
+        void PanelDemo()
+        {
+            bool uk = L.Cur == 0;
+            screen.SetDemo(DateTime.Now, uk ? new[] { "Браузер", "Редактор коду", "Месенджер", "Музика" } : new[] { "Browser", "Code editor", "Messenger", "Music" },
+                           new double[] { 7300, 5200, 1900, 900 }, new double[] { 14800, 18200, 9700, 12400, 16100, 7600 });
+            todos = new List<Todo>
+            {
+                new Todo { Kind = 'T', Text = uk ? "Купити хліб" : "Buy bread", When = DateTime.Now.Date.AddHours(23.5) },
+                new Todo { Kind = 'T', Text = uk ? "Доробити презентацію" : "Finish the slides" },
+                new Todo { Kind = 'T', Text = uk ? "Полити квіти" : "Water the plants", Done = true }
+            };
+            sens.GpuTemp = 48; sens.GpuPower = 62; sens.GpuFan = 30; sens.VramUsed = 3.4f; sens.VramTotal = 12; sens.GpuName = "Demo GPU"; sens.Ping = 14;
+            sens.DiskRead = 2400000; sens.DiskWrite = 610000; gpu.Value = 27; wifiState = 1; btState = 0; Brightness.Value = 0.6f;
+            speed.Ping = 14; speed.Down = 95; speed.Up = 115; speed.History.AddRange(new[] { 82f, 90f, 71f, 95f });
+        }
+
         void ShotsExtra(string dir)
         {
             // вкладка «Вигляд», друга сторінка
@@ -614,7 +596,7 @@ namespace Kraplia
             homeEdit = true; Shot(Path.Combine(dir, "home-edit.png"), true, 0); homeEdit = false;
             // сніг
             int snowSave = S.Snow; S.Snow = 1; shownNow = true;
-            cw = PillTargetWidth(); ch = PILL_H;
+            cw = PillTargetWidth(); ch = PILL;
             for (int i = 0; i < cap.Length; i++) cap[i] = 0.55f + 0.3f * (float)Math.Sin(i * 0.45);
             for (int i = 0; i < 160; i++) UpdateSnow(0.03f);
             ShotWide(Path.Combine(dir, "snow.png"), true);
@@ -661,9 +643,16 @@ namespace Kraplia
             using (var sf = new SettingsForm(BuildSettings, PillPreview, () => T.Accent, () => { }, 0))
             {
                 sf.RenderTo(Path.Combine(dir, "settings.png"), 0, new Size(900, 680));
-                sf.RenderTo(Path.Combine(dir, "settings-ai.png"), 5, new Size(900, 680));
-                sf.RenderTo(Path.Combine(dir, "settings-keys.png"), 4, new Size(900, 680));
+                sf.RenderTo(Path.Combine(dir, "settings-ai.png"), 8, new Size(900, 680));
+                sf.RenderTo(Path.Combine(dir, "settings-keys.png"), 7, new Size(900, 680));
             }
+            using (var sf = new SettingsForm(BuildSettings, PillPreview, () => T.Accent, () => { }, 0))
+            {
+                string[] nm = { "look", "idle", "glow", "cursor" };
+                for (int i = 0; i < 4; i++) sf.RenderTo(Path.Combine(dir, "settings-" + nm[i] + ".png"), i + 1, new Size(900, 680));
+                sf.RenderTo(Path.Combine(dir, "settings-game.png"), 11, new Size(900, 680));
+            }
+            ShotsIdle(dir);
             // віджети
             for (int i = 0; i < cpuHist.Length; i++)
             {
@@ -675,10 +664,49 @@ namespace Kraplia
             ShotWidget(Path.Combine(dir, "widget-clock.png"), 1, 230, 156);
         }
 
+        /// Аркуш: персонажі, підсвітка, курсори.
+        void ShotsIdle(string dir)
+        {
+            int es = S.EyeStyle, gm = S.GlowMode, gs = S.GlowStyle, gc = S.GlowColor, l = S.SlotL; bool eo = S.Eyes, demo = mediaOff;
+            mediaOff = true; S.SlotL = SL_EYES; expanded = false; interactive = false; actUntil = DateTime.MinValue; nextBlink = DateTime.Now.AddMinutes(5);
+            using (var bmp = new Bitmap(1080, 640))
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.Clear(Color.FromArgb(255, 70, 80, 100));
+                for (int i = 0; i < 24; i++)
+                {
+                    bool eye = i < 12;
+                    if (eye) { S.EyeStyle = i; S.GlowMode = 0; } else { S.EyeStyle = 0; S.GlowMode = 2; S.GlowStyle = (i - 12) % GlowStyles.Length; S.GlowColor = 2 + i % 4; }
+                    var st = g.Save();
+                    cw = PillTargetWidth(); ch = PILL;
+                    g.TranslateTransform(20 + i % 3 * 355, 20 + i / 3 * 68);
+                    zones.Clear(); DrawIsland(g); g.Restore(st);
+                }
+                var pal = new[] { "#FFFFFF", "#101014", "#FFD60A", "#F2FCFF", "#D6FFEE" };
+                for (int i = 0; i < 5; i++) for (int q = 0; q < 3; q++)
+                    using (var c = CursorPacks.Draw(48, q, Theme.Hex(pal[i]), Theme.Mix(Theme.Hex(pal[i]), Color.Gray, 0.3f), i == 1 ? Color.White : Color.Black)) g.DrawImage(c, 20 + (i * 3 + q) * 60, 575);
+                bmp.Save(Path.Combine(dir, "idle-sheet.png"), System.Drawing.Imaging.ImageFormat.Png);
+            }
+            S.EyeStyle = es; S.GlowMode = gm; S.GlowStyle = gs; S.GlowColor = gc; S.SlotL = l; S.Eyes = eo; mediaOff = demo;
+            using (var bmp = new Bitmap(1000, 660))
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.Clear(Color.FromArgb(255, 70, 80, 100));
+                var y = new float[] { 10, 10, 10, 10 };
+                for (int k = 0; k < WNames.Length; k++)
+                {
+                    var st = g.Save(); g.TranslateTransform(10 + k % 4 * 245, y[k % 4]);
+                    PaintWidget(g, k, 230, WHeights[k]); g.Restore(st); y[k % 4] += WHeights[k] + 12;
+                }
+                bmp.Save(Path.Combine(dir, "widgets-sheet.png"), System.Drawing.Imaging.ImageFormat.Png);
+            }
+        }
+        bool mediaOff;   // лише для знімків: наче музика не грає
+
         void ShotWide(string path, bool snow)
         {
             expanded = false;
-            cw = PillTargetWidth(); ch = PILL_H;
+            cw = PillTargetWidth(); ch = PILL;
             float ex = DlExtra();
             float W = cw + (PAD + SIDE + ex) * 2;
             int w = (int)Math.Ceiling(W * scale), h = (int)Math.Ceiling((snow ? SNOW_H : ch + TopGap + PAD) * scale);
@@ -692,8 +720,8 @@ namespace Kraplia
                 g.ScaleTransform(scale, scale);
                 zones.Clear();
                 DrawIsland(g);
-                if (bubbleT > 0.02f) DrawCallBubble(g);
-                if (dlT > 0.02f) DrawDlBubble(g);
+                if (bubbleT > 0.02f) InPill(g, DrawCallBubble);
+                if (dlT > 0.02f) InPill(g, DrawDlBubble);
                 bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
             }
         }
